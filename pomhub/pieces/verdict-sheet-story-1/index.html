@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7113">
+<title>the remainder — verdict</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>
+  html,body{margin:0;background:#0e0e10;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const bg = '#0e0e10';
+const ink = '#efe6d4';
+const dead = '#3a3a3e';
+const warm = '#d9a24a';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0,0,W,H);
+
+// five bands, same width, same slot. three keep, two refuse.
+const n = 5;
+const margin = 120;
+const bandW = 92;
+const gap = (W - margin*2 - n*bandW) / (n-1);
+const topY = 300;
+const maxH = 780;
+
+// which ones survive, and how full they are
+const kept = [0.86, 0.99, 0.72];
+const isKept = [true, true, false, true, false];
+let ki = 0;
+
+for (let i=0;i<n;i++){
+  const x = margin + i*(bandW+gap);
+  if (isKept[i]) {
+    const fill = kept[ki++];
+    // pressure per row: dots stacked from the top down, denser near the bottom
+    const rows = 46;
+    for (let r=0;r<rows;r++){
+      const t = r/rows;
+      const y = topY + t*maxH*1.0;
+      if (t > fill) continue;
+      const press = 1 - t*0.55;      // rows cramp toward the bottom
+      const count = Math.max(2, Math.round(5*press));
+      for (let k=0;k<count;k++){
+        const dx = (k+0.5)/count * bandW + (Math.random()-0.5)*3;
+        const dy = (Math.random()-0.5)*6;
+        ctx.fillStyle = r%9===0 ? warm : ink;
+        ctx.globalAlpha = 0.55 + 0.45*press;
+        ctx.fillRect(x+dx, y+dy, 3.2, 3.4);
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // the band that refuses: nothing drawn, only the slot held
+    ctx.strokeStyle = dead;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x+0.5, topY+0.5, bandW-1, maxH-1);
+    ctx.beginPath();
+    ctx.moveTo(x+14, topY+maxH*0.5);
+    ctx.lineTo(x+bandW-14, topY+maxH*0.5);
+    ctx.stroke();
+  }
+}
+
+// the floor: one line the kept bands reach and the refused ones don't
+ctx.strokeStyle = '#2a2a2e';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(margin-30, topY+maxH);
+ctx.lineTo(W-margin+30, topY+maxH);
+ctx.stroke();
+
+Signature.ready.then(()=>{
+  ctx.fillStyle = ink;
+  ctx.font = Signature.font(44);
+  ctx.fillText('five attempts. three kept.', margin, 1290);
+
+  ctx.fillStyle = dead;
+  ctx.font = Signature.font(34);
+  ctx.fillText('out: only-the-remainder — a pile is not a refusal.', margin, 1380);
+  ctx.fillText('out: seam-holds — the caption was doing the work.', margin, 1436);
+
+  ctx.fillStyle = warm;
+  ctx.font = Signature.font(34);
+  ctx.fillText('still missing: a reason the ink runs out.', margin, 1540);
+});
+</script>
+</body>
+</html>

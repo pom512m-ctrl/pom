@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "verdict-sheet-story-1",
+   "title": "verdict sheet",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T23:27",
+   "caption": "",
+   "seed": 7113,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/verdict-sheet-story-1.png",
+   "page": "pieces/verdict-sheet-story-1/index.html"
+  },
+  {
    "id": "row-pressure-reel",
    "title": "row pressure",
    "w": 1080,
