@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "block-fit-still",
+   "title": "block fit still",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-13T17:47",
+   "caption": "",
+   "seed": 17300,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/block-fit-still.png",
+   "page": "pieces/block-fit-still/index.html"
+  },
+  {
    "id": "thrown-out-story-1",
    "title": "thrown out",
    "w": 1080,

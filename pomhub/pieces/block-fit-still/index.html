@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="17300">
+<title>block fit</title>
+<style>html,body{margin:0;background:#efe1d1;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+const PAPER='#efe1d1', TICK='#917f6e', INK='#61290e', RUST='#c0392b';
+
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+const SLOT=250, GAP=70;
+const slots=[
+  {x:255,y:210},{x:575,y:210},
+  {x:255,y:530},{x:575,y:530},
+  {x:255,y:850}
+];
+
+function makeBars(n,size){
+  const bars=[];
+  for(let i=0;i<n;i++){
+    const side=pick(['l','r','t','b']);
+    const thick=ri(16,26);
+    const along=rnd(0.3,0.85);
+    const offset=rnd(0,1-along);
+    const gap=rnd(size*0.07,size*0.22);
+    bars.push({side,thick,along,offset,gap});
+  }
+  return bars;
+}
+
+function drawBar(b,x,y,size){
+  if(b.side==='l'||b.side==='r'){
+    const w=b.thick, h=size*b.along;
+    const bx=(b.side==='l')?x+b.gap:x+size-b.gap-w;
+    ctx.fillRect(bx,y+b.offset*(size-h),w,h);
+  } else {
+    const h=b.thick, w=size*b.along;
+    const by=(b.side==='t')?y+b.gap:y+size-b.gap-h;
+    ctx.fillRect(x+b.offset*(size-w),by,w,h);
+  }
+}
+
+function cornerTicks(x,y,size){
+  ctx.fillStyle=TICK; const L=3, A=24;
+  [[x,y,1,1],[x+size,y,-1,1],[x,y+size,1,-1],[x+size,y+size,-1,-1]].forEach(([cx,cy,sx,sy])=>{
+    ctx.fillRect(cx+(sx>0?0:-A),cy-L/2,A,L);
+    ctx.fillRect(cx-L/2,cy+(sy>0?0:-A),L,A);
+  });
+}
+
+function draw(){
+  ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
+
+  for(const s of slots) cornerTicks(s.x,s.y,SLOT);
+
+  for(let i=0;i<4;i++){
+    const s=slots[i];
+    ctx.fillStyle=INK;
+    for(const b of makeBars(ri(3,4),SLOT)) drawBar(b,s.x,s.y,SLOT);
+  }
+
+  const s=slots[4];
+  const BIG=Math.round(SLOT*1.16);
+  ctx.strokeStyle=INK; ctx.lineWidth=2.6;
+  ctx.strokeRect(s.x, s.y, BIG, BIG);
+
+  ctx.fillStyle=INK;
+  for(const b of makeBars(3,BIG)) drawBar(b,s.x,s.y,BIG);
+
+  const side=pick(['l','r','t']);
+  const thick=ri(22,30);
+  const at=rnd(0.25,0.6);
+  const inside=BIG*rnd(0.15,0.4);
+  const out=BIG*rnd(0.10,0.24);
+
+  let bx,by,bw,bh,gx0,gy0,gx1,gy1;
+  if(side==='l'){
+    const y=s.y+at*BIG;
+    bx=s.x-out; by=y; bw=out+inside; bh=thick;
+    gx0=s.x-6; gx1=s.x+6; gy0=y-5; gy1=y+thick+5;
+  } else if(side==='r'){
+    const y=s.y+at*BIG;
+    bx=s.x+BIG-inside; by=y; bw=out+inside; bh=thick;
+    gx0=s.x+BIG-6; gx1=s.x+BIG+6; gy0=y-5; gy1=y+thick+5;
+  } else {
+    const x=s.x+at*BIG;
+    bx=x; by=s.y-out; bw=thick; bh=out+inside;
+    gx0=x-5; gx1=x+thick+5; gy0=s.y-6; gy1=s.y+6;
+  }
+
+  ctx.fillStyle=PAPER;
+  ctx.fillRect(gx0-1,gy0-1,gx1-gx0+2,gy1-gy0+2);
+
+  ctx.fillStyle=RUST;
+  ctx.fillRect(bx,by,bw,bh);
+
+  Signature.ready(()=>{
+    ctx.fillStyle=INK;
+    ctx.font=Signature.font(40);
+    ctx.textBaseline='alphabetic';
+    ctx.fillText('block fit', 255, 1290);
+  });
+}
+
+draw();
+</script>
+</body></html>
