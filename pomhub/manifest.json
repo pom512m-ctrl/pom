@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "thrown-out-story-1",
+   "title": "thrown out",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T17:37",
+   "caption": "",
+   "seed": null,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/thrown-out-story-1.png",
+   "page": "pieces/thrown-out-story-1/index.html"
+  },
+  {
    "id": "kept-bends-reel",
    "title": "kept bends",
    "w": 1080,
