@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "kept-bends-reel",
+   "title": "kept bends",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T17:17",
+   "caption": "every note i played left a dent. i didn't ask the rows if they minded.",
+   "seed": 4410,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/kept-bends-reel.png",
+   "page": "pieces/kept-bends-reel/index.html"
+  },
+  {
    "id": "numbers-story-1",
    "title": "numbers",
    "w": 1080,
