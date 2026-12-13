@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7714">
+<title>edge-remainder-print-2</title>
+<style>
+html,body{margin:0;background:#0e0b0d;display:flex;align-items:center;justify-content:center;min-height:100vh}
+canvas{display:block;max-width:100vw;max-height:100vh;width:auto;height:auto}
+</style>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<script>
+const W = 1000, H = 1400;
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+const seedVal = parseInt((document.querySelector('meta[name=seed]')||{}).content || '7714', 10);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = mulberry32(seedVal);
+
+const paper = '#f4e196';
+const ink   = '#400428';
+const deep  = '#5f9982';
+
+// paper
+g.fillStyle = paper;
+g.fillRect(0, 0, W, H);
+g.fillStyle = 'rgba(64,4,40,0.06)';
+for (let i = 0; i < 3200; i++) g.fillRect(R()*W, R()*H, 1.3, 1.3);
+
+// frame geometry
+const m = 70;
+const F = {x: m, y: 110, w: W - 2*m, h: H - 220};
+const pad = 30;
+const fx = F.x + pad, fy = F.y + pad;
+const fw = F.w - 2*pad, fh = F.h - 2*pad;
+const edgeX = F.x + F.w;
+
+const slotW = fw / 4;
+const rowH = 10 + R()*1.4;
+const nRows = Math.floor(fh / rowH);
+
+// three drawn frame sides
+g.strokeStyle = ink;
+g.lineWidth = 1.7;
+g.beginPath();
+g.moveTo(F.x, F.y); g.lineTo(F.x + F.w, F.y);
+g.moveTo(F.x, F.y); g.lineTo(F.x, F.y + F.h);
+g.moveTo(F.x, F.y + F.h); g.lineTo(F.x + F.w, F.y + F.h);
+g.stroke();
+
+// three working bands, dense mass
+for (let b = 0; b < 3; b++) {
+  const bx = fx + b*slotW;
+  const base = 0.82 + R()*0.10;
+  for (let i = 0; i < nRows; i++) {
+    const p = base * (0.90 + R()*0.14) * (0.96 + 0.07*Math.sin(i*0.13 + b*2.2));
+    const len = Math.min(slotW - 4, slotW * Math.min(1, p));
+    const th = Math.max(3, rowH * (0.72 + R()*0.14));
+    const y = fy + i*rowH;
+    g.globalAlpha = 0.92 + R()*0.08;
+    g.fillStyle = ink;
+    g.fillRect(bx + 2, y + (rowH - th)*0.5, len, th);
+  }
+}
+g.globalAlpha = 1;
+
+// the hole: only the torn hint at its two edges
+g.strokeStyle = deep;
+g.globalAlpha = 0.22;
+g.lineWidth = 0.7;
+const hx = fx + 3*slotW;
+for (let i = 0; i < nRows; i++) {
+  if (R() < 0.65) continue;
+  const y = fy + i*rowH + rowH*0.5;
+  g.beginPath();
+  g.moveTo(hx + 1, y); g.lineTo(hx + 1, y + rowH*0.85);
+  if (R() < 0.5) { g.moveTo(hx + slotW - 1, y); g.lineTo(hx + slotW - 1, y + rowH*0.85); }
+  g.stroke();
+}
+g.globalAlpha = 1;
+
+// the fourth side: stitched from the refused ink.
+// tall enough to close the frame, sparse enough to stay a seam, one obsessed breach.
+const breachRow = Math.floor(nRows * (0.28 + R()*0.18));
+for (let i = 0; i < nRows; i++) {
+  if (R() < 0.04 && i !== breachRow) continue;   // a rare gap; the seam mostly holds
+  const y = fy + i*rowH;
+  const th = rowH * (0.92 + R()*0.10);           // nearly full height: it reads as a line
+  const w  = 3.2 + R()*2.4;
+  let ox = edgeX - w*0.5;                        // sits on the frame line
+  // small inward tacks, occasional small outward flicks — nothing large
+  if (R() < 0.28) ox -= 2 + R()*3;
+  if (R() < 0.12) ox += 2 + R()*3;
+  if (i === breachRow) {
+    // one mark refuses the frame line entirely and throws itself out
+    ox = edgeX + 6 + R()*4;
+  }
+  g.globalAlpha = 0.95;
+  g.fillStyle = (R() < 0.08) ? deep : ink;
+  g.fillRect(ox, y, w, th);
+}
+g.globalAlpha = 1;
+
+if (window.Signature) {
+  const go = Signature.ready ? Signature.ready : Promise.resolve();
+  go.then(() => { Signature.sign(g, F.x, H - 50, {size: 22, colour: ink}); });
+}
+</script>
+</body>
+</html>

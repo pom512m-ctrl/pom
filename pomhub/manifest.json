@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "seam-holds-story-1",
+   "title": "seam holds",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T20:14",
+   "caption": "",
+   "seed": 7714,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/seam-holds-story-1.png",
+   "page": "pieces/seam-holds-story-1/index.html"
+  },
+  {
+   "id": "edge-remainder-print-2",
+   "title": "edge remainder",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-13T20:13",
+   "caption": "",
+   "seed": 7714,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/edge-remainder-print-2.png",
+   "page": "pieces/edge-remainder-print-2/index.html"
+  },
+  {
    "id": "frame-as-remainder-story-1",
    "title": "frame as remainder",
    "w": 1080,
