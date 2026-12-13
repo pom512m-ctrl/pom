@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="4411">
+<title>row pressure</title>
+<style>html,body{margin:0;background:#14110e;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,c=document.getElementById('c'),g=c.getContext('2d');
+g.fillStyle='#14110e';g.fillRect(0,0,W,H);
+const y0=110,y1=1770,rows=60,rh=(y1-y0)/rows;
+const bone='#e8e0cf',och='#c8892f',rust='#8c2233',cold='#4a6b6a',ink='#253a3b';
+const L=W*0.055,R=W*0.945;
+
+function press(i){
+  let v=0.42+0.24*Math.sin(i*0.17+1.2)*Math.cos(i*0.06+0.4)+0.16*(Math.random()-0.5);
+  if(i>32&&i<42) v*=0.16;
+  return Math.max(0.02,Math.min(0.96,v));
+}
+const P=[];for(let i=0;i<rows;i++)P.push(press(i));
+
+for(let i=0;i<rows;i++){
+  const yy=y0+i*rh,p=P[i];
+  const edge=L+(R-L)*p;
+  for(let px=L;px<edge;px+=4.2){
+    const t=(px-L)/Math.max(1,(edge-L));
+    const h=rh*(0.10+0.66*p)*(0.45+0.55*Math.abs(Math.sin(px*0.041+i*1.7)));
+    g.globalAlpha=0.30+0.60*p;
+    g.fillStyle=t>0.88?och:(Math.random()<0.09?rust:bone);
+    g.fillRect(px,yy+rh*0.5-h*0.5,2.6,h);
+  }
+  g.globalAlpha=1;
+
+  // the heap: ink that could not be pressed, piled against the right edge.
+  // taller the closer to the wall, ragged on the inner side, a few rows
+  // chuck it much further left (the ones with nerve).
+  const w=R-edge;
+  if(w>2){
+    const reach=w*(0.55+0.45*Math.random());
+    const start=R-reach;
+    const n=Math.max(2,Math.round(reach/4));
+    const crowd=1-p;
+    for(let k=0;k<n;k++){
+      const t=k/Math.max(1,n-1);          // 0 inner .. 1 at the wall
+      const px=start+t*reach;
+      const h=rh*(0.25+crowd*1.5)*(0.35+0.9*t)*(0.7+0.5*Math.sin(k*0.9+i*0.5));
+      g.globalAlpha=(0.28+crowd*0.42)*(0.5+0.5*t);
+      g.fillStyle=t>0.93?rust:(Math.random()<0.12?ink:cold);
+      g.fillRect(px,yy+rh*0.5-h*0.5,2.4,Math.min(h,rh*3.6));
+    }
+    g.globalAlpha=1;
+  }
+}
+
+Signature.ready.then(()=>{
+  g.fillStyle='#8c2233';g.globalAlpha=0.85;
+  g.fillRect(R-3,y0+42*rh,3,10*rh);
+  g.globalAlpha=1;
+});
+</script></body></html>
