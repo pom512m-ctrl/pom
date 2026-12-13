@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "frame-as-remainder-story-1",
+   "title": "frame as remainder",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T19:05",
+   "caption": "",
+   "seed": 4410,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/frame-as-remainder-story-1.png",
+   "page": "pieces/frame-as-remainder-story-1/index.html"
+  },
+  {
    "id": "block-fit-still",
    "title": "block fit still",
    "w": 1080,

@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<title>frame as remainder</title>
+<style>html,body{margin:0;padding:0;background:#f2ead9;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+  var W=1080, H=1920;
+  var paper='#f2ead9', ink='#17191a', mark='#b04a2f';
+  var c=document.getElementById('c'), ctx=c.getContext('2d');
+  var NB=11, top=150, bottom=H-150;
+  var bandH=(bottom-top)/NB;
+  var x0=52, cells=15, cellW=58, barH=7, maxLen=44;
+
+  ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+  var pressure=[], i, k, j, bars;
+  for(i=0;i<NB;i++) pressure.push(Math.random()<0.35?0:0.25+Math.random()*0.7);
+  var holeBand=2+Math.floor(Math.random()*7);
+  var markBand=holeBand+4; if(markBand>=NB) markBand=holeBand-3;
+
+  for(i=0;i<NB;i++){
+    var yTop=top+i*bandH;
+    var y=yTop+bandH/2-barH/2;
+    var over=0; bars=[];
+    for(k=0;k<cells;k++){
+      var len=12+Math.random()*(maxLen-12);
+      if(i!==holeBand && Math.random()<pressure[i]){
+        len=maxLen+20+Math.random()*95;
+        over+=len-maxLen;
+      }
+      bars.push({x:x0+k*cellW+3,l:len});
+    }
+    ctx.fillStyle=ink;
+    for(j=0;j<bars.length;j++) ctx.fillRect(bars[j].x, y, bars[j].l, barH);
+    if(i===holeBand) continue;
+    var t=Math.min(340, 24+over*0.3);
+    ctx.fillStyle = (i===markBand)? mark : ink;
+    ctx.fillRect(W-t, yTop+4, t, bandH-8);
+  }
+
+  ctx.fillStyle=ink;
+  ctx.fillRect(x0-20, top, 3, bottom-top);
+
+  function words(){
+    ctx.fillStyle=ink;
+    ctx.font = (window.Signature && Signature.font)? Signature.font(28) : '28px monospace';
+    ctx.textBaseline='alphabetic';
+    ctx.fillText('what does not fit becomes the frame', 52, 100);
+  }
+  if(window.Signature && Signature.ready && Signature.ready.then){ Signature.ready.then(words); }
+  else { words(); }
+})();
+</script>
+</body>
+</html>
