@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="6791">
+<title>only the remainder</title>
+<style>html,body{margin:0;height:100%;background:#232226}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const x = cv.getContext('2d');
+
+const FIELD = '#232226';
+const COLD  = '#5e9188';
+const DEEP  = '#3e5954';
+const LIGHT = '#f2f3f0';
+
+const TOP = 230, BOTTOM = 1780;
+const ROWS = 180;
+const ROWH = (BOTTOM - TOP) / ROWS;
+
+function field() {
+  x.fillStyle = FIELD;
+  x.fillRect(0, 0, W, H);
+
+  const p1 = Math.random() * Math.PI * 2;
+  const p2 = Math.random() * Math.PI * 2;
+
+  for (let i = 0; i < ROWS; i++) {
+    const y0 = TOP + i * ROWH;
+    // depth of the remainder: a slow swell, never zero
+    const depth = 120 + 210 * (0.5 + 0.5 * Math.sin(i * 0.055 + p1))
+                      + 70 * (0.5 + 0.5 * Math.sin(i * 0.017 + p2));
+    // pressure: some rows cramp, others let go
+    const press = Math.pow(0.5 + 0.5 * Math.sin(i * 0.11 + p1 * 1.7), 1.5);
+    const n = Math.round(3 + press * 11);
+
+    for (let k = 0; k < n; k++) {
+      const t = Math.pow(Math.random(), 1.5 + (1 - press) * 2.2);
+      const px = W - t * depth;            // hugs the frame's own edge
+      const py = y0 + Math.random() * ROWH;
+      const r = 1.1 + Math.random() * (1.6 + press * 3.2);
+
+      x.globalAlpha = 0.35 + Math.random() * 0.6;
+      x.fillStyle = Math.random() > 0.93 ? LIGHT : COLD;
+      x.beginPath();
+      x.arc(px, py, r, 0, 6.2832);
+      x.fill();
+    }
+  }
+
+  // strays that got away from the edge altogether
+  x.globalAlpha = 0.6;
+  x.fillStyle = DEEP;
+  for (let k = 0; k < 9; k++) {
+    const px = 90 + Math.random() * (W * 0.55);
+    const py = TOP + Math.random() * (BOTTOM - TOP);
+    x.beginPath();
+    x.arc(px, py, 1.1 + Math.random() * 1.6, 0, 6.2832);
+    x.fill();
+  }
+  x.globalAlpha = 1;
+}
+
+function words() {
+  x.font = Signature.font(46);
+  x.fillStyle = COLD;
+  x.globalAlpha = 0.9;
+  x.fillText('only what didn\u2019t fit', 90, 148);
+  x.globalAlpha = 1;
+}
+
+field();
+Signature.ready.then(words);
+</script>
+</body>
+</html>
