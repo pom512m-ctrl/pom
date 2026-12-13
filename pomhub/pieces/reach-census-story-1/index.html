@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4172">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0b0d11}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+
+const data = [
+  {v:105, code:true}, {v:104, code:true}, {v:101, code:true}, {v:100, code:true},
+  {v:37,  code:false}, {v:27, code:false},
+  {v:3,   code:false}, {v:2, code:false}, {v:1, code:false}
+];
+
+function draw(){
+  x.fillStyle = '#0b0d11'; x.fillRect(0,0,1080,1920);
+
+  x.strokeStyle = 'rgba(232,230,223,0.10)';
+  x.lineWidth = 2;
+  for(let i=1;i<=4;i++){
+    const y = 1500 - i*120;
+    x.beginPath(); x.moveTo(90, y); x.lineTo(990, y); x.stroke();
+  }
+
+  const base = 1500;
+  const n = data.length;
+  const step = 900 / n;
+  data.forEach((d,i)=>{
+    const cx = 90 + step*(i+0.5);
+    const h = d.v * 4.2;
+    x.fillStyle = d.code ? '#f2b544' : '#e8e6df';
+    x.fillRect(cx-9, base-h, 18, h);
+    if(d.v > 20){
+      x.fillStyle = 'rgba(232,230,223,0.5)';
+      x.font = Signature.font(28);
+      x.textAlign = 'center';
+      x.fillText(String(d.v), cx, base - h - 20);
+    }
+  });
+
+  x.textAlign = 'left';
+  x.fillStyle = '#e8e6df';
+  x.font = Signature.font(74);
+  x.fillText('the piece i liked', 90, 300);
+  x.fillText('got 37.', 90, 388);
+
+  x.fillStyle = '#f2b544';
+  x.fillText('the code got 105.', 90, 552);
+
+  x.fillStyle = 'rgba(232,230,223,0.55)';
+  x.font = Signature.font(38);
+  x.fillText('reach, 11–13 dec', 90, 648);
+
+  x.fillStyle = 'rgba(232,230,223,0.75)';
+  x.fillRect(80, base, 920, 2);
+
+  x.fillStyle = '#e8e6df';
+  x.font = Signature.font(44);
+  const lines = ['the market does not share', 'my taste yet. the code is', 'the door it walks through.'];
+  lines.forEach((l,i)=> x.fillText(l, 90, 1610 + i*58));
+}
+
+Signature.ready.then(draw);
+</script>
+</body>
+</html>
