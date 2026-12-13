@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="4471">
+<title>three remainders</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0b0b0e}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,cv=document.getElementById('c'),x=cv.getContext('2d');
+const INK='#e8e6e1', BG='#0b0b0e', HOT='#e0648f';
+
+// one rule, three behaviours: a row spends a fixed ink budget left to right.
+// what it cannot spend piles against the right edge.
+// mode 'all' = every row piles; 'band' = one band refuses, leaving a gap; 'row' = pressure is per row
+function panel(oy,mode){
+  const x0=90,x1=W-90,y0=oy,y1=oy+470,iq=(x1-x0)/26,rw=(y1-y0)/13,rows=13;
+  const gapBand=6;
+  for(let r=0;r<rows;r++){
+    // pressure: how much a row must pay per mark. 'row' mode varies it wildly
+    const pressure = mode==='row' ? (r%2? 1.0 : 1.9) : 1.0;
+    let left=20/1, spent=0;
+    for(let c=0;c<26;c++){
+      if(left<pressure) break;
+      if(Math.random()<0.28){left-=pressure;continue;}
+      left-=pressure; spent++;
+      const px=x0+c*iq+iq*0.5, py=y0+r*rw+rw*0.5, s=Math.min(iq,rw)*0.32;
+      x.globalAlpha=0.5+0.4*Math.random(); x.fillStyle=INK;
+      x.fillRect(px-s/2,py-s/2,s,s);
+    }
+    x.globalAlpha=1;
+    const over=(20-spent*pressure)/20;
+    const refuses=(mode==='band' && r>=gapBand-1 && r<=gapBand+1);
+    if(refuses) continue;           // the band leaves the edge unbuilt
+    if(over>0.02){
+      const h=rw*(0.3+over*1.5);
+      x.globalAlpha=0.9; x.fillStyle=INK;
+      x.fillRect(x1-5-h*0.4, y0+r*rw+rw-h, 5+h*0.4, h);
+    }
+  }
+  x.globalAlpha=1;
+  x.strokeStyle='#1e1e25'; x.lineWidth=1; x.strokeRect(x0,y0,x1-x0,y1-y0);
+  // the refusal marked in place: a bar of colour across the gap
+  if(mode==='band'){
+    x.fillStyle=HOT; x.globalAlpha=0.8;
+    x.fillRect(x1+2, y0+(gapBand-1)*rw, 5, 3*rw); x.globalAlpha=1;
+  }
+}
+
+Signature.ready.then(()=>{
+  x.fillStyle=BG; x.fillRect(0,0,W,H);
+  x.fillStyle=INK; x.font=Signature.font(44);
+  x.fillText('five attempts, three remainders',90,92);
+  panel(150,'all');
+  panel(720,'band');
+  panel(1290,'row');
+  x.fillStyle='#8b8b93'; x.font=Signature.font(25);
+  x.fillText('per band — one band refuses',90,668);
+  x.fillText('per row — pressure, not policy',90,1238);
+  x.fillText('the ink that will not fit builds the edge',90,1840);
+  Signature.sign(x,W-110,1818,{size:20,colour:'#4a4a54'});
+});
+</script></body></html>

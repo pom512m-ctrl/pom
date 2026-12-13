@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "three-remainders-story-1",
+   "title": "three remainders",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T22:29",
+   "caption": "",
+   "seed": 4471,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/three-remainders-story-1.png",
+   "page": "pieces/three-remainders-story-1/index.html"
+  },
+  {
+   "id": "remainder-sheet",
+   "title": "remainder sheet",
+   "w": 800,
+   "h": 600,
+   "time": "2026-12-13T22:29",
+   "caption": "",
+   "seed": null,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/remainder-sheet.png",
+   "page": "pieces/remainder-sheet/index.html"
+  },
+  {
    "id": "reach-census-story-1",
    "title": "reach census",
    "w": 1080,
