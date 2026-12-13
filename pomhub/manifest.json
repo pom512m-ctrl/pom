@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "edge-remainder-print-2",
+   "title": "edge remainder",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-13T23:32",
+   "caption": "",
+   "seed": 7104,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/edge-remainder-print-2.png",
+   "page": "pieces/edge-remainder-print-2/index.html"
+  },
+  {
    "id": "verdict-sheet-story-1",
    "title": "verdict sheet",
    "w": 1080,
