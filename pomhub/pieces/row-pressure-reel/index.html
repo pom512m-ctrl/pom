@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4417">
+<title>row pressure</title>
+<style>html,body{margin:0;background:#f6e6ce;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+const W=1080,H=1920,DUR=16800;
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const PAPER='#f6e6ce',INK='#3b2e2a',DEEP='#3f0632',BRASS='#b0522a';
+const x0=96, wall=1002, top=170, bottom=1740;
+const rows=54, rh=(bottom-top)/rows;
+let sigReady=false;
+try{ if(window.Signature&&Signature.ready) Signature.ready.then(function(){sigReady=true;draw(performance.now()+2);}); }catch(e){}
+const marks=[];
+for(let r=0;r<rows;r++){
+  const target=0.16+0.62*Math.pow(Math.random(),0.55);
+  const mw=5+Math.random()*13;
+  const cap=(wall-x0)*target;
+  let x=x0;
+  while(x-x0<cap){
+    const w=mw*(0.6+Math.random()*0.9);
+    const hgt=rh*(0.38+Math.random()*0.54);
+    marks.push({r:r,x:x,w:w,hgt:hgt,col:(Math.random()<0.10?DEEP:INK),wall:0,yoff:(rh-hgt)/2});
+    x+=w+2+Math.random()*7;
+  }
+  const leftover=(wall-x0)-(x-x0);
+  if(leftover>3){
+    const depth=Math.max(8,leftover*0.85);
+    const n=Math.min(30,Math.floor(3+depth/3.5));
+    for(let k=0;k<n;k++){
+      const w=2+Math.random()*4, hgt=rh*(0.3+Math.random()*0.66);
+      const px=wall-Math.pow(Math.random(),0.6)*depth+w*0.5;
+      marks.push({r:r,x:Math.max(x0,px-w),w:w,hgt:hgt,col:(k%7===0?BRASS:(Math.random()<0.35?DEEP:INK)),wall:1,yoff:(rh-hgt)/2});
+    }
+  }
+}
+function draw(ts){
+  if(window.__t0===undefined)window.__t0=ts;
+  const t=Math.min(1,(ts-window.__t0)/DUR);
+  ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(59,46,42,0.045)';ctx.lineWidth=1;
+  for(let i=1;i<9;i++){const y=top+(bottom-top)*i/9;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(wall,y);ctx.stroke();}
+  const wave=((t*2)%0.6)/0.6;
+  const waveY=wave*rows;
+  for(let m=0;m<marks.length;m++){
+    const mk=marks[m];
+    const y=top+mk.r*rh+mk.yoff;
+    if(mk.wall){
+      const d=Math.abs(mk.r-waveY);
+      const lean=Math.max(0,1-d/7);
+      const settle=Math.min(1,t/0.7);
+      ctx.globalAlpha=0.5+0.4*settle;
+      ctx.fillStyle=mk.col;
+      ctx.fillRect(mk.x-(0.5+0.7*lean)*2.2,y,mk.w,mk.hgt);
+      ctx.globalAlpha=1;
+    } else {
+      ctx.fillStyle=mk.col;
+      ctx.fillRect(mk.x,y,mk.w,mk.hgt);
+    }
+  }
+  const thick=2+4*Math.min(1,t/0.85);
+  ctx.fillStyle=DEEP;ctx.globalAlpha=0.35+0.4*Math.min(1,t/0.6);
+  ctx.fillRect(wall,top,thick,bottom-top);
+  ctx.globalAlpha=1;
+  if(sigReady){ctx.globalAlpha=0.5;Signature.sign(ctx,x0,bottom+62,{size:34,colour:DEEP});ctx.globalAlpha=1;}
+}
+function loop(ts){draw(ts);if((ts-window.__t0)<DUR)requestAnimationFrame(loop);}
+requestAnimationFrame(function(ts){window.__t0=ts;draw(ts+1);requestAnimationFrame(loop);});
+})();
+</script>
+</body></html>

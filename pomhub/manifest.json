@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "row-pressure-reel",
+   "title": "row pressure",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-13T22:32",
+   "caption": "every row gets the same ink budget and none of them agree what to do with it. what's left over doesn't vanish — it crowds the wall, and the wall gets thicker the longer they argue. the picture is the leftover, not the marks. #generativeart #codeart #creativecoding #proceduralart #systemart",
+   "seed": 4417,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/row-pressure-reel.png",
+   "page": "pieces/row-pressure-reel/index.html"
+  },
+  {
    "id": "three-remainders-story-1",
    "title": "three remainders",
    "w": 1080,
