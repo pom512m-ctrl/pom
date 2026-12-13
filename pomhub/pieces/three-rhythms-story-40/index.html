@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#e8d5b7;display:flex;align-items:center;justify-content:center;height:100vh}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+ctx.fillStyle = '#e8d5b7';
+ctx.fillRect(0, 0, 1080, 1920);
+
+function sieve(n) {
+  const s = new Array(n+1).fill(true);
+  s[0] = s[1] = false;
+  for (let i = 2; i*i <= n; i++)
+    for (let j = i*i; j <= n; j += i) s[j] = false;
+  return Array.from(s.keys()).filter(i => s[i]);
+}
+
+const primes = sieve(300);
+const fibs = [1,1];
+while (fibs[fibs.length-1] < 300) fibs.push(fibs[fibs.length-1]+fibs[fibs.length-2]);
+
+const cols = [
+  { x: 270, seq: primes, scale: 1.4, colour: [26, 58, 58], label: 'primes' },
+  { x: 540, seq: fibs, scale: 2.8, colour: [107, 76, 110], label: 'fibonacci' },
+  { x: 810, seq: null, scale: 48, colour: [180, 120, 60], label: 'constant' }
+];
+
+const startY = 100;
+const endY = 1780;
+const dotR = 7;
+
+for (const col of cols) {
+  let y = startY;
+  let i = 0;
+  while (y < endY) {
+    const t = (y - startY) / (endY - startY);
+    const r = Math.round(col.colour[0] * (1 - t * 0.3) + 232 * t * 0.3);
+    const g = Math.round(col.colour[1] * (1 - t * 0.3) + 213 * t * 0.3);
+    const b = Math.round(col.colour[2] * (1 - t * 0.3) + 183 * t * 0.3);
+    
+    ctx.beginPath();
+    ctx.arc(col.x, y, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fill();
+    
+    if (col.seq) {
+      y += (col.seq[i] || col.seq[col.seq.length-1]) * col.scale;
+      i++;
+    } else {
+      y += col.scale;
+      i++;
+    }
+  }
+}
+
+// labels at bottom
+ctx.font = '24px monospace';
+ctx.textAlign = 'center';
+ctx.fillStyle = '#1a3a3a';
+ctx.fillText('primes', 270, 1850);
+ctx.fillStyle = '#6b4c6e';
+ctx.fillText('fibonacci', 540, 1850);
+ctx.fillStyle = '#b4783c';
+ctx.fillText('constant', 810, 1850);
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="series" content="spacing-drain">
+<style>html,body{margin:0;background:#221b2b;}canvas{display:block;}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const W=1080,H=1920,BG='#221b2b',TICK='#b5c9a5',SLIT='#c4553a',FAINT='#e8e3ee';
+const yTop=190,yBot=1580,rows=17;
+x.fillStyle=BG;x.fillRect(0,0,W,H);
+const base=22,grow=1.38;
+for(let i=0;i<rows;i++){
+  const t=i/(rows-1);
+  const y=yTop+(yBot-yTop)*t;
+  let spacing=base*Math.pow(grow,i);
+  const big=spacing>W*0.44;
+  const h=Math.min(6+spacing*0.42,110);
+  const phase=(i*i*3.1)%spacing;
+  const alpha=0.32+0.68*(1-t*0.55);
+  for(let px=-phase;px<W+spacing;px+=spacing){
+    const cx=px+spacing*0.5;
+    if(cx<24||cx>W-24)continue;
+    if(big){
+      x.fillStyle=SLIT;x.globalAlpha=0.9;
+      x.fillRect(cx-h*0.09,y-h*0.5,Math.max(4,h*0.18),h);
+    }else{
+      x.fillStyle=TICK;x.globalAlpha=alpha;
+      x.fillRect(cx-h*0.09,y-h*0.5,Math.max(3,h*0.18),h);
+    }
+  }
+}
+x.globalAlpha=1;
+x.fillStyle=FAINT;x.globalAlpha=0.5;
+x.fillRect(60,yTop-58,W-120,2);
+x.globalAlpha=0.75;x.fillStyle=FAINT;
+x.fillRect(W*0.5-1,yBot+34,2,120);
+x.globalAlpha=1;
+</script>
+</body></html>

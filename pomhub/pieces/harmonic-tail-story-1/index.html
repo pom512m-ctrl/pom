@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #2b2a26; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// harmonic tail: no violation anywhere.
+// band r splits into n = r+3 pieces of length 1/i, each drawn as a tick half its own gap.
+// every band is right-aligned to the same edge, so the leftover of the series
+// shows up as a staircase of first ticks. colour follows rank i, not the band.
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+const W = 1080, H = 1920;
+
+const ground = '#2b2a26';
+const pal = ['#e1b365', '#e5db84', '#e48b69', '#674f23'];
+
+g.fillStyle = ground;
+g.fillRect(0, 0, W, H);
+
+const R = 23;
+const y0 = 200;
+const y1 = 1700;
+const bandH = (y1 - y0) / R;
+const x0 = 90;
+const span = 900;
+const right = x0 + span;
+
+for (let r = 0; r < R; r++) {
+  const n = r + 3;
+  let cum = 0;
+  const pos = [];
+  for (let i = 1; i <= n; i++) { pos.push(cum); cum += 1 / i; }
+  const scale = span / cum;
+  const yb = y0 + r * bandH;
+  const th = Math.max(7, bandH * 0.66);
+  for (let i = 0; i < n; i++) {
+    const gap = (1 / (i + 1)) * scale;
+    const w = Math.max(3, gap * 0.5);
+    const px = right - cum * scale + pos[i] * scale;
+    g.fillStyle = pal[i % pal.length];
+    g.fillRect(px, yb + (bandH - th) / 2, w, th);
+  }
+}
+</script>
+</body>
+</html>

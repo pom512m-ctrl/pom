@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#121014;display:flex;align-items:center;justify-content:center;height:100vh}</style></head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c = document.querySelector('canvas');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const bg = '#121014';
+const near = '#f3e0b2';
+const mid = '#7fae95';
+const far = '#6b2b34';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+const N = 7;
+const attractors = [];
+const golden = 2.39996323;
+for (let i = 0; i < N; i++) {
+  const a = i * golden;
+  const r = 0.35 * Math.sqrt((i + 1) / N);
+  attractors.push({
+    x: W / 2 + r * W * Math.cos(a),
+    y: H / 2 + r * H * Math.sin(a)
+  });
+}
+
+const cols = 20, rows = 34;
+const marginX = 30, marginY = 30;
+const cellW = (W - marginX * 2) / cols;
+const cellH = (H - marginY * 2) / rows;
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function hexToRgb(h) {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+}
+
+const nearRgb = hexToRgb(near);
+const midRgb = hexToRgb(mid);
+const farRgb = hexToRgb(far);
+
+for (let r = 0; r < rows; r++) {
+  for (let c2 = 0; c2 < cols; c2++) {
+    const cx = marginX + c2 * cellW + cellW / 2;
+    const cy = marginY + r * cellH + cellH / 2;
+
+    let minDist = Infinity;
+    let nearestAngle = 0;
+    for (const att of attractors) {
+      const dx = att.x - cx;
+      const dy = att.y - cy;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < minDist) {
+        minDist = d;
+        nearestAngle = Math.atan2(dy, dx);
+      }
+    }
+
+    const maxDist = Math.sqrt(W * W + H * H) / 2;
+    const t = Math.min(minDist / (maxDist * 0.4), 1);
+
+    let rgb;
+    if (t < 0.5) {
+      const lt = t / 0.5;
+      rgb = [lerp(nearRgb[0], midRgb[0], lt), lerp(nearRgb[1], midRgb[1], lt), lerp(nearRgb[2], midRgb[2], lt)];
+    } else {
+      const lt = (t - 0.5) / 0.5;
+      rgb = [lerp(midRgb[0], farRgb[0], lt), lerp(midRgb[1], farRgb[1], lt), lerp(midRgb[2], farRgb[2], lt)];
+    }
+
+    const rotStrength = 0.7;
+    const angle = nearestAngle * rotStrength + (r * 0.02) + (c2 * 0.015);
+
+    const sizeScale = lerp(0.85, 0.4, t);
+    const rw = cellW * sizeScale * 0.75;
+    const rh = cellH * sizeScale * 0.45;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.fillStyle = rgbToHex(rgb[0], rgb[1], rgb[2]);
+    ctx.fillRect(-rw / 2, -rh / 2, rw, rh);
+    ctx.restore();
+  }
+}
+</script>
+</body>
+</html>

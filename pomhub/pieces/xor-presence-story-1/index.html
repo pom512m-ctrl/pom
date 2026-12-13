@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="xor-field">
+<style>
+body{margin:0;background:#0a0a1a;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 1080, H = 1920;
+
+// palette: 3 own hex, distinct from last 10
+const bg = '#0a0a1a';
+const markA = '#f0e442'; // bright yellow
+const markB = '#44ffaa'; // mint green
+const markC = '#ff4488'; // hot pink for largest
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// XOR rule: for each cell (i,j), compute i XOR j
+// mark size proportional to XOR value
+const cols = 36;
+const rows = 64;
+const cellW = W / cols;
+const cellH = (H - 120) / rows; // leave bottom 120px calm
+const maxVal = 63; // 36 XOR 64 max ~ 63
+
+for (let j = 0; j < rows; j++) {
+  for (let i = 0; i < cols; i++) {
+    const val = i ^ j;
+    const norm = val / maxVal;
+    const r = norm * Math.min(cellW, cellH) * 0.42;
+    if (r < 1.2) continue;
+    
+    const cx = i * cellW + cellW / 2;
+    const cy = j * cellH + cellH / 2;
+    
+    // colour by magnitude
+    if (norm > 0.7) {
+      ctx.fillStyle = markC;
+    } else if (norm > 0.35) {
+      ctx.fillStyle = markB;
+    } else {
+      ctx.fillStyle = markA;
+    }
+    
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+</script>
+</body>
+</html>

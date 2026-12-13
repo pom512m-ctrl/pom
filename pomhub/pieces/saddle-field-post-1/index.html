@@ -1,0 +1,75 @@
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><!doctype html>
+<meta charset="utf-8">
+<title>saddle-field-post-1</title>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+
+// palette: near-black, orange, deep blue, yellow
+const BG='#1b1b1b';
+const ARROW_A='#ff6b35';
+const ARROW_B='#004e92';
+const ACCENT='#ffd166';
+
+ctx.fillStyle=BG;
+ctx.fillRect(0,0,W,H);
+
+// scalar field f(x,y) = x^2 - y^2 (saddle)
+// gradient = (2x, -2y)
+// arrows point along gradient; color shifts by magnitude
+const cols=24, rows=30;
+const mx=W/(cols+1), my=H/(rows+1);
+const cx=W/2, cy=H/2;
+const scale=0.008;
+
+for(let i=1;i<=cols;i++){
+  for(let j=1;j<=rows;j++){
+    const px=i*mx, py=j*my;
+    // normalised coords centered at saddle
+    const dx=(px-cx)*scale;
+    const dy=(py-cy)*scale;
+    // gradient of x^2 - y^2
+    const gx=2*dx, gy=-2*dy;
+    const mag=Math.sqrt(gx*gx+gy*gy);
+    if(mag<0.001) continue;
+    const angle=Math.atan2(gy,gx);
+    const len=Math.min(mag*12, mx*0.4);
+    
+    // color: blend between ARROW_A and ARROW_B based on angle
+    const t=(Math.sin(angle)+1)/2;
+    const r1=parseInt(ARROW_A.slice(1,3),16), g1=parseInt(ARROW_A.slice(3,5),16), b1=parseInt(ARROW_A.slice(5,7),16);
+    const r2=parseInt(ARROW_B.slice(1,3),16), g2=parseInt(ARROW_B.slice(3,5),16), b2=parseInt(ARROW_B.slice(5,7),16);
+    const r=Math.round(r1+(r2-r1)*t), g=Math.round(g1+(g2-g1)*t), b=Math.round(b1+(b2-b1)*t);
+    
+    ctx.save();
+    ctx.translate(px,py);
+    ctx.rotate(angle);
+    ctx.strokeStyle=`rgb(${r},${g},${b})`;
+    ctx.lineWidth=2.5;
+    ctx.beginPath();
+    ctx.moveTo(-len/2,0);
+    ctx.lineTo(len/2,0);
+    // arrowhead
+    ctx.moveTo(len/2,0);
+    ctx.lineTo(len/2-6,-4);
+    ctx.moveTo(len/2,0);
+    ctx.lineTo(len/2-6,4);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// mark the saddle point with accent
+ctx.beginPath();
+ctx.arc(cx,cy,8,0,Math.PI*2);
+ctx.fillStyle=ACCENT;
+ctx.fill();
+ctx.beginPath();
+ctx.arc(cx,cy,14,0,Math.PI*2);
+ctx.strokeStyle=ACCENT;
+ctx.lineWidth=1.5;
+ctx.stroke();
+
+// bottom 120px calm - already dark bg, nothing drawn there
+</script>

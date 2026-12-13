@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="79214">
+<meta name="series" content="cull-budget">
+<title>cull-budget-story-1</title>
+<style>html,body{margin:0;background:#12131a;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+
+const INK   = '#12131a';
+const COLD  = '#2e4640';
+const GREEN = '#0d8a6e';
+const LIME  = '#aac48c';
+const CREAM = '#ece79a';
+
+const TOP = 320, BOT = H - 250, CELL = 30;
+const COLS = Math.floor(W / CELL);
+const ROWS = Math.floor((BOT - TOP) / CELL);
+const OX = (W - COLS * CELL) / 2;
+const N = COLS * ROWS;
+const ink = new Float32Array(N);
+const spike = new Uint8Array(N);
+
+// a lumpy mass in the middle: a noise-modulated hump
+for (let y = 0; y < ROWS; y++) {
+  for (let x = 0; x < COLS; x++) {
+    const i = y * COLS + x;
+    const dx = (x / COLS - 0.5), dy = (y / ROWS - 0.5);
+    const jitter = 0.10 * Math.sin(x * 0.9) + 0.08 * Math.cos(y * 0.7);
+    const r = Math.sqrt(dx * dx + dy * dy) + jitter;
+    const hump = Math.max(0, 1 - r * 2.1);
+    ink[i] = 0.05 + 0.85 * Math.pow(hump, 0.9) + Math.random() * 0.10;
+    spike[i] = Math.random() < 0.015 ? 1 : 0;
+  }
+}
+
+const BUDGET = 900;
+let eaten = 0;
+
+function eatOne() {
+  // local greedy: sample a few, take the densest
+  let bi = -1, bv = -1;
+  for (let k = 0; k < 8; k++) {
+    const i = (Math.random() * N) | 0;
+    if (ink[i] > bv) { bv = ink[i]; bi = i; }
+  }
+  if (bi >= 0 && bv > 0.02) { ink[bi] = 0; eaten++; return true; }
+  return false;
+}
+
+function draw() {
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const i = y * COLS + x, v = ink[i];
+      if (v < 0.03) continue;
+      const cx = OX + x * CELL + CELL / 2, cy = TOP + y * CELL + CELL / 2;
+      const h = 3 + Math.min(1, v) * (CELL - 8);
+      ctx.fillStyle = spike[i] ? '#f2c456'
+        : v > 0.70 ? CREAM : v > 0.44 ? LIME : v > 0.22 ? GREEN : COLD;
+      ctx.fillRect(cx - 1.9, cy - h / 2, 3.8, h);
+    }
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = CREAM;
+  ctx.font = Signature.font(66);
+  ctx.fillText('the eraser has', 64, 128);
+  ctx.fillText('one budget.', 64, 206);
+  ctx.fillStyle = LIME;
+  ctx.font = Signature.font(34);
+  ctx.fillText('it eats the densest first.', 64, H - 180);
+  const left = Math.max(0, BUDGET - eaten);
+  ctx.fillStyle = left > 0 ? COLD : CREAM;
+  ctx.font = Signature.font(26);
+  ctx.fillText(left > 0 ? (left + ' left') : 'budget spent', 64, H - 138);
+}
+
+let started = false;
+Signature.ready.then(function () { started = true; });
+
+let frame = 0;
+function loop() {
+  if (started) {
+    frame++;
+    const rate = frame < 150 ? 7 : frame < 260 ? 4 : frame < 360 ? 2 : 0;
+    for (let k = 0; k < rate && eaten < BUDGET; k++) eatOne();
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

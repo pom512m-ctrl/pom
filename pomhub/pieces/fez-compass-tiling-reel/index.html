@@ -1,0 +1,185 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="22147">
+<meta name="viewport" content="width=1080">
+<title>fez, 11:45</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#e9d9b8;overflow:hidden}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var W=1080,H=1920;
+var c=document.getElementById('c'),g=c.getContext('2d');
+
+var COL={wall:'#e9d9b8', ink:'#0c2237', green:'#1f7a4c', terra:'#b8452a', glare:'#f6f3e6'};
+var STARFILL=[COL.ink,COL.green,COL.terra];
+
+var R=132;
+var SIDE=2*R*Math.sin(Math.PI/8);
+var D=SIDE*(1+Math.SQRT2);
+var HERO={x:W/2, y:880, r:R*1.35};
+
+var cells=[], gaps=[];
+for(var j=-1;j<10;j++){
+  for(var i=-1;i<6;i++){
+    var x=i*D+D/2, y=j*D+D/2;
+    cells.push({x:x,y:y,dist:Math.sqrt(Math.pow(x-HERO.x,2)+Math.pow(y-HERO.y,2)),k:(((i+2*j)%3)+3)%3});
+    gaps.push({x:x+D/2,y:y+D/2,dist:Math.sqrt(Math.pow(x+D/2-HERO.x,2)+Math.pow(y+D/2-HERO.y,2))});
+  }
+}
+var MAXD=0;
+for(var z=0;z<cells.length;z++) if(cells[z].dist>MAXD) MAXD=cells[z].dist;
+
+function octPath(cx,cy,r,rot){
+  g.beginPath();
+  for(var k=0;k<8;k++){
+    var a=rot+k*Math.PI/4;
+    var px=cx+r*Math.cos(a), py=cy+r*Math.sin(a);
+    if(k===0) g.moveTo(px,py); else g.lineTo(px,py);
+  }
+  g.closePath();
+}
+function starPath(cx,cy,rOut,rIn){
+  g.beginPath();
+  for(var k=0;k<8;k++){
+    var a1=Math.PI/8+k*Math.PI/4;
+    var a2=a1+Math.PI/8;
+    var px=cx+rOut*Math.cos(a1), py=cy+rOut*Math.sin(a1);
+    if(k===0) g.moveTo(px,py); else g.lineTo(px,py);
+    g.lineTo(cx+rIn*Math.cos(a2), cy+rIn*Math.sin(a2));
+  }
+  g.closePath();
+}
+
+function drawCell(cl,lit,hot){
+  g.save();
+  g.translate(cl.x,cl.y);
+
+  // the plaster tile: always there, brightens as the sun reaches it
+  octPath(0,0,R,Math.PI/8);
+  var sh=Math.floor(233+11*lit);
+  g.fillStyle='rgb('+sh+','+(214+11*lit|0)+','+(180+13*lit|0)+')';
+  g.fill();
+
+  // the drawn outline: thin at first, inked as it warms
+  octPath(0,0,R,Math.PI/8);
+  g.strokeStyle=COL.ink;
+  g.globalAlpha=0.35+0.65*lit;
+  g.lineWidth=1.2+2.2*lit;
+  g.stroke();
+  g.globalAlpha=1;
+
+  // the khatem fills in
+  if(lit>0.02){
+    starPath(0,0,R*0.80,R*0.585);
+    g.globalAlpha=Math.min(1,lit*1.6);
+    g.fillStyle=hot?COL.terra:STARFILL[cl.k];
+    g.fill();
+    g.globalAlpha=1;
+  }
+  if(lit>0.55){
+    octPath(0,0,R*0.235,-Math.PI/8);
+    g.globalAlpha=Math.min(1,(lit-0.55)/0.45);
+    g.fillStyle=COL.wall;
+    g.fill();
+    g.strokeStyle=COL.ink;
+    g.lineWidth=2;
+    g.stroke();
+    g.globalAlpha=1;
+  }
+  g.restore();
+}
+
+function drawGap(sq,lit){
+  if(lit<0.02) return;
+  g.save();
+  g.translate(sq.x,sq.y);
+  g.rotate(Math.PI/4);
+  var s=SIDE*0.52*Math.min(1,lit*1.4);
+  g.fillStyle=COL.ink;
+  g.globalAlpha=0.85;
+  g.fillRect(-s/2,-s/2,s,s);
+  g.restore();
+}
+
+function drawConstruction(q,t){
+  var cx=HERO.x, cy=HERO.y, r=HERO.r;
+  g.save();
+  g.lineCap='round';
+  if(q>0){
+    g.beginPath();
+    g.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,q*2.2));
+    g.strokeStyle=COL.terra; g.lineWidth=4; g.globalAlpha=0.95; g.stroke();
+  }
+  if(q>0.28){
+    var e=Math.min(1,(q-0.28)/0.28);
+    g.globalAlpha=0.55; g.strokeStyle=COL.ink; g.lineWidth=1.8;
+    g.beginPath(); g.moveTo(cx-r,cy); g.lineTo(cx-r+2*r*e,cy); g.stroke();
+    g.beginPath(); g.moveTo(cx,cy-r); g.lineTo(cx,cy-r+2*r*e); g.stroke();
+  }
+  if(q>0.45){
+    var e2=Math.min(1,(q-0.45)/0.28);
+    g.globalAlpha=0.7; g.strokeStyle=COL.terra; g.lineWidth=2;
+    g.beginPath(); g.arc(cx,cy,r*1.10,0,Math.PI/2*e2); g.stroke();
+    g.beginPath(); g.arc(cx,cy,r*1.10,Math.PI,Math.PI+Math.PI/2*e2); g.stroke();
+  }
+  if(q>0.62){
+    var e3=Math.min(1,(q-0.62)/0.24);
+    g.globalAlpha=1; g.fillStyle=COL.terra;
+    for(var k=0;k<8;k++){
+      if(k/8>e3) continue;
+      var a=Math.PI/8+k*Math.PI/4;
+      g.beginPath();
+      g.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),7,0,Math.PI*2);
+      g.fill();
+    }
+  }
+  // the compass arm never stops
+  var swing=t*0.85;
+  g.globalAlpha=0.55; g.strokeStyle=COL.ink; g.lineWidth=2;
+  g.beginPath(); g.moveTo(cx,cy);
+  g.lineTo(cx+r*1.20*Math.cos(swing), cy+r*1.20*Math.sin(swing));
+  g.stroke();
+  g.beginPath();
+  g.arc(cx,cy,r*1.20,swing-0.22,swing);
+  g.globalAlpha=0.35; g.stroke();
+  g.restore();
+}
+
+var t0=performance.now();
+var DUR=11.0;
+
+function frame(){
+  var t=(performance.now()-t0)/1000;
+  var p=Math.min(1,t/DUR);
+  g.fillStyle=COL.wall;
+  g.fillRect(0,0,W,H);
+
+  var front=Math.max(-0.4,(p-0.10)/0.72)*(MAXD*1.06);
+
+  for(var n=0;n<gaps.length;n++){
+    var sq=gaps[n];
+    drawGap(sq,Math.max(0,Math.min(1,(front-sq.dist)/(D*1.25)))*0.9);
+  }
+  for(var n2=0;n2<cells.length;n2++){
+    var cl=cells[n2];
+    var lit=Math.max(0,Math.min(1,(front-cl.dist)/(D*1.25)));
+    drawCell(cl,lit,(lit>0&&lit<1));
+  }
+
+  drawConstruction(Math.min(1,p/0.42),t);
+
+  if(t<DUR+1) requestAnimationFrame(frame);
+}
+frame();
+
+window.pomDone = function(){ return (performance.now()-t0)/1000 > 10.5; };
+</script>
+</body>
+</html>

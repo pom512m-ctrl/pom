@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#efe6d3;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+var W=1080,H=1920,seed=7131;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+var c=document.getElementById('c'),x=c.getContext('2d');
+var pal=['#c9d6df','#b8c7d3','#e4d3ae','#efe6d3','#9fb3c4','#d9b99b'];
+function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+var S=[];for(var i=0;i<46;i++)S.push({x:rnd()*W,y:rnd()*1750,c:hex(pal[Math.floor(rnd()*pal.length)])});
+var img=x.createImageData(W,H),d=img.data;
+for(var py=0;py<H;py++)for(var px=0;px<W;px++){var o=(py*W+px)*4;
+if(py>1780){d[o]=239;d[o+1]=230;d[o+2]=211;d[o+3]=255;continue}
+var b=1e9,b2=1e9,bi=0;
+for(var k=0;k<S.length;k++){var dx=px-S[k].x,dy=py-S[k].y,q=dx*dx+dy*dy;if(q<b){b2=b;b=q;bi=k}else if(q<b2)b2=q}
+var e=Math.sqrt(b2)-Math.sqrt(b),col=S[bi].c,sh=e<5?0.72:(e<12?0.9:1);
+var n=((px*7+py*13)%11)/11*0.04;
+d[o]=col[0]*(sh-n);d[o+1]=col[1]*(sh-n);d[o+2]=col[2]*(sh-n);d[o+3]=255}
+x.putImageData(img,0,0);
+x.fillStyle='#1b1a22';var a=0.52,ca=Math.cos(a),sa=Math.sin(a),sp=24;
+for(var u=-1400;u<1800;u+=sp)for(var v=-1400;v<1800;v+=sp){var X=u*ca-v*sa+540,Y=u*sa+v*ca+700;
+if(X<10||X>W-10||Y<20||Y>1700)continue;
+var band=Math.sin(X*0.004+Y*0.011)*0.5+0.5;var edge=Math.min(Y/300,(1700-Y)/300,1);
+var r=Math.pow(band,2.2)*10*edge;if(r<0.8)continue;
+x.beginPath();x.arc(X,Y,r,0,6.2832);x.fill()}
+</script></body></html>

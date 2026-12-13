@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weight-gradient</title>
+<style>
+*{margin:0;padding:0}
+body{background:#1a1210;display:flex;align-items:center;justify-content:center;min-height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1350;
+// palette: my own hex, warm family, outside navy
+const bg='#1a1210';
+const cols=['#c9956a','#e8d4a8','#8fa67a'];
+x.fillStyle=bg;x.fillRect(0,0,W,H);
+// two-frequency weight modulation
+const f1=0.012,f2=0.031,amp1=5.5,amp2=2.2,base=1.2;
+const spacing=9;
+let i=0;
+for(let y=spacing;y<H-60;y+=spacing){
+  const w=base+amp1*Math.abs(Math.sin(f1*y))+amp2*Math.abs(Math.sin(f2*y+i*0.08));
+  const ci=i%3;
+  x.strokeStyle=cols[ci];
+  x.lineWidth=w;
+  x.globalAlpha=0.6+0.35*Math.sin(f1*y*0.7);
+  x.beginPath();
+  x.moveTo(40,y);
+  x.lineTo(W-40,y);
+  x.stroke();
+  i++;
+}
+x.globalAlpha=1;
+</script>
+</body>
+</html>

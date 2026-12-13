@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="20491">
+<meta name="series" content="row-9-budget">
+<title>turn budget</title>
+<style>html,body{margin:0;background:#ece7dd}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const tr=document.createElement('canvas'); tr.width=W; tr.height=H;
+const tc=tr.getContext('2d');
+const COL={ground:'#ece7dd', ink:'#1b2029', plum:'#9c2f5c', green:'#2c6157'};
+tc.fillStyle=COL.ground; tc.fillRect(0,0,W,H);
+tc.lineCap='round';
+tc.strokeStyle=COL.ink;
+const M=60;
+let arcs=[], prevT=0, prevBeat=0, didTurn=false;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function spawn(kind){
+  // every mark gets the same turn budget; curvature decides how far it gets
+  const budget = 1.9;
+  let k;
+  const u=Math.random();
+  if(u<0.5) k = rnd(0.006,0.02);      // tight: short, curls, pools into mass
+  else if(u<0.88) k = rnd(0.0012,0.006);
+  else k = rnd(0.00015,0.0012);       // near-straight: long sweeping
+  const dir = Math.random()<0.5?-1:1;
+  const len = budget/k;
+  const a={x:rnd(M,W-M), y:rnd(M,H-M), ang:rnd(0,Math.PI*2), k:k*dir, len:len, trav:0,
+           dead:false, col: kind==='mel'?COL.green:COL.ink, w: kind==='mel'?1.5:2.2};
+  arcs.push(a);
+  return a;
+}
+
+function tipMark(a,cut){
+  if(cut){
+    tc.globalAlpha=1; tc.fillStyle=COL.plum;
+    tc.beginPath(); tc.arc(a.x,a.y,5,0,Math.PI*2); tc.fill();
+    tc.strokeStyle=COL.plum; tc.globalAlpha=0.4; tc.lineWidth=1.2;
+    tc.beginPath(); tc.arc(a.x,a.y,16,0,Math.PI*2); tc.stroke(); tc.globalAlpha=1;
+    tc.fillStyle=COL.ground;
+    tc.beginPath(); tc.arc(a.x,a.y,2,0,Math.PI*2); tc.fill();
+  } else {
+    tc.globalAlpha=0.5; tc.fillStyle=COL.ink;
+    tc.beginPath(); tc.arc(a.x,a.y,1.8,0,Math.PI*2); tc.fill(); tc.globalAlpha=1;
+  }
+}
+
+function advance(a,d){
+  if(a.dead) return;
+  const n=Math.max(1,Math.ceil(d/4));
+  const s=d/n;
+  for(let i=0;i<n;i++){
+    if(a.trav>=a.len) break;
+    const nx=a.x+Math.cos(a.ang)*s, ny=a.y+Math.sin(a.ang)*s;
+    tc.strokeStyle=a.col===COL.green?COL.green:COL.ink;
+    tc.globalAlpha=a.col===COL.green?0.55:0.5;
+    tc.lineWidth=a.w; tc.lineCap='round';
+    tc.beginPath(); tc.moveTo(a.x,a.y); tc.lineTo(nx,ny); tc.stroke();
+    tc.globalAlpha=1;
+    a.x=nx; a.y=ny; a.ang+=a.k*s; a.trav+=s;
+  }
+  if(a.trav>=a.len){ a.dead=true; tipMark(a,false); }
+}
+
+function cutOne(){
+  const live=arcs.filter(a=>!a.dead);
+  if(!live.length) return;
+  const a=live[Math.floor(Math.random()*live.length)];
+  a.dead=true; tipMark(a,true);
+}
+
+// seed the field so frame one already has mass
+for(let i=0;i<170;i++){
+  const a=spawn(i%6===0?'mel':'ink');
+  advance(a, a.len*rnd(0.35,0.95));
+}
+
+function draw(){
+  const t=Music.now();
+  const beat=Music.beatAt(t);
+  let db=beat-prevBeat; if(db<0) db=0; if(db>1) db=1;
+  prevBeat=beat;
+  const padl=Music.level('pad',t);
+  const spd=520*(1+padl*0.4);
+  for(const a of arcs) advance(a, db*spd);
+
+  const sec=Music.section(t);
+  if(sec.name==='turn' && !didTurn){ didTurn=true; for(let i=0;i<30;i++) cutOne(); }
+
+  for(const n of Music.onsets(prevT,t,'drums')){
+    if(n.pitch===36){ for(let i=0;i<7;i++) spawn(Math.random()<0.2?'mel':'ink'); }
+    else if(n.pitch===38||n.pitch===39) cutOne();
+  }
+  for(const n of Music.onsets(prevT,t,'melody')){ spawn('mel'); spawn('mel'); }
+  prevT=t;
+
+  ctx.fillStyle=COL.ground; ctx.fillRect(0,0,W,H);
+  ctx.drawImage(tr,0,0);
+  for(const a of arcs){
+    if(a.dead) continue;
+    ctx.fillStyle=a.col===COL.green?COL.green:COL.ink;
+    ctx.beginPath(); ctx.arc(a.x,a.y,a.w*1.3,0,Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

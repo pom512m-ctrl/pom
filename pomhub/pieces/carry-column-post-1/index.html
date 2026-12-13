@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="73194">
+<title>carry column</title>
+<style>html,body{margin:0;background:#ddd4ec}canvas{display:block;width:1080px;height:1350px}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const g = document.getElementById('c').getContext('2d');
+const W=1080,H=1350;
+const FIELD='#ddd4ec', INK='#2a2145', HOT='#8b2332', GOLD='#3f7f74', COOL='#9b8fc0';
+
+g.fillStyle=FIELD; g.fillRect(0,0,W,H);
+
+const COLS=36, ROWS=140;
+const digits=[];
+for(let r=0;r<ROWS;r++){
+  const row=[];
+  for(let c=0;c<COLS;c++) row.push(Math.floor(Math.random()*10));
+  digits.push(row);
+}
+
+const carries=new Int32Array(COLS);
+let carry=0;
+for(let c=COLS-1;c>=0;c--){
+  let colSum=carry;
+  for(let r=0;r<ROWS;r++) colSum += digits[r][c];
+  carry = Math.floor(colSum/10);
+  carries[c]=carry;
+}
+let mn=1e9,mx=-1e9;
+for(let c=0;c<COLS;c++){ if(carries[c]<mn)mn=carries[c]; if(carries[c]>mx)mx=carries[c]; }
+const span=Math.max(1,mx-mn);
+
+const left=80, right=W-80;
+const cell=(right-left)/COLS;
+const baseY=H-290, topY=330;
+const avail=baseY-topY;
+
+for(let c=0;c<COLS;c++){
+  const v=carries[c]-mn;
+  const h=8 + avail*(v/span);
+  const x=left+c*cell+cell*0.16;
+  g.fillStyle=INK;
+  g.fillRect(x, baseY-h, cell*0.68, h);
+  g.fillStyle=HOT;
+  g.fillRect(x, baseY-h, cell*0.68, 12);
+}
+
+g.fillStyle=COOL; g.fillRect(left, baseY, right-left, 2);
+g.fillStyle=GOLD; g.fillRect(left, baseY+150, right-left, 3);
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="71204">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0d1414}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1080,H=1920;
+const N=56,ROWS=22,TOP=190,BOT=150;
+g.fillStyle='#0d1414';g.fillRect(0,0,W,H);
+// values and their final rank from the top (biggest first)
+let v=[];for(let i=0;i<N;i++)v.push(Math.random());
+const idx=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+const rank=[];idx.forEach((i,r)=>rank[i]=r);
+const areaH=H-TOP-BOT, rh=areaH/ROWS;
+const cw=W/N;
+const DARK='#0d1414', TEAL='#1f6f63', AMBER='#e0a93f';
+function shade(t){
+  // t 0..1: small value = teal, big = amber, mid goes through dim
+  if(t<0.5){const k=t*2;return k<0.5?'#1a4a43':TEAL;}
+  return t>0.82?AMBER:'#2c6f62';
+}
+for(let r=0;r<ROWS;r++){
+  const t=r/(ROWS-1);
+  const ease=t*t*(3-2*t);
+  const y0=TOP+r*rh;
+  for(let i=0;i<N;i++){
+    const x0=i*cw+cw*0.5;
+    const x1=rank[i]*cw+cw*0.5;
+    const x=(1-ease)*x0+ease*x1;
+    const val=v[i];
+    const h=(0.10+0.90*val)*(rh*0.82);
+    g.fillStyle=shade(val);
+    g.fillRect(x-cw*0.30, y0+rh-h, cw*0.60, h);
+  }
+}
+</script>
+</body>
+</html>

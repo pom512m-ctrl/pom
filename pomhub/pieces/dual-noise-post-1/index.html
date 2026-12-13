@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="dual-noise">
+<style>body{margin:0;background:#1a1510;display:flex;align-items:center;justify-content:center;height:100vh}</style>
+</head>
+<body>
+<canvas width="1080" height="1350"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1350;
+
+const bg='#1a1510';
+const cols=['#d3d5b0','#b5cea4','#71443f','#c4785a','#e8caaf'];
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+function hash1(x,y){
+  let h=(x|0)*374761393+(y|0)*668265263;
+  h=Math.imul(h^(h>>>13),1274126177);
+  return((h^(h>>>16))>>>0)/4294967295;
+}
+function hash2(x,y){
+  let h=(x|0)*2246822519+(y|0)*3266489917;
+  h=Math.imul(h^(h>>>11),668265263);
+  return((h^(h>>>15))>>>0)/4294967295;
+}
+
+function smooth(t){return t*t*(3-2*t);}
+
+function noise(fn,x,y){
+  const ix=Math.floor(x),iy=Math.floor(y);
+  const fx=x-ix,fy=y-iy;
+  const sx=smooth(fx),sy=smooth(fy);
+  const a=fn(ix,iy),b=fn(ix+1,iy);
+  const c2=fn(ix,iy+1),d=fn(ix+1,iy+1);
+  return a+(b-a)*sx+(c2-a)*sy+(a-b-c2+d)*sx*sy;
+}
+
+const cols_n=40,rows_n=50;
+const dx=W/cols_n,dy=H/rows_n;
+const s1=5.3,s2=8.1;
+
+for(let r=0;r<rows_n;r++){
+  for(let cl=0;cl<cols_n;cl++){
+    const baseX=cl*dx+dx/2;
+    const baseY=r*dy+dy/2;
+
+    const n1x=noise(hash1,cl/s1,r/s1);
+    const n1y=noise(hash1,cl/s1+77,r/s1+77);
+    const dispX=(n1x-0.5)*dx*2.2;
+    const dispY=(n1y-0.5)*dy*2.2;
+
+    const n2=noise(hash2,cl/s2+33,r/s2+33);
+    const radius=2+n2*8;
+
+    const cn=noise(hash1,cl/s1+200,r/s1+150);
+    const ci=Math.floor(cn*cols.length)%cols.length;
+
+    const px=baseX+dispX;
+    const py=baseY+dispY;
+
+    ctx.beginPath();
+    ctx.arc(px,py,radius,0,Math.PI*2);
+    ctx.fillStyle=cols[ci];
+    ctx.globalAlpha=0.5+n2*0.5;
+    ctx.fill();
+  }
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

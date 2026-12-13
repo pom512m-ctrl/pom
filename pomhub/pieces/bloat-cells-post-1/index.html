@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="70619">
+<meta name="series" content="sage-apartment">
+<title>bloat-cells</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#244040}
+canvas{display:block;width:100%;height:auto}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+const W=1080,H=1350;
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const DEEP='#244040', LIME='#c4d977', BRASS='#bf9445', CREAM='#ede8da', CLAY='#8c4a2f';
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>{const A=rgb(a),Bv=rgb(b);return 'rgb('+A.map((v,i)=>Math.round(v+(Bv[i]-v)*t)).join(',')+')';};
+const rnd=Math.random, sqrt=Math.sqrt, floor=Math.floor;
+
+// grid of seeds, but with jittered positions and staggered start times; each starts at 1px and inflates.
+// as soon as an obstacle touches a neighbour (or a frozen one), it freezes forever. survivors grow until they hit the walls.
+const seeds=[];
+const STEP=64;
+for(let y=STEP*0.5;y<H+STEP;y+=STEP){
+  for(let x=STEP*0.5;x<W+STEP;x+=STEP){
+    seeds.push({
+      x:x+(rnd()-0.5)*50, y:y+(rnd()-0.5)*50,
+      r:0.8, rate:0.30+Math.pow(rnd(),1.4)*1.10,
+      hue:rnd(), alive:true, stopped:false, waited: floor(rnd()*18)
+    });
+  }
+}
+const N=seeds.length;
+
+// radius to canvas edge from each seed
+toEdge=[];
+for(const s of seeds){
+  const d=Math.min(s.x, W-s.x, s.y, H-s.y);
+  s.edge=d;
+}
+
+for(let s=0;s<1400;s++){
+  for(let a=0;a<N;a++){
+    const A=seeds[a];
+    if(!A.alive || A.stopped) continue;
+    if(A.waited>0){ A.waited--; continue; }
+    A.r+=A.rate;
+    if(A.r>=A.edge){ A.r=A.edge; A.stopped=true; }
+  }
+  // check collisions; freeze both the first time they touch
+  for(let a=0;a<N;a++){
+    const A=seeds[a];
+    if(!A.alive || A.stopped) continue;
+    for(let b=a+1;b<N;b++){
+      const Q=seeds[b];
+      if(!Q.alive) continue;
+      const dx=A.x-Q.x, dy=A.y-Q.y;
+      const d2=dx*dx+dy*dy;
+      const rs=A.r+Q.r;
+      if(d2<rs*rs){
+        A.stopped=true;
+        if(!Q.stopped){ Q.stopped=true; }
+        break;
+      }
+    }
+  }
+}
+
+ctx.fillStyle=DEEP;
+ctx.fillRect(0,0,W,H);
+
+function paintDisc(x,y,r,col,opts){
+  opts=opts||{};
+  const ang=opts.angle||-Math.PI/3.2;
+  const lx=x+Math.cos(ang)*r*0.30, ly=y+Math.sin(ang)*r*0.30;
+  const gr=ctx.createRadialGradient(lx,ly,r*0.05,x,y,r*1.04);
+  gr.addColorStop(0, mix(col,CREAM,0.30));
+  gr.addColorStop(0.55, col);
+  gr.addColorStop(1, mix(col,DEEP,0.46));
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.2832);
+  ctx.fillStyle=gr; ctx.fill();
+  if(opts.band){
+    ctx.beginPath(); ctx.arc(x,y,r*0.68,0,6.2832);
+    ctx.strokeStyle=mix(col,DEEP,0.28); ctx.lineWidth=2.2; ctx.stroke();
+  }
+}
+
+seeds.sort((a,b)=>a.r-b.r);
+for(const p of seeds){
+  if(p.r<0.6) continue;
+  const col = p.hue<0.22?CREAM : p.hue<0.52?LIME : p.hue<0.80?BRASS : CLAY;
+  paintDisc(p.x,p.y,p.r, col, {band:true});
+}
+
+// outline the seven largest to give the grid an anchor
+})();
+</script>
+</body></html>

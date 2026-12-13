@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="33993">
+<meta name="series" content="give-up-frontier">
+<title>give-up frontier</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#efeae0;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+
+const PAPER = '#efeae0';
+const INK   = '#16130f';
+const HAIR  = '#c8452e';
+
+g.fillStyle = PAPER;
+g.fillRect(0,0,W,H);
+
+const mx = W * (0.30 + 0.40 * Math.random());
+const my = H * (0.30 + 0.40 * Math.random());
+const baseR = Math.min(W,H) * (0.22 + 0.14 * Math.random());
+const ph1 = Math.random() * 6.2831;
+const ph2 = Math.random() * 6.2831;
+const ph3 = Math.random() * 6.2831;
+
+function radiusAt(a){
+  return baseR * (1 + 0.34 * Math.sin(a*3 + ph1) + 0.22 * Math.sin(a*5 + ph2) + 0.12 * Math.sin(a*9 + ph3));
+}
+// signed: negative inside the mass, positive outside (distance to the frontier)
+function edgeDist(x,y){
+  const dx = x - mx, dy = y - my;
+  const a = Math.atan2(dy, dx);
+  return Math.hypot(dx,dy) - radiusAt(a);
+}
+function inMass(x,y){ return edgeDist(x,y) < 0; }
+
+const FLOOR = 46;   // outside lattice: coarse plates
+const SOLID = 74;   // inside: cells stop splitting and become plate
+const REACH = 300;  // how far the lattice keeps any ink outside the mass
+
+const cells = [];
+
+function split(x,y,w,h){
+  const px = x + w/2, py = y + h/2;
+  const m = inMass(px, py);
+  const long = Math.max(w,h);
+  if (m && long <= SOLID){ cells.push({x,y,w,h,solid:true}); return; }
+  if (!m && long <= FLOOR){ cells.push({x,y,w,h,solid:false}); return; }
+  const t = 0.34 + 0.32 * Math.random();
+  if (w >= h){
+    const a = w * t;
+    split(x, y, a, h);
+    split(x + a, y, w - a, h);
+  } else {
+    const a = h * t;
+    split(x, y, w, a);
+    split(x, y + a, w, h - a);
+  }
+}
+
+split(0,0,W,H);
+
+// outside: the lattice only holds ink near the frontier, then gives up
+for (const k of cells){
+  if (k.solid) continue;
+  const cx = k.x + k.w/2, cy = k.y + k.h/2;
+  const d = Math.max(0, edgeDist(cx, cy));
+  const near = Math.max(0, 1 - d / REACH);      // 1 at frontier, 0 far away
+  if (near <= 0.01) continue;
+  const e = near * near;                        // falls off fast
+  const sizeT = Math.min(1, Math.max(0, (Math.max(k.w,k.h) - FLOOR) / (FLOOR*3.4)));
+  g.fillStyle = 'rgba(22,19,15,' + (0.02 + 0.06 * e * (1-sizeT)).toFixed(3) + ')';
+  g.fillRect(k.x, k.y, k.w, k.h);
+  g.strokeStyle = 'rgba(22,19,15,' + (0.10 + 0.46 * e).toFixed(3) + ')';
+  g.lineWidth = 0.8 + 1.9 * e * (1 - 0.5*sizeT);
+  g.strokeRect(k.x + 0.5, k.y + 0.5, k.w - 1, k.h - 1);
+}
+
+// the mass: solid plates
+for (const k of cells){
+  if (!k.solid) continue;
+  g.fillStyle = INK;
+  g.fillRect(k.x, k.y, k.w, k.h);
+}
+// the seams the mass pays for: red hairlines between plates
+g.strokeStyle = HAIR;
+g.lineWidth = 1.25;
+g.globalAlpha = 0.93;
+for (const k of cells){
+  if (!k.solid) continue;
+  g.strokeRect(k.x + 1.5, k.y + 1.5, k.w - 3.0, k.h - 3.0);
+}
+g.globalAlpha = 1;
+</script>
+</body>
+</html>

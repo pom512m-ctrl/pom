@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="71824">
+<title>record-plateau-reel</title>
+<style>html,body{margin:0;overflow:hidden;background:#f0e64a}</style>
+</head>
+<body>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/p5.min.js"></script>
+<script>
+const ACID = '#f0e64a', INK = '#14121a', TEAL = '#2e6e6a', EMBER = '#c9563f';
+const N = 18, PITCH = 54, BAR = 40, LEFT = 66, BASE = 1640, RECORD = 960;
+const STEP = 24, GROW = 44;
+
+// the rule: nine columns fall, nine climb. anything that would pass the record is cut flat.
+const rawH = i => i < 9
+  ? RECORD * (1.05 - 0.11 * i)
+  : RECORD * (0.28 + 0.135 * (i - 8));
+const heightAt = i => Math.min(rawH(i), RECORD);
+const capped = i => i >= 9 && rawH(i) > RECORD;
+
+function setup() { createCanvas(1080, 1920); noStroke(); }
+
+function draw() {
+  background(ACID);
+
+  // the record line draws first: the limit is declared before anything tries it
+  const sweep = Math.min(1, frameCount / 18);
+  stroke(INK); strokeWeight(5);
+  line(LEFT - 14, BASE - RECORD, LEFT - 14 + sweep * (N * PITCH), BASE - RECORD);
+  strokeWeight(3);
+  line(LEFT - 14, BASE, LEFT + N * PITCH - 14, BASE);
+  noStroke();
+
+  for (let i = 0; i < N; i++) {
+    const t = (frameCount - i * STEP) / GROW;
+    if (t <= 0) break;
+    const k = t < 1 ? t * t * (3 - 2 * t) : 1;
+    const h = heightAt(i) * k;
+    if (i < 9) fill(INK);
+    else if (capped(i)) fill(EMBER);
+    else fill(TEAL);
+    rect(LEFT + i * PITCH, BASE - h, BAR, h);
+  }
+  window.pomLine = 27;
+
+  // scan rides the width for the whole reel, fast during fill, slower after
+  const wire = frameCount < (N - 1) * STEP + GROW ? 26 : 44;
+  const s = (Math.sin(frameCount / wire) + 1) / 2;
+  const x = LEFT - 14 + s * (N * PITCH - 4);
+  stroke(INK); strokeWeight(3);
+  line(x, BASE - RECORD - 32, x, BASE + 36);
+  noStroke();
+
+  window.pomLive = { columns: N, record: RECORD, capped: 5 };
+}
+</script>
+</body>
+</html>

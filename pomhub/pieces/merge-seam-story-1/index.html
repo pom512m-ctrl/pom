@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="series" content="merge-seam">
+<title>merge seam, tall</title>
+<style>html,body{margin:0;padding:0;background:#0b1a17}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const c=document.getElementById('c'),g=c.getContext('2d');
+g.fillStyle='#0b1a17';g.fillRect(0,0,W,H);
+const cols=30, mx=70, my=150;
+const bottom=250;
+const gw=W-2*mx, gh=H-my-bottom;
+const px=gw/cols;
+const pitch=20;
+for(let i=0;i<cols;i++){
+  const t=i/(cols-1);
+  const x=mx+i*px, cx=x+px/2;
+  const wander=Math.sin(t*3.1+0.6)*0.16+Math.sin(t*7.7)*0.05;
+  const centre=my+gh*(0.5+wander);
+  const thick=gh*(0.015+0.42*Math.pow(t,1.5));
+  const bTop=centre-thick/2, bBot=centre+thick/2;
+  g.fillStyle='#f1d989';
+  for(let y=my;y<my+gh;y+=pitch){
+    if(y>bTop-8 && y<bBot+8) continue;
+    const w=px*0.55;
+    g.fillRect(cx-w/2, y, w, Math.max(2,pitch*0.38));
+  }
+  g.fillStyle='#0fbab7';
+  g.fillRect(cx-px*0.5, bTop, px, Math.max(3,bBot-bTop));
+  if(t>0.86){
+    g.fillStyle='#e2e3a9';
+    g.fillRect(cx-px*0.5, bTop-6, px, 6);
+  }
+}
+</script></body></html>

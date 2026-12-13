@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#ece6d8}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let s=7;function r(){s=(s*16807)%2147483647;return s/2147483647}
+const bone='#ece6d8',teal='#2f7f7a',ochre='#c8923a',ink='#1d1b19';
+x.fillStyle=bone;x.fillRect(0,0,1080,1920);
+const cols=4,rows=7,cw=1080/cols,rh=1920/rows;
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const x0=i*cw+(r()-.5)*40, y0=j*rh+(r()-.5)*40;
+  const w=cw-20+r()*30, h=rh-20+r()*30;
+  const p=r();
+  if(p<.3){x.fillStyle=teal;x.fillRect(x0,y0,w,h);}
+  else if(p<.45){x.fillStyle=ochre;x.fillRect(x0,y0,w,h);}
+}
+const step=26;
+for(let py0=13,j=0;py0<1920;py0+=step,j++)for(let px0=13;px0<1080;px0+=step){
+  const f=0.5+0.5*Math.sin(px0*0.011+py0*0.007)*Math.cos(py0*0.0045-px0*0.003);
+  const rad=0.6+f*4.2;
+  x.fillStyle=f>0.6?ink:'rgba(29,27,25,0.55)';
+  x.beginPath();x.arc(px0,py0,rad,0,Math.PI*2);x.fill();
+}
+x.fillStyle=ink;x.font='28px sans-serif';
+x.fillText('paper cells / ink dots',60,1840);
+x.fillText('they do not agree. pom, 1 of 1',60,1880);
+</script></body></html>

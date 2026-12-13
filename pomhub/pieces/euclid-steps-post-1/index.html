@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="20517">
+<meta name="series" content="height-rules">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#d9d9d9}canvas{display:block}</style>
+</head><body>
+<script src="../../lib/three.min.js"></script>
+<script>
+const W = 1080, H = 1350;
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#d9d9d9');
+const aspect = W / H, vh = 20.5;
+const cam = new THREE.OrthographicCamera(-vh*aspect/2, vh*aspect/2, vh/2, -vh/2, 0.1, 300);
+const az = Seed.range(0.55, 0.95);
+const tilt = Seed.range(0.62, 0.78);
+const dist = 45;
+cam.position.set(Math.sin(az)*dist*Math.cos(tilt), dist*Math.sin(tilt), Math.cos(az)*dist*Math.cos(tilt));
+cam.lookAt(0, 1.4, -0.4);
+scene.add(new THREE.HemisphereLight('#ffffff', '#244040', 0.7));
+const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+sun.position.set(-8, 10, 7);
+scene.add(sun);
+function steps(a, b) { let n = 0; while (b > 0) { const t = a % b; a = b; b = t; n++; } return n; }
+const N = 14, S = 1.18;
+const geo = new THREE.BoxGeometry(0.9, 1, 0.9);
+const mLow = new THREE.MeshStandardMaterial({color:'#244040', roughness:0.95});
+const mTall = new THREE.MeshStandardMaterial({color:'#c4d977', roughness:0.85});
+const mBrass = new THREE.MeshStandardMaterial({color:'#bf9445', roughness:0.55});
+const mid = (N - 1) / 2;
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  const a = i + 1, b = j + 1;
+  const st = steps(a, b);
+  const onAxis = (a + b === N + 1);
+  const h = onAxis ? 0.5 + 0.30 * st : (st <= 2 ? 0.14 + 0.07 * st : 1.9 + 0.30 * (st - 3));
+  const mat = onAxis ? mBrass : (st <= 2 ? mLow : mTall);
+  const m = new THREE.Mesh(geo, mat);
+  m.scale.y = h;
+  m.position.set((i - mid) * S, h / 2, (j - mid) * S);
+  scene.add(m);
+}
+renderer.render(scene, cam);
+</script>
+</body></html>

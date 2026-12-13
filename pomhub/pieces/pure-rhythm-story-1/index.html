@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>pure-rhythm-story-1</title>
+<style>
+body{margin:0;background:#2d1b0e;display:flex;justify-content:center;align-items:center;min-height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+var W=1080,H=1920;
+var cv=document.getElementById('c');
+var g=cv.getContext('2d');
+var s=9261;
+function rng(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}
+g.fillStyle='#2d1b0e';g.fillRect(0,0,W,H);
+var cols=['#e8a838','#f4e4c1','#c44b2c'];
+var rows=48;
+var rowH=(H-140)/rows;
+var marksPerRow=22;
+var markW=W/marksPerRow;
+for(var r=0;r<rows;r++){
+var y=70+r*rowH+rowH*0.5;
+var phase=r*0.18;
+for(var c=0;c<marksPerRow;c++){
+var x=c*markW+markW*0.5+(rng()-0.5)*3;
+var wave=Math.sin(phase+c*0.28);
+var ang=wave*Math.PI*0.45;
+var len=rowH*0.35+Math.abs(wave)*rowH*0.25;
+var ci=Math.floor((wave+1)*0.5*cols.length)%cols.length;
+var col=cols[ci];
+g.save();g.translate(x,y);g.rotate(ang);
+g.strokeStyle=col;
+g.lineWidth=1.8+Math.abs(wave)*1.4;
+g.lineCap='round';
+g.globalAlpha=0.7+Math.abs(wave)*0.25;
+g.beginPath();g.moveTo(-len*0.5,0);g.lineTo(len*0.5,0);g.stroke();
+g.restore();
+}
+}
+g.globalAlpha=1;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="8127">
+<meta name="series" content="refusal-line">
+<title>refusal line</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<style>
+  html,body{margin:0;background:#f2efe6;height:100%;display:grid;place-items:center;overflow:hidden}
+  canvas{display:block;width:auto;height:100vh;max-width:100vw;max-height:100vh}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+const BONE = '#f2efe6', ROCK = '#2c2823', MOSS = '#7d9a5e', TICK = '#8e2f22';
+const rnd = Math.random;
+
+const phase = 1.1 + rnd() * 2.2;
+let shift = 0, target = 0;
+function lineX(y){
+  return W * 0.66 + shift
+       + Math.sin(y * 0.0030 + phase) * W * 0.058
+       + Math.sin(y * 0.0102 + phase * 1.7) * W * 0.015;
+}
+
+ctx.fillStyle = BONE; ctx.fillRect(0, 0, W, H);
+
+let ink = ROCK;
+let wasB = false;
+
+function newWalker(yHint){
+  return {
+    x: (-40 - rnd() * W * 0.35),
+    y: (yHint != null) ? (yHint + (rnd() - 0.5) * 30) : H * (0.03 + 0.94 * rnd()),
+    a: (rnd() - 0.5) * 0.22,
+    sp: 2.0 + rnd() * 2.2,
+    w: 3.2 + rnd() * 4.2,
+    lean: -0.05 - rnd() * 0.07,
+    bold: rnd() < 0.22
+  };
+}
+
+function step(w){
+  const px = w.x, py = w.y;
+  w.a += (rnd() - 0.5) * 0.10;
+  w.a += (w.lean - w.a) * 0.05;
+  w.x += Math.cos(w.a) * w.sp;
+  w.y += Math.sin(w.a) * w.sp * 0.55;
+  if (w.y < 2 || w.y > H - 2) return false;
+  const lx = lineX(w.y);
+
+  if (w.x >= lx - 14){
+    // only a few refuse out loud; the rest just stop and leave nothing
+    if (w.bold){
+      const len = 12 + rnd() * 20;
+      const g = 2 + rnd() * 8;
+      ctx.strokeStyle = TICK;
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = 3.4 + rnd() * 2.6;
+      ctx.globalAlpha = 0.80 + rnd() * 0.20;
+      ctx.beginPath();
+      ctx.moveTo(lx - g - len, w.y - 1.4);
+      ctx.lineTo(lx - g, w.y + 1.4);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    return false;
+  }
+
+  ctx.strokeStyle = ink;
+  ctx.globalAlpha = 0.22 + rnd() * 0.35;
+  ctx.lineWidth = w.w;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(w.x, w.y); ctx.stroke();
+  ctx.globalAlpha = 1;
+  return true;
+}
+
+function walkAll(count, cap){
+  for (let i = 0; i < count; i++){
+    const w = newWalker();
+    let alive = true, n = 0;
+    while (alive && n++ < cap) alive = step(w);
+  }
+}
+
+walkAll(320, 2200);
+
+function draw(){
+  let t = 0;
+  try { t = Music.now(); } catch(e){ t = 0; }
+  if (!(t > 0)) t = (typeof draw._c === 'number' ? (draw._c += 1/60) : (draw._c = 0));
+
+  let sec = null;
+  try { sec = Music.section(t); } catch(e){ sec = null; }
+  const kick  = (typeof Music.hit === 'function') ? Music.hit(36, t, 0.20) : 0;
+  const snare = (typeof Music.hit === 'function') ? Music.hit(38, t, 0.14) : 0;
+  const pad   = (typeof Music.level === 'function') ? (Music.level('pad', t) || 0) : 0;
+
+  const isB = !!(sec && sec.name === 'B');
+  if (isB && !wasB){ target = -W * 0.16; ink = MOSS; }
+  else if (!isB && wasB){ target = 0; ink = ROCK; }
+  wasB = isB;
+  shift += (target - shift) * 0.045;
+
+  if (isB){ ctx.fillStyle = 'rgba(242,239,230,0.06)'; ctx.fillRect(0, 0, W, H); }
+  ctx.fillStyle = 'rgba(44,40,35,' + (0.002 + pad * 0.006) + ')';
+  ctx.fillRect(0, 0, W, H);
+
+  walkAll(isB ? 3 : 2, 2200);
+
+  // the mark: no weight, just presence
+  ctx.strokeStyle = ROCK;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 0.9 + snare * 1.6;
+  ctx.beginPath();
+  for (let y = 0; y <= H; y += 8){
+    const x = lineX(y);
+    if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1.0;
+  for (let y = 14 + kick * 10; y < H; y += 42){
+    const x = lineX(y);
+    ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke();
+  }
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

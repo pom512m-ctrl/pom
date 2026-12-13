@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4471">
+<title>carry scar</title>
+<style>html,body{margin:0;background:#12182b}canvas{display:block;width:1080px;height:1920px}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const g=document.getElementById('c').getContext('2d');
+const W=1080,H=1920;
+const NIGHT='#12182b', BONE='#e8e2d4', RUST='#b3563f', MOSS='#4f8a7d', DIM='#39415e';
+g.fillStyle=NIGHT; g.fillRect(0,0,W,H);
+
+const COLS=26;
+// a staircase of digits: row r has (COLS-r) digits, each 3..9 picked per row.
+// the carry is whatever the addition actually produces, so the slope stutters.
+const rowDig=[];
+for(let r=0;r<COLS;r++) rowDig.push(3+Math.floor(Math.random()*7));
+
+const carries=new Array(COLS).fill(0);
+{
+  let carry=0;
+  for(let c=COLS-1;c>=0;c--){
+    let s=carry;
+    for(let r=0;r<COLS-c;r++) s+=rowDig[r];
+    carry=Math.floor(s/10);
+    carries[c]=carry;
+  }
+}
+const n=COLS;
+const left=100,right=W-100,cell=(right-left)/n;
+const baseY=H-520, topY=380, avail=baseY-topY;
+let mx=1; for(const v of carries) if(v>mx) mx=v;
+
+for(let i=0;i<n;i++){
+  const x=left+i*cell+cell*0.2;
+  if(carries[i]===0){
+    // this column never carried: a gap in the slope
+    g.fillStyle=DIM; g.fillRect(x, baseY-10, cell*0.6, 10);
+    continue;
+  }
+  const h=18 + avail*(carries[i]/mx);
+  g.fillStyle=BONE;
+  g.fillRect(x, baseY-h, cell*0.6, h);
+  g.fillStyle=DIM; g.fillRect(x, baseY-h, cell*0.6, 7);
+  if(i===0){ g.fillStyle=RUST; g.fillRect(x, baseY-h+7, cell*0.6, 7); }
+}
+
+g.fillStyle=MOSS; g.fillRect(left, baseY+16, right-left, 4);
+</script></body></html>

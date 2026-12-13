@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>geometric-compression</title></head>
+<body style="margin:0;background:#1a1a2e">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1920;
+
+const ratio = 1.13;
+const startGap = 2.5;
+const marginX = 80;
+const marginTop = 100;
+const marginBottom = 140;
+
+let y = marginTop;
+let gap = startGap;
+let idx = 0;
+
+while (y < H - marginBottom) {
+  const t = idx;
+  const color = t % 2 === 0 ? '#e6c07b' : '#a8dadc';
+  const alpha = Math.min(1, 0.5 + t * 0.018);
+  const lw = 1 + t * 0.09;
+
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(marginX, y);
+  ctx.lineTo(W - marginX, y);
+  ctx.stroke();
+
+  y += gap;
+  gap *= ratio;
+  idx++;
+}
+
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

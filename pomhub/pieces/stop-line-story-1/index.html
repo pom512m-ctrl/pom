@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7719">
+<meta name="series" content="stop-line">
+<title>stop line</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#0a0c0b;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+
+const DARK  = '#0a0c0b';
+const BONE  = '#cfc7b3';
+const COBALT = '#2f6fd0';
+const RUST  = '#8a3b2a';
+
+g.fillStyle = DARK;
+g.fillRect(0,0,W,H);
+
+const y0 = 320, y1 = H - 300;
+const rows = 30;
+const rowH = (y1 - y0) / rows;
+
+const limit = 0.46 + 0.16 * Math.random();
+
+for (let r = 0; r < rows; r++){
+  const y = y0 + r * rowH;
+  const t = r / (rows - 1);
+  const maxSplit = t < limit ? 1 + Math.floor(Math.pow(t / limit, 1.4) * 9) : 0;
+
+  if (maxSplit === 0){
+    // refused: not a clean plate — a plate whose width is the leftover,
+    // and each row loses a little more of itself at the edges
+    const lose = (r - Math.floor(limit * (rows - 1))) * 0.055;
+    const pad = 60 + 240 * Math.min(1, lose);
+    const wob = 26 * Math.sin(r * 1.7 + 1.1);
+    g.fillStyle = BONE;
+    g.globalAlpha = Math.max(0.18, 0.9 - lose * 0.9);
+    g.fillRect(pad + wob, y + 1, W - 2*pad - 2*wob, rowH - 2);
+    g.globalAlpha = 1;
+    continue;
+  }
+
+  let x = 60;
+  const end = W - 60;
+  let step = (end - 60) / Math.pow(2, Math.min(maxSplit, 7));
+  step = Math.max(step, 11);
+  let s = 0;
+  while (x < end - 1){
+    const w = Math.min(step, end - x);
+    if (s % 2 === 0){
+      g.fillStyle = (r % 8 === 0) ? RUST : BONE;
+      g.globalAlpha = (r % 8 === 0) ? 0.85 : 0.82;
+      g.fillRect(x, y + rowH * 0.26, w - 3, Math.max(3, rowH * 0.46));
+      g.globalAlpha = 1;
+    }
+    x += step;
+    s++;
+    if (s > 400) break;
+  }
+}
+
+const seamY = y0 + Math.round(limit * (rows - 1)) * rowH;
+g.strokeStyle = COBALT;
+g.lineWidth = 5;
+g.globalAlpha = 0.95;
+g.beginPath();
+g.moveTo(40, seamY);
+g.lineTo(W - 40, seamY);
+g.stroke();
+g.globalAlpha = 1;
+
+g.fillStyle = BONE;
+g.font = '600 58px ui-sans-serif, system-ui, sans-serif';
+g.globalAlpha = 0.95;
+g.fillText('the rule gave up', 60, 170);
+g.globalAlpha = 0.55;
+g.font = '400 42px ui-sans-serif, system-ui, sans-serif';
+g.fillText('the plates below are what refusal looks like.', 60, 234);
+g.globalAlpha = 1;
+</script>
+</body>
+</html>

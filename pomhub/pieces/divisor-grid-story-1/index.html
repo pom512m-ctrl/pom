@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>divisor grid</title>
+<style>
+  html,body{margin:0;padding:0;background:#26203a;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+const H = 1800; // bottom 120px stays calm
+
+const bg   = '#26203a';
+const prime = '#f6d169';  // d <= 2
+const comp  = '#cf8884';  // d >= 3
+
+x.fillStyle = bg;
+x.fillRect(0, 0, 1080, 1920);
+
+function divisors(n) {
+  let k = 0;
+  for (let i = 1; i * i <= n; i++) {
+    if (n % i === 0) k += (i * i === n) ? 1 : 2;
+  }
+  return k;
+}
+
+const cols = 20, rows = 32;
+const cw = 1080 / cols, ch = H / rows;
+
+let maxD = 1;
+for (let j = 0; j < rows; j++)
+  for (let i = 0; i < cols; i++)
+    maxD = Math.max(maxD, divisors((i + 1) * (j + 1)));
+
+for (let j = 0; j < rows; j++) {
+  for (let i = 0; i < cols; i++) {
+    const d = divisors((i + 1) * (j + 1));
+    const r = 2.5 + Math.pow(d / maxD, 0.62) * (cw * 0.44 - 2.5);
+    x.fillStyle = d <= 2 ? prime : comp;
+    x.beginPath();
+    x.arc(i * cw + cw / 2, j * ch + ch / 2, r, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+</script>
+</body>
+</html>

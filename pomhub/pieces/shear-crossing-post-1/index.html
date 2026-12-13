@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<style>*{margin:0;padding:0}body{background:#0f1416;display:flex;align-items:center;justify-content:center;height:100vh}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#0f1416';
+ctx.fillRect(0,0,W,H);
+
+const bg='#0f1416';
+const bone='#e8e0cf';
+const rust='#b14a28';
+const teal='#2f7d78';
+
+const cols=22;
+const stepX=W/cols;
+const rows=34;
+const stepY=H/rows;
+const maxR=6;
+
+// each column has its own drift: drift(col) = sin(col*0.7)*k + col*k2
+// so columns slowly shear against each other. where two neighbouring
+// columns' rows pass through each other, a crossing is drawn in rust.
+// the crossings meander — they are events found by the rule, not a band.
+const drifts=[];
+for(let i=0;i<cols;i++){
+  drifts.push(Math.sin(i*0.7)*H*0.035 + i*(H*0.0028));
+}
+
+// first lay out dot positions per column
+const colDots=[];
+for(let i=0;i<cols;i++){
+  const arr=[];
+  for(let j=0;j<rows;j++){
+    const x=(i+0.5)*stepX + (i%2? stepX*0.18 : -stepX*0.18);
+    const phase=Math.sin(i*1.3)+Math.sin(j*0.6);
+    const y=stepY*(j+0.5) + drifts[i] + phase*2.5;
+    if(y<8||y>H-8) continue;
+    arr.push({x,y,i,j});
+  }
+  colDots.push(arr);
+}
+
+// find crossings between adjacent columns: rows where y differences
+// are smallest and the columns are moving toward each other
+const crossings=[];
+for(let i=0;i<cols-1;i++){
+  for(const a of colDots[i]){
+    for(const b of colDots[i+1]){
+      const dy=Math.abs(a.y-b.y);
+      const dx=Math.abs(a.x-b.x);
+      if(dy<4 && dx<stepX*1.4){
+        crossings.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+      }
+    }
+  }
+}
+
+// draw dots
+for(const col of colDots){
+  for(const d of col){
+    const distC=Math.min(...crossings.map(c=>Math.hypot(c.x-d.x,c.y-d.y)));
+    const isCross=distC<stepX*0.9;
+    ctx.fillStyle=isCross?rust:bone;
+    ctx.globalAlpha=isCross?0.95:0.62;
+    ctx.beginPath();
+    ctx.arc(d.x,d.y,isCross?maxR:maxR*0.7,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+// crossing markers as fine teal lines between the two columns
+for(const c of crossings){
+  ctx.strokeStyle=teal;
+  ctx.globalAlpha=0.55;
+  ctx.lineWidth=1.2;
+  ctx.beginPath();
+  ctx.moveTo(c.x-6,c.y);
+  ctx.lineTo(c.x+6,c.y);
+  ctx.stroke();
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

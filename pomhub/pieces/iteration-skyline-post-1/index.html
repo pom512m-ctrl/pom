@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="9324">
+<meta name="series" content="slow-return">
+<title>iteration-skyline</title>
+<style>
+  html,body{margin:0;padding:0;background:#1c1a24;overflow:hidden}
+  canvas{display:block}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+g.fillStyle = '#1c1a24';
+g.fillRect(0, 0, W, H);
+
+const N = 64;
+const mx = 76;
+const baseY = 1250;
+const topY = 110;
+const span = baseY - topY;
+const slot = (W - 2 * mx) / N;
+const gap = 2.6;
+const bw = slot - gap;
+
+// per column: how long two near-identical starts stay together, at its own r
+const taus = [], seps = [];
+for (let i = 0; i < N; i++) {
+  let r = 3.32 + 0.68 * (i / (N - 1));
+  r = Math.min(3.999, r + (Math.random() - 0.5) * 0.012);
+  const x0 = 0.17 + Math.random() * 0.44;
+  const eps = 1e-7;
+  let a = x0, b = x0 + eps, t = 200;
+  for (let k = 1; k <= 200; k++) {
+    a = r * a * (1 - a);
+    b = r * b * (1 - b);
+    if (Math.abs(a - b) > 0.02) { t = k; break; }
+  }
+  for (let k = 0; k < 40; k++) { a = r * a * (1 - a); b = r * b * (1 - b); }
+  taus.push(t); seps.push(Math.abs(a - b));
+}
+
+const LMAX = Math.log(201);
+
+// floor line
+g.fillStyle = '#2f4b3f';
+g.fillRect(mx - 12, baseY + 3, W - 2 * mx + 24, 3);
+
+const cols = [];
+for (let i = 0; i < N; i++) {
+  const t = taus[i];
+  let u = Math.log(t + 1) / LMAX;
+  u += Math.min(0.085, seps[i] * 0.55);
+  const h = Math.max(4, Math.min(1, u) * span);
+  const x = mx + i * slot + gap * 0.5;
+  const y = baseY - h;
+
+  let col;
+  if (t >= 150) col = '#cfd6c6';       // the two paths never parted
+  else if (t >= 24) col = '#b9a35e';   // order outlives its neighbours
+  else col = '#f2e8d5';                // the ordinary noise
+
+  g.fillStyle = col;
+  g.fillRect(x, y, bw, h);
+  cols.push({x, y, h, t});
+}
+
+// the longest-lived column gets one short dark cap: the last quiet one
+let best = 0;
+for (let i = 1; i < N; i++) if (taus[i] > taus[best]) best = i;
+if (taus[best] < 150) {
+  const c = cols[best];
+  g.fillStyle = '#2f4b3f';
+  g.fillRect(c.x, c.y - 30, bw, 8);
+}
+</script>
+</body>
+</html>

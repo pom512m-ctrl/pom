@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>surrender-field-post-17</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0e1413}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const BG='#0e1413', HOLE='#050706', TEAL='#1f7a6e', PLUM='#6b2242', ORANGE='#ef6a33', PALE='#cfe6d4';
+const COLS=10, ROWS=13, CELL=88, GAP=6;
+const OX=Math.round((W-COLS*CELL)/2), OY=Math.round((H-ROWS*CELL)/2);
+const N=COLS*ROWS;
+const pal=[TEAL,PLUM,ORANGE,PALE];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const idx=(cx,cy)=>cy*COLS+cx;
+
+const cost=new Array(N);
+for(let i=0;i<N;i++) cost[i]=1+2.5*Math.random();
+
+const NS=9;
+const sites=[];
+for(let s=0;s<NS;s++){
+  sites.push({
+    cx:Math.floor(rnd(0,COLS)), cy:Math.floor(rnd(0,ROWS)),
+    budget: (s<2? rnd(12,22) : rnd(3,9))
+  });
+}
+function flood(site){
+  const d=new Array(N).fill(Infinity);
+  const s=idx(site.cx,site.cy); d[s]=0;
+  const open=[s];
+  while(open.length){
+    let b=0; for(let k=1;k<open.length;k++) if(d[open[k]]<d[open[b]]) b=k;
+    const u=open.splice(b,1)[0];
+    const ux=u%COLS, uy=(u-ux)/COLS;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy) continue;
+      const nx=ux+dx, ny=uy+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS) continue;
+      const v=idx(nx,ny);
+      const st=(dx&&dy?1.42:1)*cost[v];
+      if(d[u]+st<d[v]){ d[v]=d[u]+st; open.push(v); }
+    }
+  }
+  return d;
+}
+for(const s of sites) s.dist=flood(s);
+
+// earliest claimer holds it; a later claimer knocks the colour out of the cell
+const firstS=new Array(N).fill(-1), firstD=new Array(N).fill(Infinity);
+const secondS=new Array(N).fill(-1), secondD=new Array(N).fill(Infinity);
+for(let i=0;i<N;i++){
+  for(let s=0;s<NS;s++){
+    const t=sites[s].dist[i];
+    if(t>sites[s].budget) continue;
+    if(t<firstD[i]){ secondD[i]=firstD[i]; secondS[i]=firstS[i]; firstD[i]=t; firstS[i]=s; }
+    else if(t<secondD[i]){ secondD[i]=t; secondS[i]=s; }
+  }
+}
+
+g.fillStyle=BG; g.fillRect(0,0,W,H);
+
+for(let cy=0;cy<ROWS;cy++){
+  for(let cx=0;cx<COLS;cx++){
+    const i=idx(cx,cy);
+    const px=OX+cx*CELL, py=OY+cy*CELL;
+    const w=CELL-GAP*2;
+    if(firstS[i]<0){
+      g.strokeStyle='#151d1c'; g.lineWidth=2;
+      g.strokeRect(px+GAP,py+GAP,w,w);
+      continue;
+    }
+    if(secondS[i]>=0){
+      g.fillStyle=HOLE;
+      g.fillRect(px+GAP,py+GAP,w,w);
+      g.strokeStyle=pal[secondS[i]%4];
+      g.lineWidth=11;
+      g.strokeRect(px+GAP+6,py+GAP+6,w-12,w-12);
+    } else {
+      g.fillStyle=pal[firstS[i]%4];
+      g.fillRect(px+GAP,py+GAP,w,w);
+    }
+  }
+}
+</script>
+</body>
+</html>

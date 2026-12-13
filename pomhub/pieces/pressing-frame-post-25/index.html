@@ -1,0 +1,155 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset='utf-8'>
+<meta name='seed' content='51047'>
+<meta name='series' content='row-9-claim'>
+<title>pressed until it chips</title>
+<style>html,body{margin:0;background:#100d0e}canvas{display:block}</style>
+<script src='../../lib/seed.js'></script>
+<script src='../../lib/music.js'></script>
+</head><body>
+<canvas id='c' width='1080' height='1350'></canvas>
+<script>
+const W=1080,H=1350,CX=W/2,CY=H/2,TAU=Math.PI*2;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const INK='#100d0e', CHALK='#e8dfcc', PLUM='#6f4a5c', MOSS='#6f7f5f';
+const N=220, MAXDENTS=80, LAYERS=4;
+const SE=3.4+Math.random()*0.7;
+const M=100+Math.random()*26;
+const A=W/2-M, B=H/2-M;
+const T0=54+Math.random()*10;
+const GAP=22+Math.random()*6;
+const MAXD=Math.min(A,B)*0.40;
+function radius(th,k){
+  const a=A-k*GAP, b=B-k*GAP;
+  const c=Math.abs(Math.cos(th)/a), s=Math.abs(Math.sin(th)/b);
+  return Math.pow(Math.pow(c,SE)+Math.pow(s,SE), -1/SE);
+}
+function wdiff(a,b){ let d=a-b; while(d>Math.PI)d-=TAU; while(d<-Math.PI)d+=TAU; return d; }
+let dents=[], chips=[], notches=[], prevT=0, lastSec='A', lastBeat=-1;
+let travel=-Math.PI/2+Math.random()*TAU, travelTarget=travel;
+let hatTh=Math.random()*TAU, hurt=0, markDist=0;
+let grids=[];
+for(let k=0;k<LAYERS;k++) grids.push(new Float32Array(N));
+function dentAt(th){
+  let d=0;
+  for(let i=0;i<dents.length;i++){
+    const k=dents[i], dt=wdiff(th,k.th);
+    if(dt*dt>k.w*k.w*40) continue;
+    d+=k.depth*Math.exp(-(dt*dt)/(2*k.w*k.w));
+  }
+  return Math.min(d,MAXD);
+}
+function dentAtF(th,k){
+  const i=Math.floor(((th+TAU)%TAU)/TAU*N)%N;
+  return grids[k][i];
+}
+function chip(th,k,force){
+  const r=radius(th,k)-dentAtF(th,k)-T0*0.5;
+  const x=CX+Math.cos(th)*r, y=CY+Math.sin(th)*r;
+  chips.push({x:x,y:y,vx:Math.cos(th)*(1.4+force*2.2)+(Math.random()-0.5)*1.2,
+    vy:Math.sin(th)*(0.6+force*0.6)-Math.random()*1.2,
+    s:5+Math.random()*9+force*7, life:1, rot:Math.random()*TAU, sp:(Math.random()-0.5)*0.12});
+}
+function draw(){
+  const t=Music.now();
+  const sec=Music.section(t);
+  const sname=(sec&&sec.name)||'A';
+  const padL=Music.level('pad',t);
+  const kick=Music.hit(36,t,0.2);
+  const snare=Music.hit(38,t,0.24);
+  const mn=Music.onsets(prevT,t,'melody');
+  for(let i=0;i<mn.length;i++){ travelTarget=-Math.PI/2+Music.pitchNorm(mn[i].pitch)*TAU; }
+  const kk=Music.onsets(prevT,t,36);
+  for(let i=0;i<kk.length;i++){
+    hurt=1;
+    const f=kk[i].vel/127;
+    dents.push({th:travel, depth:12+32*f, w:0.13});
+    if(dentAtF(travel,0)>16) chip(travel+(Math.random()-0.5)*0.2, 0, f);
+  }
+  const sn=Music.onsets(prevT,t,38);
+  for(let i=0;i<sn.length;i++){
+    hurt=1;
+    dents.push({th:travel+0.09, depth:18+16*(sn[i].vel/127), w:0.07});
+    if(dentAtF(travel+0.09,0)>26) chip(travel+0.09, 1, 0.6);
+  }
+  const ht=Music.onsets(prevT,t,42);
+  for(let i=0;i<ht.length;i++){ hatTh+=(Math.random()-0.5)*1.0; notches.push({th:hatTh, life:1}); }
+  const bt=Math.floor(Music.beatAt(t));
+  if(bt!==lastBeat){ lastBeat=bt; dents.push({th:travel+0.17, depth:6, w:0.10}); }
+  if(sname!==lastSec){
+    if(sname==='B'){ for(let i=0;i<4;i++) dents.push({th:travel+i*0.20, depth:24, w:0.07}); }
+    lastSec=sname;
+  }
+  prevT=t;
+  while(dents.length>MAXDENTS) dents.shift();
+  for(let i=notches.length-1;i>=0;i--){ notches[i].life-=0.07; if(notches[i].life<=0) notches.splice(i,1); }
+  while(notches.length>20) notches.shift();
+  travel += wdiff(travelTarget,travel)*0.14;
+  hurt*=0.90;
+  for(let k=0;k<LAYERS;k++){
+    for(let i=0;i<N;i++){
+      const th=i/N*TAU;
+      const damp=1.0-k*0.13;
+      grids[k][i]=dentAt(th)*damp;
+    }
+  }
+  for(let i=chips.length-1;i>=0;i--){
+    const c=chips[i];
+    c.vy+=0.36; c.x+=c.vx; c.y+=c.vy; c.rot+=c.sp;
+    if(c.y>H+40) chips.splice(i,1);
+  }
+  while(chips.length>70) chips.shift();
+  ctx.fillStyle=INK; ctx.fillRect(0,0,W,H);
+  for(let k=LAYERS-1;k>=0;k--){
+    const thick=T0-k*7+padL*20;
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const th=i/N*TAU, r=radius(th,k)-grids[k][i];
+      const x=CX+Math.cos(th)*r, y=CY+Math.sin(th)*r;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.lineWidth=thick; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.strokeStyle=CHALK; ctx.globalAlpha=1-k*0.10; ctx.stroke();
+    ctx.lineWidth=1.5; ctx.strokeStyle=PLUM; ctx.globalAlpha=0.55; ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle=CHALK;
+  for(let i=0;i<chips.length;i++){
+    const c=chips[i];
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+    ctx.globalAlpha=0.75+0.25*Math.min(1,c.y/H);
+    ctx.fillRect(-c.s/2,-c.s/3,c.s,c.s*0.66);
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  ctx.lineWidth=6; ctx.strokeStyle=INK;
+  for(let i=0;i<notches.length;i++){
+    const n=notches[i];
+    const rOut=radius(n.th,0)+T0*0.5+1;
+    const rIn=rOut-11-9*n.life;
+    ctx.beginPath();
+    ctx.moveTo(CX+Math.cos(n.th)*rOut, CY+Math.sin(n.th)*rOut);
+    ctx.lineTo(CX+Math.cos(n.th)*rIn, CY+Math.sin(n.th)*rIn);
+    ctx.globalAlpha=Math.min(1,n.life*1.6); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  const markR=34+52*kick+16*snare+12*padL;
+  const rEdge=radius(travel,0)-dentAtF(travel,0);
+  const targetD=rEdge-(T0*0.5+markR*0.85);
+  if(markDist===0) markDist=targetD;
+  markDist += (targetD-markDist)*0.28;
+  const mx=CX+Math.cos(travel)*markDist, my=CY+Math.sin(travel)*markDist;
+  ctx.beginPath();
+  ctx.moveTo(CX+Math.cos(travel)*markDist*0.06, CY+Math.sin(travel)*markDist*0.06);
+  ctx.lineTo(mx-Math.cos(travel)*markR*0.75, my-Math.sin(travel)*markR*0.75);
+  ctx.strokeStyle=CHALK; ctx.globalAlpha=0.10+hurt*0.22; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.arc(mx,my,markR,0,TAU);
+  ctx.fillStyle=MOSS; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle=INK; ctx.globalAlpha=0.55; ctx.stroke(); ctx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

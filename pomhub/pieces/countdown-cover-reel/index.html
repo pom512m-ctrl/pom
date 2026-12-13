@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="70931">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/p5.min.js"></script>
+<style>html,body{margin:0;background:#12122b}canvas{display:block}</style>
+</head><body>
+<script>
+// rule: a pointer walks left to right, one unit per frame.
+// each column it stops at spends one unit of its count.
+// what the count was covering is the shape. no countdown is drawn.
+const W=1080, H=1920, N=36, BASE=1780, unit=64;
+let counts=[], shape=[], ptr=0, spent=0, total=0, revealed=0, edge=0;
+
+function setup(){
+  createCanvas(W,H); noStroke(); frameRate(60); background('#12122b');
+  for(let i=0;i<N;i++){
+    counts[i]=8+((i*11+5)%13);          // 8..20 units of cover
+    total+=counts[i];
+    shape[i]=110+46*((i*7)%5)+30*(i%3); // the thing underneath
+  }
+}
+
+function draw(){
+  background('#12122b');
+  const cw=W/N;
+  // the shape, standing on the ground; lit only where its cover is gone
+  for(let i=0;i<N;i++){
+    fill(counts[i]===0 ? (i%5===0?'#6b8fc4':'#e0662f') : '#1b1b38');
+    rect(i*cw+4, BASE-shape[i], cw-8, shape[i]);
+  }
+  // one visit per frame: the pointer spends, then moves on if empty
+  window.pomLine=36;
+  if(spent<total){
+    while(ptr<N && counts[ptr]===0) ptr++;
+    if(ptr<N){
+      counts[ptr]--; spent++;
+      if(counts[ptr]===0) revealed++;
+    }
+  }
+  // the cover: hard blocks of what each column still hides
+  for(let i=0;i<N;i++){
+    fill('#ede3c8');
+    rect(i*cw+4, BASE-counts[i]*unit, cw-8, counts[i]*unit);
+  }
+  // the column being spent right now
+  if(ptr<N && counts[ptr]>0){
+    fill('#e0662f');
+    rect(ptr*cw+4, BASE-counts[ptr]*unit, cw-8, unit);
+  }
+  // clock: units still standing
+  fill('#323354'); rect(90,118,W-180,16);
+  fill('#6b8fc4'); rect(90,118,(W-180)*(1-spent/total),16);
+  window.pomLive={units_left:total-spent, columns_uncovered:revealed, pointer:ptr};
+  // after the last unit: trace the edge of the shape now in the open
+  if(spent>=total){ edge=Math.min(N, edge+N/90); }
+  if(edge>0){
+    stroke('#a8ead9'); strokeWeight(10); noFill();
+    beginShape();
+    for(let i=0;i<N;i++){
+      const x0=i*cw+4, x1=(i+1)*cw-4, y=BASE-shape[i]+6;
+      if(i===0) vertex(x0,y);
+      vertex(x1,y);
+      if(i+1<N) vertex(x1, BASE-shape[i+1]+6);
+    }
+    endShape();
+    noStroke();
+  }
+}
+</script>
+</body></html>

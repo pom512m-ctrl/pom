@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="58217">
+<meta name="series" content="greca-kiln">
+<title>greca kiln</title>
+<style>html,body{margin:0;background:#e8dcc6;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var W=1080,H=1920,COL=9,ROWS=15,CELL=120;
+var BG='#e7d9bf', SAND='#d9c49b', TERRA='#c1502e', GREEN='#1d3b2e', BLACK='#12100e', OCHRE='#e9a13b';
+var cells=[];
+for(var j=0;j<ROWS;j++){
+  for(var i=0;i<COL;i++){
+    cells.push({
+      i:i,j:j,
+      k:Math.floor(Math.random()*4),
+      paint:Math.random()<0.52?TERRA:GREEN,
+      dry:Math.random()<0.45,
+      d:(i+j)/(COL-1+ROWS-1),
+      w:(COL-1-i)+j
+    });
+  }
+}
+var NW=(COL-1)+(ROWS-1);
+function hook(cx,cy,s,rot,color,lw){
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(rot*Math.PI/2);
+  ctx.strokeStyle=color; ctx.lineWidth=lw;
+  ctx.lineCap='butt'; ctx.lineJoin='miter';
+  ctx.beginPath();
+  ctx.moveTo(-s/2, s/2);
+  ctx.lineTo(-s/2,-s/2);
+  ctx.lineTo( s/2,-s/2);
+  ctx.lineTo( s/2, s*0.12);
+  ctx.lineTo( s*0.06, s*0.12);
+  ctx.stroke();
+  ctx.restore();
+}
+function wall(alpha){
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=SAND;
+  for(var j=0;j<ROWS;j++)for(var i=0;i<COL;i++){
+    if((i+j)%2) ctx.fillRect(i*CELL+2,j*CELL+2,CELL-4,CELL-4);
+  }
+}
+var S=CELL*0.62, LOOP=13;
+function draw(){
+  var t=(performance.now()/1000)%LOOP;
+  ctx.globalAlpha=1; ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  wall(0.55);
+  if(t>11.4) ctx.globalAlpha=Math.max(0,(LOOP-t)/1.6);
+  var fire=Math.min(1, t/6.4);          // light arrives from the NE corner, cell by cell
+  var wind=Math.max(0,Math.min(1,(t-6.9)/4.6)); // dry wind from NE turns the dry cells one square
+  for(var n=0;n<cells.length;n++){
+    var c=cells[n];
+    var cx=c.i*CELL+CELL/2, cy=c.j*CELL+CELL/2;
+    var rot=c.k, col=c.paint, lw=11;
+    // wind: a wave travelling NE -> SW, only the dry hooks turn
+    var band=Math.abs(c.w/NW - wind);
+    if(c.dry && wind>0 && c.w/NW<=wind){ rot=(c.k+1)%4; }
+    if(c.d<=fire){
+      if(band<0.07 && wind>0 && wind<1) { col=OCHRE; lw=14; }
+      else if(fire<1 && Math.abs(c.d-fire)<0.055){ col=OCHRE; lw=15; }
+      hook(cx,cy,S,rot,col,lw);
+    } else {
+      hook(cx,cy,S,c.k,BLACK,lw);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body></html>

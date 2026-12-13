@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="99301">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#f2ead8}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+var W=1080,H=1350;
+var cv=document.getElementById('c'), x=cv.getContext('2d');
+var PAPER='#f2ead8', DEEP='#12223a', RUST='#b0432a';
+var m=64;
+var GW=9, GH=12;
+var bw=(W-2*m)/GW, bh=(H-2*m)/GH;
+var g=[];
+for(var j=0;j<GH;j++){g.push([]);for(var i=0;i<GW;i++){g[j].push(Math.random());}}
+function at(i,j){i=Math.max(0,Math.min(GW-1,i));j=Math.max(0,Math.min(GH-1,j));return g[j][i];}
+var sm=[];
+for(var j2=0;j2<GH;j2++){sm.push([]);for(var i2=0;i2<GW;i2++){
+  var s=0,n=0;
+  for(var dj=-1;dj<=1;dj++)for(var di=-1;di<=1;di++){s+=at(i2+di,j2+dj);n++;}
+  sm[j2].push(s/n);
+}}
+x.fillStyle=PAPER; x.fillRect(0,0,W,H);
+for(var j3=0;j3<GH;j3++){
+  var t=j3/(GH-1);
+  var cell=4+t*26;
+  var solid = t>0.75;
+  for(var i3=0;i3<GW;i3++){
+    var bx=m+i3*bw, by=m+j3*bh, val=sm[j3][i3];
+    if(solid){
+      if(val>0.52){x.fillStyle=DEEP;x.fillRect(bx+1,by+1,bw-2,bh-2);}
+      else if(val>0.44){x.fillStyle=RUST;x.fillRect(bx+1,by+1,bw-2,bh-2);}
+      continue;
+    }
+    var cols=Math.floor(bw/cell), rows=Math.floor(bh/cell);
+    var offx=bx+(bw-cols*cell)/2, offy=by+(bh-rows*cell)/2;
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+      if(Math.random()>val) continue;
+      x.fillStyle=(val>0.52)?DEEP:RUST;
+      x.fillRect(offx+c*cell+cell*0.15, offy+r*cell+cell*0.15, cell*0.7, cell*0.7);
+    }
+  }
+}
+</script>
+</body></html>

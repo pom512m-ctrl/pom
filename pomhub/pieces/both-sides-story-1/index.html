@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="overrun">
+<style>html,body{margin:0;padding:0}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const BG = '#f6f1e4', INK = '#3b2f52', PALE = '#8daec3', WARM = '#cf6a3a', TRACK = '#a9c2c6';
+const ROWS = 24, BREAK = 15, FPR = 16;
+const TOP = 240, BOT = 1600, GAP = (BOT - TOP) / ROWS, X0 = 110, X1 = W - 110;
+const SPAN = X1 - X0, MID = W / 2;
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+let f = 0;
+
+function rect(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+
+function row(i, p) {
+  const y = TOP + i * GAP;
+  const h = GAP * 0.76;
+  if (i < BREAK) {
+    const w = (150 + i * 62) * p;
+    rect(X0, y, Math.min(w, SPAN), h, INK);
+  } else {
+    const over = 1 + (i - BREAK) * 0.26;
+    let L = (SPAN / 2) * p * over;
+    if (p >= 1) L += Math.sin(f * 0.07 + i * 0.3) * 12;
+    const a = Math.min(L, SPAN);
+    rect(X0, y, a, h, PALE);
+    rect(X1 - a, y, a, h, PALE);
+    const ov = Math.max(0, 2 * L - SPAN);
+    if (ov > 0.5) rect(MID - ov / 2, y, ov, h, WARM);
+  }
+}
+
+function frame() {
+  f++;
+  rect(0, 0, W, H, BG);
+  rect(X0, TOP - 40, SPAN, 5, TRACK);
+  const done = Math.min(ROWS, Math.floor(f / FPR));
+  const frac = (f % FPR) / FPR;
+  const finished = done >= ROWS;
+  for (let i = 0; i < done; i++) row(i, 1);
+  if (!finished) row(done, Math.max(frac, 0.08));
+  const sy = 210 + ((f * 11) % 1360);
+  rect(X0, sy, SPAN, 7, WARM);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

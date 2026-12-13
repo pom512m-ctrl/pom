@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset='utf-8'>
+<meta name='seed' content='44446'>
+<title>it cracks instead of denting</title>
+<style>html,body{margin:0;background:#17150f}canvas{display:block}</style>
+<script src='../../lib/seed.js'></script>
+<script src='../../lib/music.js'></script>
+</head><body>
+<canvas id='c' width='1080' height='1350'></canvas>
+<script>
+const W=1080,H=1350,TAU=Math.PI*2;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const INK='#17150f', BONE='#efe4d0', STONE='#c4a87e', RUST='#b04a2f', SAGE='#7d8f82';
+const N=56, STEP=18, ROWS=56;
+const ph=[]; for(let i=0;i<4;i++) ph.push(Math.random()*TAU);
+const jag=[]; for(let i=0;i<N;i++) jag.push((Math.random()-0.5)*2);
+const grain=[];
+for(let i=0;i<ROWS;i++) grain.push({l:0.08+Math.random()*0.92, a:0.10+Math.random()*0.22, w:Math.random()<0.12?2.6:1});
+let prevT=0, lastSec='intro', gap=34, hurt=0, press=0, melY=0.5, frames=0;
+const branches=[];
+function safe(v,d){ return (typeof v==='number'&&isFinite(v))?v:d; }
+// where the material sits: two plates, and the crack between them
+function seamX(y){
+  const yy=y/H;
+  const j=jag[Math.min(N-1,Math.max(0,Math.floor(yy*(N-1))))];
+  return W/2 + 62*Math.sin(yy*2.3+ph[0]) + 26*Math.sin(yy*7.7+ph[1]) + 46*j*(0.35+0.65*press);
+}
+// crack half-width in px: where the press is heavy it splits open
+function halfGap(y){
+  const yy=y/H;
+  const body=0.35+0.65*Math.abs(Math.sin(yy*2.9+ph[2]));
+  return gap*0.5*(0.25+1.5*body);
+}
+function edgeX(y,side){
+  const yy=y/H;
+  return side<0 ? -70 + 26*Math.sin(yy*4.2+ph[3]) : W+70 - 26*Math.sin(yy*4.7+ph[1]);
+}
+function addBranch(y,side,len){
+  if(branches.length>44) return;
+  const segs=[]; let x=seamX(y)+side*halfGap(y), yy=y;
+  const n=3+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){ x+=side*(len/n)*(0.5+Math.random()); yy+=(Math.random()-0.5)*34; segs.push([x,yy]); }
+  branches.push({segs:segs, g:0});
+}
+function draw(){
+  frames++;
+  const t=safe(Music.now(),frames*0.016);
+  const sec=Music.section(t);
+  const sname=(sec&&sec.name)||'intro';
+  const padL=safe(Music.level('pad',t),0);
+  const kick=safe(Music.hit(36,t,0.28),0);
+  const snare=safe(Music.hit(38,t,0.24),0);
+  let ons=[]; try{ ons=Music.onsets(prevT,t,36)||[]; }catch(e){}
+  for(let i=0;i<ons.length&&i<4;i++){ hurt=1; addBranch(H*(0.25+Math.random()*0.55), Math.random()<0.5?-1:1, 80+150); }
+  let sn=[]; try{ sn=Music.onsets(prevT,t,38)||[]; }catch(e){}
+  for(let i=0;i<sn.length&&i<3;i++){ hurt=1; addBranch(H*(0.2+Math.random()*0.6), Math.random()<0.5?-1:1, 120+140); }
+  let mel=[]; try{ mel=Music.onsets(prevT,t,'melody')||[]; }catch(e){}
+  for(let i=0;i<mel.length&&i<3;i++){ melY=safe(1-Music.pitchNorm(mel[i].pitch),melY); addBranch(H*(0.2+0.6*melY), Math.random()<0.5?-1:1, 60+90); }
+  if(sname!==lastSec){ if(sname==='turn'){ hurt=1; for(let j=0;j<6;j++) addBranch(H*(0.2+Math.random()*0.6), Math.random()<0.5?-1:1, 300); } lastSec=sname; }
+  prevT=t;
+  press += (safe(Music.progress(t),0)-press)*0.05;
+  const target=34 + 100*Math.max(kick,snare) + 120*press + 30*padL;
+  gap += (target-gap)*0.2;
+  hurt*=0.9;
+  ctx.fillStyle=INK; ctx.fillRect(0,0,W,H);
+  for(let side=-1;side<=1;side+=2){
+    ctx.beginPath();
+    ctx.moveTo(side<0?edgeX(0,-1):W+70, 0);
+    for(let y=0;y<=H;y+=STEP){ ctx.lineTo(side<0?edgeX(y,-1):W+70, y); }
+    for(let y=H;y>=0;y-=STEP){ ctx.lineTo(seamX(y)+side*halfGap(y), y); }
+    ctx.closePath();
+    ctx.fillStyle=(side<0)?BONE:STONE; ctx.fill();
+    for(let i=0;i<ROWS;i++){
+      const gr=grain[i];
+      const y=H*(i+0.5)/ROWS;
+      const sx0=seamX(y)+side*halfGap(y);
+      const len=(30+300*gr.l)*(0.5+0.8*press);
+      ctx.beginPath(); ctx.moveTo(sx0+side*3, y); ctx.lineTo(sx0+side*len, y);
+      ctx.strokeStyle=INK; ctx.globalAlpha=gr.a*(1+0.7*padL); ctx.lineWidth=gr.w; ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    // the plate's own edge: a bright line where it broke
+    ctx.beginPath();
+    ctx.moveTo(seamX(0)+side*halfGap(0),0);
+    for(let y=0;y<=H;y+=STEP){ ctx.lineTo(seamX(y)+side*halfGap(y), y); }
+    ctx.strokeStyle=(side<0)?SAGE:BONE; ctx.globalAlpha=0.55; ctx.lineWidth=2; ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  // splinters inside the crack, red on the dark
+  for(let i=0;i<branches.length;i++){
+    const b=branches[i];
+    b.g=Math.min(1,b.g+0.06);
+    const n=b.segs.length, show=b.g*n;
+    ctx.beginPath();
+    ctx.moveTo(b.segs[0][0], b.segs[0][1]);
+    for(let j=0;j<n;j++){ if(j<show) ctx.lineTo(b.segs[j][0], b.segs[j][1]); }
+    ctx.strokeStyle=RUST; ctx.lineWidth=2.4; ctx.globalAlpha=0.45+0.5*b.g; ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // the press point: a light breaking through the gap
+  const my=H*(0.2+0.6*melY);
+  const mx=seamX(my);
+  const rr=26+44*kick+22*snare+10*padL;
+  ctx.beginPath(); ctx.ellipse(mx, my, rr*0.55, rr, 0.05, 0, TAU);
+  ctx.fillStyle=RUST; ctx.globalAlpha=0.75; ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.ellipse(mx, my, rr*0.26, rr*0.5, 0.05, 0, TAU);
+  ctx.fillStyle=BONE; ctx.fill();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#1a1a2e;display:flex;align-items:center;justify-content:center;height:100vh}</style></head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c');
+const ctx=c.getContext('2d');
+const W=1080,H=1350;
+const bg='#1a1a2e';
+const coral='#e8654a';
+const ice='#7ab8d4';
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+const angleL=-18*Math.PI/180;
+const angleR=18*Math.PI/180;
+const spacing=20;
+const lineLen=34;
+const lw=2.2;
+function boundary(y){
+  return W*0.5+100*Math.sin(y*0.006)+55*Math.sin(y*0.012+1.5);
+}
+function drawSide(sx,ex,sy,ey,angle,color){
+  ctx.strokeStyle=color;
+  ctx.lineWidth=lw;
+  const dx=Math.cos(angle);
+  const dy=Math.sin(angle);
+  for(let y=sy;y<ey;y+=spacing){
+    const bx=boundary(y);
+    for(let x=sx;x<ex;x+=spacing){
+      const dist=Math.abs(x-bx);
+      if(dist<30) continue;
+      const fade=Math.min(1,(dist-30)/80);
+      if(((x*7+y*13)%100)/100>fade) continue;
+      ctx.globalAlpha=0.5+0.5*fade;
+      ctx.beginPath();
+      ctx.moveTo(x-dx*lineLen/2,y-dy*lineLen/2);
+      ctx.lineTo(x+dx*lineLen/2,y+dy*lineLen/2);
+      ctx.stroke();
+    }
+  }
+}
+drawSide(40,W-40,70,H-150,angleL,coral);
+drawSide(40,W-40,70,H-150,angleR,ice);
+ctx.globalAlpha=1;
+ctx.strokeStyle='rgba(255,255,255,0.08)';
+ctx.lineWidth=1;
+ctx.beginPath();
+for(let y=70;y<H-150;y+=2){
+  const bx=boundary(y);
+  if(y===70) ctx.moveTo(bx,y);
+  else ctx.lineTo(bx,y);
+}
+ctx.stroke();
+</script>
+</body></html>

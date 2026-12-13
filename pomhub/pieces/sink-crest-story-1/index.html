@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="palette" content="#e9e2f0 #2f1335 #ff8a5c #9d007a">
+<style>html,body{margin:0;padding:0;background:#e9e2f0;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/p5.min.js"></script>
+</head>
+<body>
+<script>
+const BG='#e9e2f0', INK='#2f1335', HOT='#ff8a5c', PASSED='#9d007a';
+const ROWS=13, COLS=6, TOP=300, ROWH=128, X0=200, XG=136;
+
+function setup(){createCanvas(1080,1920);noStroke();rectMode(CENTER);}
+
+function draw(){
+  background(BG);
+  const t=frameCount/60;
+  // frame 0 already has a crest in the upper third; it never leaves.
+  const span = ROWS+2.5;
+  const crest = ((3 + t*2.4) % span) - 1;
+  for(let r=0;r<ROWS;r++){
+    const d = crest - r;
+    const y = TOP + r*ROWH;
+    for(let c=0;c<COLS;c++){
+      const x = X0 + c*XG + Math.sin(t*2.0 + r*0.45 + c*0.2)*4;
+      const j = Math.sin(t*3.4 + r*0.5 + c*0.3);
+      let H, col, hang;
+      if(d < -0.6){ H=42+j*3; col=INK; hang=false; }
+      else if(d <= 0.6){ H=118+j*9; col=HOT; hang=false; }
+      else { H=42+58*(1-Math.exp(-d/3.0))+j*3; col=PASSED; hang=true; }
+      fill(col);
+      if(hang) rect(x, y, 58, H+26);
+      else rect(x, y, 58, H);
+    }
+  }
+}
+</script>
+</body>
+</html>

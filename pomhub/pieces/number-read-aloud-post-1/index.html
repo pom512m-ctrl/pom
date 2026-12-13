@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="841207">
+<title>number read aloud</title>
+<style>html,body{margin:0;padding:0;background:#1b1520}canvas{display:block}</style>
+</head>
+<body>
+<canvas width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+var c = document.querySelector('canvas'), g = c.getContext('2d');
+var W = 1080, H = 1350;
+var ink = '#1b1520', rail = '#3a2f52', mid = '#7c8fbd', hi = '#e8b04b', low = '#c9553d';
+
+g.fillStyle = ink;
+g.fillRect(0, 0, W, H);
+
+var mx = 40, yTop = 40, yBot = H - 100;
+var span = yBot - yTop;
+
+var base = Math.floor(Math.random() * 900) + 1;
+if (!isFinite(base)) base = 7;
+
+var x = mx, cols = 0, w = 12, gap = 4;
+
+for (var i = 0; i < 400; i++) {
+  if (x + w > W - mx) break;
+  var f = ((i + base) * Math.SQRT2) % 1;
+  if (!isFinite(f)) f = 0;
+  var d = Math.floor(f * 10);
+  if (d < 0) d = 0; if (d > 9) d = 9;
+
+  var col = d < 3 ? mid : (d < 6 ? hi : low);
+  var n = d + 2;                 // rung count
+  var sp = span / n;             // spacing is the digit
+  var rung = Math.max(3, sp * 0.26);
+
+  g.strokeStyle = rail;
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x + w / 2, yTop); g.lineTo(x + w / 2, yBot); g.stroke();
+
+  g.fillStyle = col;
+  for (var k = 0; k < n; k++) {
+    var y = yBot - k * sp - rung;
+    g.fillRect(x, y, w, rung);
+  }
+
+  x += w + gap;
+  cols++;
+}
+
+g.fillStyle = rail;
+g.font = '20px monospace';
+g.fillText('n*sqrt(2), ' + cols + ' digits, rung by rung', mx, H - 34);
+</script>
+</body>
+</html>

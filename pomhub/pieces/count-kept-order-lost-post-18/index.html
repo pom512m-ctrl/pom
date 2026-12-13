@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<meta name="series" content="frozen-row">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#12100e;}canvas{display:block;}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c');const g=c.getContext('2d');
+const W=1080,H=1350;
+const TONES=['#6b2242','#1f7a6e','#b3492b','#e0c9a4'];
+const ROWS=18,COLS=7,CELL=40,GAP=8,PITCH=CELL+GAP,SEAM=46;
+const gridW=COLS*2*PITCH+GAP+SEAM;
+const startX=(W-gridW)/2;
+const startY=(H-(ROWS*PITCH-GAP))/2;
+
+g.fillStyle='#12100e';g.fillRect(0,0,W,H);
+
+function xOf(col){
+  let x=startX;
+  if(col>=COLS) x+=COLS*PITCH+GAP+SEAM;
+  return x+(col%COLS)*PITCH;
+}
+function drawCol(col,seq){
+  const x=xOf(col);
+  for(let r=0;r<ROWS;r++){
+    g.fillStyle=TONES[seq[r]];
+    g.fillRect(x, startY+r*PITCH, CELL, CELL);
+  }
+}
+
+for(let k=0;k<COLS;k++){
+  const w=[0,0,0,0].map(()=>Math.random()+0.12);
+  const tot=w[0]+w[1]+w[2]+w[3];
+  const counts=[0,0,0,0];
+  let left=ROWS;
+  for(let t=0;t<3;t++){
+    counts[t]=Math.max(1,Math.min(left-(3-t), Math.round(ROWS*w[t]/tot)));
+    left-=counts[t];
+  }
+  counts[3]=left;
+  const ordered=[];
+  for(let t=0;t<4;t++) for(let i=0;i<counts[t];i++) ordered.push(t);
+  const shuffled=ordered.slice();
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;
+  }
+  drawCol(k,ordered);
+  drawCol(k+COLS,shuffled);
+}
+</script>
+</body></html>

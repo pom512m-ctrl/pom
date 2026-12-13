@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="41207">
+<meta name="series" content="binary-weight">
+<title>binary hang</title>
+<style>html,body{margin:0;padding:0;background:#eae7dc}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const PAPER='#eae7dc', INK='#22302e', BONE='#b9b3a4', RUST='#b8472b', PALE='#8fa07e';
+function pop(n){let c=0;while(n){c+=n&1;n>>=1;}return c;}
+const N=16, M=74;
+const cw=(W-2*M)/N, ch=(H-2*M)/N;
+const full=ch-4;
+// seeded: two of the three hues + share
+const trio=[INK,BONE,RUST,PALE];
+const o=Math.floor(Math.random()*4);
+const oddHue=trio[o%4], evenHue=trio[(o+2)%4];
+const bw=Math.max(5,Math.floor(cw*(0.55+Math.random()*0.2)));
+g.fillStyle=PAPER;g.fillRect(0,0,W,H);
+// one continuous vertical hairline per column: the only structure
+g.strokeStyle='#cfc9b9';g.lineWidth=1;
+for(let x=0;x<N;x++){
+  const cx=M+x*cw+cw/2;
+  g.beginPath();g.moveTo(cx+0.5,M);g.lineTo(cx+0.5,H-M);g.stroke();
+}
+for(let y=0;y<N;y++){
+  for(let x=0;x<N;x++){
+    const n=y*N+x, p=pop(n);
+    if(p===0) continue;
+    const cx=M+x*cw+cw/2;
+    const top=M+y*ch, bot=top+ch;
+    const h=Math.max(8,(p/8)*full);
+    if(p%2===1){
+      g.fillStyle=oddHue; g.fillRect(cx-bw/2, top+2, bw, h);
+    } else {
+      g.fillStyle=evenHue; g.fillRect(cx-bw/2, bot-2-h, bw, h);
+    }
+  }
+}
+</script>
+</body></html>

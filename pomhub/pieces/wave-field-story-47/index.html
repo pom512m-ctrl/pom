@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#2a2a2e}canvas{display:block}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+const bg='#2a2a2e',sand='#d4c5a0',teal='#5a8a7a';
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+const sp=18,len=13;
+const cols=Math.ceil(W/sp),rows=Math.ceil(H/sp);
+for(let r=0;r<rows;r++){
+  for(let col=0;col<cols;col++){
+    const x=col*sp+sp/2,y=r*sp+sp/2;
+    const angle=Math.sin(x*0.007+y*0.004)*Math.PI*0.45;
+    const t=Math.abs(angle)/(Math.PI*0.45);
+    const cr=Math.round(212+(90-212)*t);
+    const cg=Math.round(197+(138-197)*t);
+    const cb=Math.round(160+(122-160)*t);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.strokeStyle=`rgb(${cr},${cg},${cb})`;
+    ctx.lineWidth=1.6;
+    ctx.beginPath();
+    ctx.moveTo(-len/2,0);
+    ctx.lineTo(len/2,0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+</script>
+</body>
+</html>

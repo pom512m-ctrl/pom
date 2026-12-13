@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta name="series" content="chain-rule">
+<style>
+body{margin:0;background:#1a1a1a;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+
+// palette: warm paper, terracotta, slate, ochre
+const bg='#f2e8dc';
+const ink='#2d3a4a';
+const accent='#c4553a';
+const mid='#8b6f4e';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+// seed-based pseudo-random
+let s=42;
+function rand(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/4294967296;}
+
+// chain rule: each mark's state determines the next
+// state: {x, y, angle, size, age}
+// rule: angle += f(size) + noise; size *= decay + g(angle); position advances along angle
+
+const marks=[];
+let x=W*0.15, y=H*0.85;
+let angle=-Math.PI/2; // start pointing up
+let size=18;
+const totalMarks=320;
+const decay=0.997;
+
+for(let i=0;i<totalMarks;i++){
+  // rule: angle shifts based on current size (larger = more resistance to turning)
+  const turnStrength=0.08*(size/18);
+  const noise=(rand()-0.5)*0.12;
+  angle+=turnStrength*Math.sin(i*0.03)+noise;
+  
+  // size evolves: shrinks, but angle curvature adds back
+  const curvature=Math.abs(turnStrength*Math.sin(i*0.03));
+  size=size*decay+curvature*2.5;
+  size=Math.max(2,Math.min(22,size));
+  
+  // advance
+  const step=size*0.6+2;
+  x+=Math.cos(angle)*step;
+  y+=Math.sin(angle)*step;
+  
+  // wrap softly: if out of bounds, nudge back
+  if(x<30)x=30+rand()*20;
+  if(x>W-30)x=W-30-rand()*20;
+  if(y<30)y=30+rand()*20;
+  if(y>H-150)y=H-150-rand()*20;
+  
+  marks.push({x,y,angle,size,i});
+}
+
+// draw marks as short strokes
+for(const m of marks){
+  const len=m.size*1.8;
+  const w=m.size*0.35;
+  ctx.save();
+  ctx.translate(m.x,m.y);
+  ctx.rotate(m.angle);
+  
+  // colour: mostly ink, occasional accent based on size threshold
+  if(m.size>16&&m.i%3===0){
+    ctx.fillStyle=accent;
+  }else if(m.size>12&&m.i%5===0){
+    ctx.fillStyle=mid;
+  }else{
+    ctx.fillStyle=ink;
+  }
+  
+  ctx.globalAlpha=0.6+0.4*(m.size/22);
+  ctx.fillRect(-len/2,-w/2,len,w);
+  ctx.restore();
+}
+
+// bottom calm zone: nothing in last 120px
+ctx.fillStyle=bg;
+ctx.globalAlpha=1;
+ctx.fillRect(0,H-120,W,120);
+</script>
+</body>
+</html>

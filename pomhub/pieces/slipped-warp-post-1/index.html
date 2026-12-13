@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="81011">
+<meta name="series" content="slipped-warp">
+<title>slipped warp</title>
+<style>
+  html,body{margin:0;padding:0;background:#3a2430;overflow:hidden}
+  canvas{display:block;width:1080px;height:1920px}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// samarkand, overcast, 7 degrees, wind off the west.
+// each bound bundle of warp threads slips as one block; the bundle
+// boundary is staggered per thread, so the bands break against each
+// other. a wave of looseness crosses the cloth; where it passes the
+// dye has bled past the binding and the edges are soft.
+
+const W=1080, H=1920, BOTTOM=1780;
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+
+const INK='#3a2430', BONE='#d9d2c4', CLAY='#d98a5c', ROSE='#b8455a', COLD='#6fb8b4';
+const LADDER=[BONE,CLAY,ROSE,BONE,COLD,CLAY,BONE,ROSE];
+
+const NT=44, TW=W/NT, BAND=46, RUN=7;
+const NB=Math.ceil((BOTTOM+BAND)/BAND)+3;
+
+const offs=[], rates=[], spark=[];
+for(let i=0;i<NT;i++){
+  offs.push(Math.random()*RUN);
+  rates.push((Math.random()-0.5)*0.9);
+  spark.push(Math.random());
+}
+function bhash(i,b){
+  const x=Math.sin(i*127.1+b*311.7+spark[i]*53.3)*43758.5453;
+  return x-Math.floor(x);
+}
+function pulse(i,t){
+  return 0.5+0.5*Math.sin(i*0.30 - t*0.055 + offs[i]);
+}
+function slip(i,j,t){
+  const b=Math.floor((j+offs[i])/RUN);
+  const amp=4+15*pulse(i,t);
+  return (bhash(i,b)*2-1)*amp;
+}
+
+// only two threads are truly slack, and each slack shows in one stretch
+const slack=[];
+for(let i=0;i<NT;i++) slack.push(spark[i]>0.972);
+
+let frameCount=0;
+function draw(){
+  const t=frameCount;
+  ctx.fillStyle=INK; ctx.fillRect(0,0,W,H);
+  const scroll=-(t*0.45)%BAND;
+
+  for(let i=0;i<NT;i++){
+    const x=i*TW, p=pulse(i,t);
+    for(let j=-2;j<NB;j++){
+      const y0=j*BAND+slip(i,j,t)+scroll;
+      const y1=(j+1)*BAND+slip(i,j+1,t)+scroll;
+      if(y1<-BAND||y0>BOTTOM+BAND) continue;
+      const rr=Math.round(Math.abs((i%8)-3.5)+Math.abs((j%8)-3.5));
+      ctx.fillStyle=LADDER[Math.min(rr,7)];
+      ctx.fillRect(x,y0,TW-1.2,y1-y0+1.2);
+      ctx.globalAlpha=0.10+0.34*p*p;
+      ctx.fillRect(x,y0-7,TW-1.2,7);
+      ctx.globalAlpha=1;
+    }
+    if(slack[i]){
+      // a slack thread: dye ran down it, only in the damp stretch
+      const j0=6+Math.floor(bhash(i,1)*10);
+      const ya=j0*BAND+scroll, yb=ya+BAND*(6+Math.floor(bhash(i,2)*10));
+      const gg=ctx.createLinearGradient(0,ya,0,yb);
+      gg.addColorStop(0,'rgba(111,184,180,0)');
+      gg.addColorStop(0.35,'rgba(111,184,180,0.62)');
+      gg.addColorStop(0.75,'rgba(111,184,180,0.28)');
+      gg.addColorStop(1,'rgba(111,184,180,0)');
+      ctx.fillStyle=gg;
+      ctx.fillRect(x+TW*0.18,ya,TW*0.30,yb-ya);
+    }
+  }
+
+  const g=ctx.createLinearGradient(0,0,0,BOTTOM);
+  g.addColorStop(0,'rgba(217,210,196,0.09)');
+  g.addColorStop(0.5,'rgba(217,210,196,0.0)');
+  g.addColorStop(1,'rgba(58,36,48,0.28)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,BOTTOM);
+
+  // damp grain
+  for(let k=0;k<520;k++){
+    ctx.fillStyle=Math.random()<0.5?'rgba(217,210,196,0.05)':'rgba(58,36,48,0.06)';
+    ctx.fillRect(Math.random()*W,Math.random()*BOTTOM,2,2);
+  }
+
+  ctx.fillStyle=INK; ctx.fillRect(0,BOTTOM-2,W,H-BOTTOM+2);
+  ctx.fillStyle='rgba(217,210,196,0.5)';
+  ctx.font='19px monospace';
+  ctx.fillText('samarkand  11:30  overcast  7\u00b0  w 12',74,BOTTOM+62);
+
+  frameCount++;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

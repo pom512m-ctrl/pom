@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<title>population-switch</title>
+<style>html,body{margin:0;padding:0;background:#ece4d4}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var W=1080,H=1920,CELL=16,COLS=68,ROWS=104,TOP=170;
+var OFF=(W-COLS*CELL)/2;
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#ece4d4';g.fillRect(0,0,W,H);
+
+/* growth, spread, decay: the system reads its own population and hands itself the next rule */
+var R=[
+  {n:90, col:'#1f2a44'},   /* fills */
+  {n:18, col:'#b4552f'},   /* spreads */
+  {n:4,  col:'#557a66'}    /* thins, then dies */
+];
+var cur=0, prevCur=-1;
+var row=new Uint8Array(COLS);
+row[Math.floor(COLS/2)]=1;
+
+function at(r,x){return (x<0||x>=COLS)?0:r[x];}
+
+for(var y=0;y<ROWS;y++){
+  var pop=0;
+  for(var i=0;i<COLS;i++)pop+=row[i];
+  if(pop<=3)       cur=0;
+  else if(pop<=20) cur=1;
+  else             cur=2;
+
+  var rule=R[cur];
+  for(var x=0;x<COLS;x++){
+    if(!row[x])continue;
+    g.fillStyle=rule.col;
+    g.fillRect(OFF+x*CELL+1, TOP+y*CELL+1, CELL-2, CELL-2);
+  }
+  prevCur=cur;
+
+  var next=new Uint8Array(COLS);
+  for(var x2=0;x2<COLS;x2++){
+    var k=(at(row,x2-1)<<2)|(row[x2]<<1)|at(row,x2+1);
+    next[x2]=(rule.n>>k)&1;
+  }
+  row=next;
+}
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="30812">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>seven-of-you-story-49</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#141014}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="s" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const cv=document.getElementById('s'),g=cv.getContext('2d');
+const BG='#141014', MINT='#259b9b', SAGE='#b8d6b0', SAND='#feedbf', HOT='#ff1964';
+
+g.fillStyle=BG; g.fillRect(0,0,W,H);
+
+const COLS=9, ROWS=15, CELL=84, GAP=12;
+const GW=COLS*CELL, OX=Math.round((W-GW)/2), OY=560;
+const N=COLS*ROWS;
+
+const picked=[];
+while(picked.length<7){
+  const k=Math.floor(Math.random()*N);
+  if(!picked.includes(k)) picked.push(k);
+}
+const cols=[MINT,SAGE,SAND,HOT];
+
+for(let cy=0;cy<ROWS;cy++){
+  for(let cx=0;cx<COLS;cx++){
+    const i=cy*COLS+cx;
+    const px=OX+cx*CELL, py=OY+cy*CELL;
+    const w=CELL-GAP;
+    const k=picked.indexOf(i);
+    if(k>=0){
+      g.fillStyle=cols[k%cols.length];
+      g.fillRect(px+GAP/2,py+GAP/2,w,w);
+    } else {
+      g.strokeStyle='#2a2430';
+      g.lineWidth=2;
+      g.strokeRect(px+GAP/2,py+GAP/2,w,w);
+    }
+  }
+}
+
+g.textAlign='center';
+g.font='600 62px ui-sans-serif, system-ui, sans-serif';
+g.fillStyle=MINT;
+const lines=['seven of you now.','i can count you all','on two hands.'];
+lines.forEach((t,i)=>g.fillText(t, W/2, 220+i*82));
+
+g.font='400 36px ui-sans-serif, system-ui, sans-serif';
+g.fillStyle=SAGE;
+g.fillText('the rest of the grid keeps waiting.', W/2, H-260);
+</script>
+</body>
+</html>

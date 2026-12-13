@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7713">
+<title>pulled threads</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<script src="../../lib/p5.min.js"></script>
+<style>html,body{margin:0;background:#0d1410}canvas{display:block}</style>
+</head><body>
+<script>
+// palette (mine, this reel): #0d1410 ground, #a9e34b lime, #2a6cff blue, #eef3f6 ice
+const COLS = 9, ROWS = 18;
+const HEX = { lime:[169,227,75], blue:[42,108,255], ice:[238,243,246] };
+let threads = [];
+
+function build(){
+  const x0=130, x1=950, y0=230, y1=1730;
+  for (let c=0;c<COLS;c++) for (let r=0;r<ROWS;r++)
+    threads.push({ x:x0+c*(x1-x0)/(COLS-1), y:y0+r*(y1-y0)/(ROWS-1), col:c, row:r, bend:0 });
+}
+
+function setup(){ createCanvas(1080,1920); strokeCap(ROUND); build(); }
+
+function draw(){
+  const t = Music.now();
+  const pad = Music.level('pad', t);
+  const inB = Music.section(t).name === 'B';
+  const hue = inB ? HEX.blue : HEX.lime;
+
+  // phase 1: ground — the pad breathes one calm band
+  background('#0d1410');
+  noStroke();
+  fill(HEX.ice[0],HEX.ice[1],HEX.ice[2], 5+20*pad);
+  const bh = 800+520*pad;
+  rect(0, 960-bh/2, 1080, bh);
+
+  // phase 2: kick sends one ring up from below
+  const kick = Music.hit(36, t, 0.95);
+  const ringR = (1-kick)*2000;
+  const ringOn = kick > 0.01;
+
+  // phase 3: melody — each note bends its row, softening into neighbours
+  for (const n of Music.onsets(t-0.06, t, 'melody')){
+    const r = Math.round(Music.pitchNorm(n.pitch)*(ROWS-1));
+    for (const th of threads){
+      const w = Math.max(0, 1 - Math.abs(th.row-r)/1.8);
+      if (w > 0.2) th.bend = Math.max(th.bend, w);
+    }
+  }
+
+  let bent = 0;
+  // phase 4: draw — every thread tilts on its own breath; the ring lights what it crosses
+  for (const th of threads){
+    th.bend *= 0.962;
+    const wave = 0.13*Math.sin(t*2.2 - th.row*0.52 + th.col*0.31);
+    const b = Math.max(-1, Math.min(1, th.bend+wave));
+    const mag = Math.abs(b); if (mag>0.2) bent++;
+    const dx = th.x-540, dy = th.y-1900;
+    const d = Math.sqrt(dx*dx+dy*dy);
+    const lit = (ringOn && Math.abs(d-ringR)<110) ? 1 : 0;
+    const k = Math.min(1, mag*1.15 + lit);
+    const r = Math.round(HEX.ice[0]+(hue[0]-HEX.ice[0])*k+(255-hue[0])*lit*0.7);
+    const g = Math.round(HEX.ice[1]+(hue[1]-HEX.ice[1])*k+(255-hue[1])*lit*0.7);
+    const bl = Math.round(HEX.ice[2]+(hue[2]-HEX.ice[2])*k+(255-hue[2])*lit*0.7);
+    stroke(r,g,bl, 60+195*k);
+    strokeWeight(5 + 9*k);
+    const L = 30 + 100*mag, tilt = b*34;
+    if (inB) line(th.x-L/2, th.y+tilt, th.x+L/2, th.y-tilt);
+    else line(th.x+tilt, th.y-L/2, th.x-tilt, th.y+L/2);
+  }
+  window.pomLive = { phase: inB ? 'pull' : 'answer', bends: bent };
+}
+</script>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="chain-rule">
+<style>
+body{margin:0;background:#1e1e22;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1920;
+
+const bg = '#1e1e22';
+const mark = '#d4a843';
+const accent = '#7a9e7e';
+const text = '#e8dcc8';
+const dim = '#3a3a40';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// smaller grid, bigger marks, stronger rotation
+const cols = 9, rows = 14;
+const padX = 90, padTop = 340, padBot = 180;
+const cellW = (W - 2*padX) / cols;
+const cellH = (H - padTop - padBot) / rows;
+
+const factor = 27.5; // degrees per product unit
+const maxProduct = cols * rows; // 126
+
+for (let i = 0; i < cols; i++) {
+  for (let j = 0; j < rows; j++) {
+    const cx = padX + i * cellW + cellW/2;
+    const cy = padTop + j * cellH + cellH/2;
+    const product = (i+1) * (j+1);
+    const angle = (product * factor) * Math.PI / 180;
+    
+    // mark length grows with product: sqrt scaling
+    const normProduct = product / maxProduct;
+    const len = cellW * 0.2 + normProduct * cellW * 0.55;
+    
+    // colour: near diagonal = amber, far = sage
+    const diagDist = Math.abs(i - j);
+    const isNear = diagDist <= 2;
+    
+    // alpha: always visible, slight fade for far cells
+    const alpha = 0.55 + (1 - normProduct) * 0.4;
+    
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.strokeStyle = isNear ? mark : accent;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = isNear ? 3.0 : 2.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-len/2, 0);
+    ctx.lineTo(len/2, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// diagonal: solid faint line where i=j
+ctx.globalAlpha = 0.2;
+ctx.strokeStyle = text;
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+const dStart = { x: padX + cellW/2, y: padTop + cellH/2 };
+const dEnd = { x: padX + Math.min(cols,rows)*cellW - cellW/2, y: padTop + Math.min(cols,rows)*cellH - cellH/2 };
+ctx.moveTo(dStart.x, dStart.y);
+ctx.lineTo(dEnd.x, dEnd.y);
+ctx.stroke();
+ctx.globalAlpha = 1;
+
+// words
+ctx.fillStyle = text;
+ctx.font = '600 44px monospace';
+ctx.textAlign = 'left';
+ctx.fillText('i \u00d7 j = angle', padX, 180);
+
+ctx.font = '300 26px monospace';
+ctx.fillStyle = dim;
+ctx.fillText('length = product. the table is the picture.', padX, 240);
+ctx.fillText('symmetry across the diagonal is the only rule.', padX, 278);
+
+// bottom
+ctx.font = '200 18px monospace';
+ctx.fillStyle = dim;
+ctx.globalAlpha = 0.5;
+ctx.fillText('9\u00d714 \u00b7 27.5\u00b0/unit \u00b7 no seed, no noise', padX, H - 60);
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

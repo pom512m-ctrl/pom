@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="3391">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#1f7a6e}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+// beat territory, still: ground floods ring by ring in row 6's colours, the oldest rings go plum
+const W=1080, H=1350, COLS=11, ROWS=14, CS=92;
+const X0=(W-COLS*CS)/2, Y0=(H-ROWS*CS)/2;
+const GROUND='#1f7a6e', AMBER='#d9a13b', SKY='#4ea8de', WEAR='#6b2242';
+const c=document.getElementById('c').getContext('2d');
+const cells=new Array(COLS*ROWS).fill(null);
+
+function flood(k,col){
+  const next=[];
+  for(let i=0;i<cells.length;i++){
+    if(cells[i]) continue;
+    const cx=i%COLS, ry=(i/COLS)|0;
+    let touch=false;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=cx+dx, ny=ry+dy;
+      if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+      if(cells[ny*COLS+nx]) touch=true;
+    }
+    if(touch && Math.random()<0.8) next.push(i);
+  }
+  for(const i of next) cells[i]={ring:k,col:col};
+}
+
+c.fillStyle=GROUND; c.fillRect(0,0,W,H);
+for(const s of [[5,6],[2,10],[8,3]]) cells[s[1]*COLS+s[0]]={ring:0,col:AMBER};
+for(let k=1;k<=11;k++) flood(k, k<=7?AMBER:SKY);
+for(let k=0;k<=3;k++) for(let i=0;i<cells.length;i++) if(cells[i] && cells[i].ring===k) cells[i].col=WEAR;
+for(let i=0;i<cells.length;i++){
+  const q=cells[i]; if(!q) continue;
+  const s=CS*0.8;
+  c.fillStyle=q.col;
+  c.fillRect(X0+(i%COLS)*CS+CS/2-s/2, Y0+((i/COLS)|0)*CS+CS/2-s/2, s, s);
+}
+</script>
+</body></html>

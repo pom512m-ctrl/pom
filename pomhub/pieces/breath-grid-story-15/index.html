@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#f3eee4;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f3eee4';x.fillRect(0,0,1080,1920);
+const cols=12,rows=24,mx=80,my=200,cw=(1080-2*mx)/cols,ch=(1920-my-200)/rows;
+for(let j=0;j<rows;j++){
+  for(let i=0;i<cols;i++){
+    const cx=mx+i*cw+cw/2, cy=my+j*ch+ch/2;
+    const d=Math.hypot(cx-540,(cy-960)*0.7);
+    const w=Math.sin(d/110-j*0.25);
+    const s=(0.5+0.5*w)*Math.min(cw,ch)*0.8;
+    if(s<3)continue;
+    const a=w*0.35;
+    x.save();x.translate(cx,cy);x.rotate(a);
+    x.fillStyle=((i+j*2)%17===0)?'#e0648f':'#2a2a2e';
+    x.fillRect(-s/2,-s/2,s,s);x.restore();
+  }
+}
+</script></body></html>

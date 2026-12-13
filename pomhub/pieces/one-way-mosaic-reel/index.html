@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="18495">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<title>one-way mosaic</title>
+<style>html,body{margin:0;background:#0a0a0e}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// one-way mosaic: a field of tiny tiled patterns in brick regions.
+// infection only travels down and right, so domains grow like weather fronts, never back.
+// a few big anchor regions hold the eye; holes pool in bands, not evenly.
+const W=1080, H=1920, cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const S=Seed.pick([8,12]);
+const BG='#0a0a0e';
+const PAL=['#ece6da','#6e4bd9','#cde84a'];
+const PAT={
+  arc:(g,c)=>{g.strokeStyle=c;g.lineWidth=S/4;g.beginPath();g.arc(0,S,S/2,Math.PI*1.5,Math.PI*2);g.stroke();},
+  stitch:(g,c)=>{g.strokeStyle=c;g.lineWidth=S/5;g.beginPath();g.moveTo(0,S*0.15);g.lineTo(S,S*0.15);g.moveTo(0,S*0.55);g.lineTo(S,S*0.55);g.stroke();},
+  ladder:(g,c)=>{g.fillStyle=c;g.fillRect(S*0.15,0,S*0.12,S);g.fillRect(S*0.6,0,S*0.12,S);g.fillRect(0,S*0.45,S,S*0.1);},
+  diag:(g,c)=>{g.strokeStyle=c;g.lineWidth=S/5;g.beginPath();g.moveTo(0,0);g.lineTo(S,S);g.stroke();},
+  corner:(g,c)=>{g.fillStyle=c;g.fillRect(0,0,S*0.5,S*0.5);g.fillRect(S*0.5,S*0.5,S*0.5,S*0.5);},
+  ring:(g,c)=>{g.strokeStyle=c;g.lineWidth=S/6;g.beginPath();g.arc(S/2,S/2,S*0.32,0,Math.PI*2);g.stroke();},
+  tick:(g,c)=>{g.fillStyle=c;g.fillRect(S*0.4,0,S*0.2,S*0.35);g.fillRect(S*0.4,S*0.65,S*0.2,S*0.35);},
+  dith:(g,c)=>{g.fillStyle=c;for(let y=0;y<S;y+=3)for(let x=(y/3)%2?1:0;x<S;x+=3)g.fillRect(x,y,1,1);},
+  bar:(g,c)=>{g.fillStyle=c;g.fillRect(0,S*0.4,S,S*0.2);},
+  half:(g,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,S);g.lineTo(S,S);g.lineTo(S,0);g.closePath();g.fill();}
+};
+const NAMES=Object.keys(PAT);
+const fills=[1,2].map(z=>PAL.map(col=>NAMES.map(n=>{
+  const t=document.createElement('canvas');t.width=t.height=S*z;
+  const g=t.getContext('2d');g.scale(z,z);g.fillStyle=BG;g.fillRect(0,0,S,S);PAT[n](g,col);
+  return ctx.createPattern(t,'repeat');
+})));
+
+// brick regions: unequal columns, each cut into unequal rows. two of them get to be huge anchors.
+const leaves=[];
+const anchorX=Seed.int(1,4), anchorY=Seed.int(1,3);
+let x=0, ci=0;
+while(x<W){
+  let w=Math.round(Seed.range(56,190)/S)*S; if(x+w>W) w=W-x;
+  let y=0, ri=0;
+  while(y<H){
+    let h=Math.round(Seed.range(80,300)/S)*S;
+    if(ci===anchorX&&ri===anchorY) h=Math.min(H-y, Math.round(Seed.range(520,760)/S)*S);
+    if(y+h>H) h=H-y;
+    leaves.push({x,y,w,h,cx:x+w/2,cy:y+h/2,p:Seed.int(0,NAMES.length-1),c:Seed.int(0,PAL.length-1),z:Seed.chance(0.28)?1:0});
+    y+=h; ri++;
+  }
+  x+=w; ci++;
+}
+// holes pool in a few horizontal bands, so the black reads as weather, not confetti
+const bands=[];
+for(let b=0;b<3;b++) bands.push({y:Seed.range(0,H), h:Seed.range(140,380), ph:Seed.range(0,6.28)});
+const CELL=32, GX=Math.ceil(W/CELL), GY=Math.ceil(H/CELL), map=new Int32Array(GX*GY).fill(-1);
+leaves.forEach((l,i)=>{for(let yy=l.y;yy<l.y+l.h;yy+=CELL)for(let xx=l.x;xx<l.x+l.w;xx+=CELL)map[Math.floor(yy/CELL)*GX+Math.floor(xx/CELL)]=i;});
+const at=(px,py)=>(px<0||py<0||px>=W||py>=H)?-1:map[Math.floor(py/CELL)*GX+Math.floor(px/CELL)];
+const winner=t=>{const s=Music.section(t);return s?s.index%PAL.length:0;};
+
+function frame(){
+  const t=Music.now();
+  const kick=Music.hit(36,t,0.22), snare=Music.hit(38,t,0.18), lvl=Math.min(1,Music.level('pad',t)/2.5);
+  const win=winner(t);
+  const n=Math.floor(leaves.length*(0.006+0.05*kick));
+  for(let k=0;k<n;k++){
+    const i=Seed.int(0,leaves.length-1), l=leaves[i];
+    const fromLeft=Seed.chance(0.5);
+    const px=fromLeft?l.x-2:l.cx, py=fromLeft?l.cy:l.y-2;
+    const j=at(px,py);
+    if(j>=0&&j!==i&&Seed.chance(0.82)){const s=leaves[j]; l.p=s.p; l.c=s.c; l.z=s.z;}
+    else {l.p=Seed.int(0,NAMES.length-1); l.c=Seed.chance(0.55+lvl*0.3)?win:Seed.int(0,PAL.length-1);}
+  }
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  for(const l of leaves){
+    let pool=-1;
+    for(const b of bands){ if(l.cy>b.y && l.cy<b.y+b.h){ pool=Math.max(pool,Math.sin(b.ph+t*0.9)); } }
+    const hole=pool>0.15 && Seed.noise(l.cx/300,l.cy/300,t*0.18)<-0.30-0.18*lvl;
+    l.hole=hole;
+    if(hole) continue;
+    ctx.fillStyle=fills[l.z][l.c][l.p];
+    ctx.fillRect(l.x,l.y,l.w,l.h);
+  }
+  if(kick>0.55){
+    ctx.fillStyle='#ece6da';
+    for(let k=0;k<5;k++){const l=leaves[Seed.int(0,leaves.length-1)]; if(!l.hole&&l.w<=120) ctx.fillRect(l.x,l.y,l.w,l.h);}
+  }
+  if(snare>0.6){
+    const y=Math.floor(Seed.rand()*H/S)*S, hh=S*Seed.int(5,24), dx=S*Seed.int(-10,10);
+    ctx.drawImage(cv,0,y,W,hh,dx,y,W,hh);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

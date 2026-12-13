@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="42152">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crowd hollow</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#0f1418;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+const FIELD = '#0f1418';
+const BONE  = '#e6dcc8';
+const SCAR  = '#e8674a';
+const RIM   = '#7fa89b';
+const BOTTOM = H - 140;
+
+g.fillStyle = FIELD;
+g.fillRect(0, 0, W, H);
+
+const A = [];
+for (let i = 0; i < 2; i++) {
+  A.push({
+    x: 260 + Math.random() * 560,
+    y: 420 + i * 800 + (Math.random() - 0.5) * 260,
+    s: 220 + Math.random() * 80,
+    k: 0.95
+  });
+}
+
+const pts = [];
+const SP = 18;
+for (let y = 30; y < BOTTOM - 30; y += SP) {
+  for (let x0 = 24; x0 < W - 24; x0 += SP) {
+    let px = x0 + (Math.random() - 0.5) * SP * 0.7;
+    let py = y  + (Math.random() - 0.5) * SP * 0.7;
+    for (const a of A) {
+      const dx = a.x - px, dy = a.y - py;
+      const d2 = dx * dx + dy * dy;
+      const w = a.k * Math.exp(-d2 / (2 * a.s * a.s));
+      px += dx * w;
+      py += dy * w;
+    }
+    if (py > BOTTOM - 20 || py < 20) continue;
+    if (px < 20 || px > W - 20) continue;
+    pts.push({ x: px, y: py, alive: true, round: -1 });
+  }
+}
+
+const BS = 40;
+const THR = 5;
+const key = (x, y) => (Math.floor(x / BS)) + ',' + (Math.floor(y / BS));
+
+for (let r = 0; r < 30; r++) {
+  const counts = new Map();
+  for (const p of pts) {
+    if (!p.alive) continue;
+    const k = key(p.x, p.y);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const flip = new Map();
+  let bad = 0;
+  for (const [k, v] of counts) if (v > THR) { bad++; flip.set(k, r % 2); }
+  if (!bad) break;
+  for (const p of pts) {
+    if (!p.alive) continue;
+    const k = key(p.x, p.y);
+    if (!flip.has(k)) continue;
+    const f = flip.get(k);
+    flip.set(k, f + 1);
+    if ((f % 2) === 0) { p.alive = false; p.round = r; }
+  }
+}
+
+// bins that lost marks at round >= 4 are 'wear zones' — teal rim goes on survivors in those bins
+const GS = 40;
+const wearZone = new Set();
+for (const p of pts) {
+  if (p.alive) continue;
+  if (p.round < 4) continue;
+  wearZone.add((Math.floor(p.x / GS)) + ',' + (Math.floor(p.y / GS)));
+}
+
+// coral scars: only late removals
+for (const p of pts) {
+  if (p.alive) continue;
+  if (p.round < 3) continue;
+  const t = Math.min(1, (p.round - 3) / 8);
+  g.globalAlpha = 0.55 + 0.45 * t;
+  g.fillStyle = SCAR;
+  const s = 3.5 + 3.5 * t;
+  g.beginPath();
+  g.arc(p.x, p.y, s / 2, 0, Math.PI * 2);
+  g.fill();
+}
+
+for (const p of pts) {
+  if (!p.alive) continue;
+  const k = (Math.floor(p.x / GS)) + ',' + (Math.floor(p.y / GS));
+  const rim = wearZone.has(k);
+  g.globalAlpha = rim ? 1.0 : 0.82;
+  g.fillStyle = rim ? RIM : BONE;
+  const h = rim ? 7 : 5;
+  g.fillRect(p.x - 1, p.y - h / 2, 2, h);
+}
+
+g.globalAlpha = 1;
+</script>
+</body>
+</html>

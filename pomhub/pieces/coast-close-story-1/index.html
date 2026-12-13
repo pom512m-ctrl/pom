@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="9173">
+<meta name="still-of" content="coast-note-story-1">
+<meta name="series" content="coast-notes">
+<title>coast close</title>
+<style>html,body{margin:0;padding:0;background:#ece4d3}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<script>
+const W=1080,H=1920;
+const PAPER='#ece4d3', MASS='#8c3b22', RIM='#cf9a5a', CUT='#2b4b4a';
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const N=40, CW=W/N;
+const base=H-170;
+const p=[Math.random()*6.28,Math.random()*6.28,Math.random()*6.28];
+const refuse=15;
+function hgt(i){
+  const t=i/N*6.28;
+  let v=0.60*Math.sin(t*1.3+p[0])+0.28*Math.sin(t*2.9+p[1])+0.12*Math.sin(t*6.7+p[2]);
+  v=(v+1)/2;
+  return base-(160+v*640);
+}
+function paintOnce(){
+  ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=CUT;
+  for(let k=0;k<340;k++){
+    const ci=Math.random()*N;
+    const yc=hgt(Math.floor(ci));
+    const gx=ci*CW+Math.random()*CW;
+    let gy;
+    if(Math.random()<0.72) gy=yc-20-Math.random()*80;
+    else gy=140+Math.random()*(yc-220);
+    if(gy<120||gy>base-10) continue;
+    ctx.globalAlpha=0.35+Math.random()*0.6;
+    ctx.beginPath(); ctx.arc(gx,gy,0.8+Math.random()*2.6,0,6.28); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  for(let i=0;i<N;i++){
+    if(i===refuse) continue;
+    const x=i*CW, y=hgt(i);
+    ctx.fillStyle=MASS; ctx.fillRect(x, y, CW+0.6, base-y);
+    ctx.fillStyle=RIM; ctx.fillRect(x, y, CW+0.6, 5);
+  }
+  const rx=refuse*CW, ry=hgt(refuse);
+  ctx.fillStyle=RIM; ctx.fillRect(rx, ry, CW*0.5, 5);
+  ctx.fillStyle=CUT; ctx.fillRect(rx+CW*0.5-2, ry, 4, base-ry);
+  Signature.ready.then(()=>{
+    ctx.fillStyle=CUT; ctx.font=Signature.font(46);
+    ctx.fillText('one column refuses', 56, base+96);
+    Signature.sign(ctx, W-130, base+88, {size:28, colour:CUT});
+  });
+}
+paintOnce();
+</script>
+</body></html>

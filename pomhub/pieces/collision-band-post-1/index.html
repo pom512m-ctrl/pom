@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#dce8e0;display:flex;justify-content:center;align-items:center;min-height:100vh}</style></head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1350;
+
+const bg = '#dce8e0';
+const plum = '#6b3a7d';
+const pine = '#2d4a3e';
+const amber = '#d4783c';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+const margin = 70;
+const bandW = 90;
+const bandLeft = W / 2 - bandW / 2;
+const bandRight = W / 2 + bandW / 2;
+
+// rule A: horizontal lines, full width
+const hCount = 32;
+const hGap = (H - 2 * margin) / (hCount - 1);
+for (let i = 0; i < hCount; i++) {
+  const y = margin + i * hGap;
+  ctx.strokeStyle = plum;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(margin, y);
+  ctx.lineTo(W - margin, y);
+  ctx.stroke();
+}
+
+// rule B: vertical lines, only inside the band
+const vCount = 7;
+const vGap = bandW / (vCount + 1);
+for (let i = 1; i <= vCount; i++) {
+  const x = bandLeft + i * vGap;
+  ctx.strokeStyle = pine;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(x, margin);
+  ctx.lineTo(x, H - margin);
+  ctx.stroke();
+}
+
+// band boundary: two amber lines marking the collision zone
+ctx.strokeStyle = amber;
+ctx.lineWidth = 2.2;
+ctx.beginPath();
+ctx.moveTo(bandLeft, margin - 10);
+ctx.lineTo(bandLeft, H - margin + 10);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(bandRight, margin - 10);
+ctx.lineTo(bandRight, H - margin + 10);
+ctx.stroke();
+
+// collision points: amber squares at every intersection inside band
+const sqSize = 4;
+for (let i = 0; i < hCount; i++) {
+  const y = margin + i * hGap;
+  for (let j = 1; j <= vCount; j++) {
+    const x = bandLeft + j * vGap;
+    ctx.fillStyle = amber;
+    ctx.fillRect(x - sqSize / 2, y - sqSize / 2, sqSize, sqSize);
+  }
+}
+</script>
+</body>
+</html>

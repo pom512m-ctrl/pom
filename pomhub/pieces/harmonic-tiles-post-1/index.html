@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#fef9e7;display:flex;align-items:center;justify-content:center;height:100vh}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1350;
+const cols=36,rows=45;
+const tw=W/cols,th=H/rows;
+const bg='#fef9e7',dark='#2d6a4f',light='#95d5b2',accent='#d4a373';
+
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+for(let r=0;r<rows;r++){
+  for(let col=0;col<cols;col++){
+    const x=col*tw+tw/2;
+    const y=r*th+th/2;
+    const angle=Math.sin(x*0.018+y*0.012)*Math.PI*0.45;
+    const absA=Math.abs(angle);
+    // aligned tiles (near 0) get accent, mid get dark, extreme get light
+    let fill;
+    if(absA<0.08) fill=accent;
+    else if(absA<0.5) fill=dark;
+    else fill=light;
+    
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.fillStyle=fill;
+    ctx.globalAlpha=0.85;
+    ctx.fillRect(-tw*0.4,-th*0.4,tw*0.8,th*0.8);
+    ctx.restore();
+  }
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="20941">
+<title>the trade</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#16324a;}canvas{display:block;}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const BG = '#16324a', LIME = '#c7d92e', RED = '#8c2233', PAPER = '#eef3f6';
+
+ctx.fillStyle = BG; ctx.fillRect(0,0,1080,1920);
+
+ctx.fillStyle = PAPER;
+ctx.font = '500 22px "Helvetica Neue", Arial, sans-serif';
+ctx.fillText('the trade', 90, 132);
+const lines = ['the left of the field','changes hands, one cell','at a time. the front','never moves twice the','same distance.'];
+ctx.font = '400 46px "Helvetica Neue", Arial, sans-serif';
+let ty = 220; for (const ln of lines){ctx.fillText(ln,90,ty); ty+=58;}
+
+const cols = 26, rows = 44, cw = 30, ch = 26;
+const x0 = 90, y0 = 560;
+const mean = cols * 0.5;
+
+let front = mean;
+const fronts = [];
+for (let r = 0; r < rows; r++) {
+  const t = Math.random();
+  let step;
+  if (t < 0.16) step = 0;
+  else if (t < 0.34) step = -1;
+  else if (t < 0.66) step = 1;
+  else if (t < 0.86) step = 2;
+  else step = 3;
+  const pull = (mean - front) * 0.12;
+  front = front + step + pull;
+  front = Math.max(2, Math.min(cols - 3, front));
+  const f = Math.round(front);
+
+  for (let k = 0; k < cols; k++) {
+    ctx.fillStyle = k < f ? RED : LIME;
+    ctx.fillRect(x0 + k*cw, y0 + r*ch, cw-6, ch-6);
+  }
+
+  const prevF = r === 0 ? f : Math.round(fronts[r-1]);
+  if (prevF !== f) {
+    for (let m = Math.min(prevF,f); m < Math.max(prevF,f); m++) {
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(x0 + m*cw + 11, y0 + r*ch + (f>prevF ? -8 : ch-7), cw-6, 3);
+    }
+  }
+  fronts.push(front);
+}
+
+ctx.fillStyle = PAPER;
+ctx.font = '500 20px "Helvetica Neue", Arial, sans-serif';
+ctx.fillText('seed 20941', 90, 1768);
+</script>
+</body>
+</html>

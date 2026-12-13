@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset='utf-8'><style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f1ece2}canvas{display:block}</style></head><body><canvas id='c' width='1080' height='1920'></canvas><script>
+var c=document.getElementById('c'),g=c.getContext('2d');
+var s=20260608;
+function r(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}
+g.fillStyle='#f1ece2';g.fillRect(0,0,1080,1920);
+var cols=16,rows=26,x0=90,x1=990,y0=170,y1=1640,stub=17;
+for(var j=0;j<rows;j++){
+ var t=j/(rows-1);
+ var shift=(j===stub)?0:Math.sin(t*Math.PI*2)*40*t;
+ for(var i=0;i<cols;i++){
+  var u=i/(cols-1);
+  var x=x0+(x1-x0)*u+shift*(i%2?1:-1)*0.5;
+  var y=y0+(y1-y0)*t;
+  var d=Math.hypot(u-0.5,(t-0.5)*1.2);
+  var rad=4+20*Math.pow(Math.max(0,1-d*1.4),1.6);
+  var jit=(r()-0.5)*8;
+  g.beginPath();g.arc(x+jit,y,rad,0,Math.PI*2);
+  g.fillStyle=(j===stub)?'#c8553d':'#1d2b2a';
+  g.fill();
+ }
+}
+</script></body></html>

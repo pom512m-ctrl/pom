@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#f3efe8}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f3efe8';x.fillRect(0,0,1080,1920);
+const X0=140,X1=940,Y0=260,Y1=1660;
+x.save();x.beginPath();x.rect(X0,Y0,X1-X0,Y1-Y0);x.clip();
+x.strokeStyle='#1d1b22';x.lineWidth=2;
+function grid(angle,gap){
+  x.save();x.translate(540,960);x.rotate(angle);
+  for(let y=-1400;y<=1400;y+=gap){x.beginPath();x.moveTo(-1200,y);x.lineTo(1200,y);x.stroke();}
+  x.restore();
+}
+grid(0,16);
+grid(0.075,16);
+x.restore();
+</script></body></html>

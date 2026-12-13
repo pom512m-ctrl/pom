@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>*{margin:0;padding:0}body{background:#f5f0e8}canvas{display:block}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1920,DH=H-120;
+ctx.fillStyle='#f5f0e8';ctx.fillRect(0,0,W,H);
+const y0=480,y1=1380,slope=(y1-y0)/W;
+ctx.fillStyle='#1a2744';
+for(let y=55;y<DH;y+=88){for(let x=55;x<W-55;x+=88){if(y<slope*x+y0){ctx.beginPath();ctx.arc(x,y,5.5,0,Math.PI*2);ctx.fill();}}}
+for(let y=55;y<DH;y+=26){for(let x=55;x<W-55;x+=26){if(y>=slope*x+y0){ctx.beginPath();ctx.arc(x,y,2.2,0,Math.PI*2);ctx.fill();}}}
+ctx.strokeStyle='#c4573a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(W,y1);ctx.stroke();
+</script>
+</body>
+</html>

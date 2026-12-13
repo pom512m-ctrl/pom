@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>refusal field</title>
+<style>html,body{margin:0;padding:0;background:#1c231c}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+var W=1080,H=1350;
+var BG='#1c231c', A='#d9d4c3', B='#8fa3a0', SQ='#c66b2e';
+var c=document.getElementById('c').getContext('2d');
+c.fillStyle=BG;c.fillRect(0,0,W,H);
+function hash(n){var x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x);}
+var pts=[],cols=24,rows=32,mx=70,my=70;
+for(var j=0;j<rows;j++){
+  for(var i=0;i<cols;i++){
+    var u=i/(cols-1), v=j/(rows-1);
+    var warp=Math.sin(v*Math.PI*1.4)*42+Math.sin(u*Math.PI*2.1)*22;
+    var x=mx+u*(W-2*mx)+warp*(0.25+0.75*v);
+    var y=my+v*(H-2*my);
+    var id=j*cols+i;
+    x+=(hash(id+1)-0.5)*16; y+=(hash(id+7.3)-0.5)*16;
+    pts.push({x:x,y:y});
+  }
+}
+for(var k=0;k<pts.length;k++){
+  var p=pts[k],best=1e9,bp=null;
+  for(var m=0;m<pts.length;m++){ if(m===k) continue;
+    var d=Math.hypot(p.x-pts[m].x,p.y-pts[m].y);
+    if(d<best){best=d;bp=pts[m];}
+  }
+  p.d=best;p.n=bp;
+}
+var ds=pts.map(function(p){return p.d;}).sort(function(a,b){return a-b;});
+var thr=ds[Math.floor(ds.length*0.6)], hi=ds[Math.floor(ds.length*0.88)];
+for(var k2=0;k2<pts.length;k2++){
+  var q=pts[k2];
+  if(q.d<=thr){
+    var t=q.d/hi;
+    c.strokeStyle=(t>0.55)?B:A;
+    c.lineWidth=1.5+q.d*0.03;
+    c.globalAlpha=0.28+0.6*(1-t);
+    c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.n.x,q.n.y);c.stroke();
+  } else {
+    c.globalAlpha=1;
+    var s=3.5+Math.min(11,(q.d-thr)*0.6);
+    c.fillStyle=SQ;
+    c.fillRect(q.x-s/2,q.y-s/2,s,s);
+  }
+}
+c.globalAlpha=1;
+})();
+</script></body></html>

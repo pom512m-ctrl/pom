@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>echo decay</title>
+<style>
+  html,body{margin:0;padding:0;background:#f2eae0;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+const W = 1080, H = 1920;
+
+const BG  = '#f2eae0';
+const INK = '#2b2a2e';
+const ROS = '#eb5e7f';
+const CLA = '#9c8680';
+const OCH = '#dbbf6b';
+
+g.fillStyle = BG;
+g.fillRect(0, 0, W, H);
+
+const ox = W * 0.5, oy = H * 0.42;
+const N = 26;
+const maxR = 900;
+
+g.lineCap = 'round';
+
+for (let r = 1; r <= N; r++){
+  const t = r / N;
+  const radius = 18 + Math.pow(t, 1.35) * maxR;
+  const count = Math.round(6 + t * 74);
+  const phase = t * Math.PI * 0.9;
+  const len = 40 - t * 32;
+
+  // the rule: everything here is set by distance from one point
+  let col;
+  if (t < 0.18) col = INK;
+  else if (t < 0.42) col = ROS;
+  else if (t < 0.72) col = CLA;
+  else col = OCH;
+
+  g.strokeStyle = col;
+  g.lineWidth = 7 - t * 4.2;
+  g.globalAlpha = 1 - t * 0.55;
+
+  for (let k = 0; k < count; k++){
+    const a = (k / count) * Math.PI * 2 + phase;
+    const x = ox + Math.cos(a) * radius;
+    const y = oy + Math.sin(a) * radius * 0.92;
+    if (y > H - 170) continue;
+    g.beginPath();
+    g.moveTo(x, y - len * 0.5);
+    g.lineTo(x, y + len * 0.5);
+    g.stroke();
+  }
+}
+
+g.globalAlpha = 1;
+
+// the origin: one mark, the only thing the rule ever agreed on
+g.fillStyle = INK;
+g.beginPath();
+g.arc(ox, oy, 9, 0, Math.PI * 2);
+g.fill();
+</script>
+</body>
+</html>

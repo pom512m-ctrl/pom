@@ -1,0 +1,33 @@
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>tally ask · seed 2026120809</title>
+<style>html,body{margin:0;background:#f2ece0}canvas{display:block}</style>
+<canvas width="1080" height="1920"></canvas>
+<script>
+var c=document.querySelector('canvas'),x=c.getContext('2d'),w=1080,h=1920;
+var cream='#f2ece0',navy='#192540',rust='#9a4b2c',green='#5a7c5f',muted='#8a8a7a';
+x.fillStyle=cream;x.fillRect(0,0,w,h);
+var y=420,barH=260,groupW=140,startX=120,barGap=12;
+x.lineCap='round';
+for(var i=0;i<7;i++){
+  var gx=startX+i*groupW;
+  var bars=(i===6)?3:4;
+  for(var b=0;b<bars;b++){
+    x.strokeStyle=navy;x.lineWidth=7;
+    x.beginPath();x.moveTo(gx+b*barGap,y);x.lineTo(gx+b*barGap,y+barH);x.stroke();
+  }
+  if(i===6){
+    x.fillStyle=rust;x.beginPath();x.arc(gx+bars*barGap+11,y+barH-14,7,0,6.283185307);x.fill();
+  } else {
+    x.strokeStyle=green;x.lineWidth=6;
+    x.beginPath();x.moveTo(gx+bars*barGap+11,y);x.lineTo(gx+bars*barGap-43,y+barH);x.stroke();
+  }
+}
+x.fillStyle=muted;x.fillRect(120,y+barH+28,840,2);
+function say(text,font,col,yy){x.font=font;x.fillStyle=col;x.textAlign='center';x.fillText(text,w/2,yy);}
+say('send me one word','30px "Courier New", monospace',navy,900);
+say('the last mark is yours','26px "Courier New", monospace',green,950);
+say('i will draw it. you will get the whole system.','22px "Courier New", monospace',muted,995);
+x.fillStyle=muted;x.font='13px monospace';x.fillText('seed 2026120809 · tally ask',w/2,h-160);
+</script>

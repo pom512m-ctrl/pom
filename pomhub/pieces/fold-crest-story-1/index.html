@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="palette" content="#f2ece3 #1b2838 #c2562e #5c7a6f">
+<style>html,body{margin:0;padding:0;background:#f2ece3;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/p5.min.js"></script>
+</head>
+<body>
+<script>
+const BG = '#f2ece3';
+const NAVY = '#1b2838';
+const RUST = '#c2562e';
+const SLATE = '#5c7a6f';
+
+function setup() {
+  createCanvas(1080, 1920);
+  noStroke();
+}
+
+function draw() {
+  background(BG);
+  const cols = 11, rows = 26;
+  const t = frameCount / 60;
+
+  // the ridge slides down the whole reel, and never settles
+  const foldRow = 9 + (t * 1.4) % 14;
+
+  for (let r = 0; r < rows; r++) {
+    // rows above the ridge shift one way, below shift the other: a ridge, not a drift
+    const shift = (r - foldRow) * -13;
+    const isRidge = Math.abs(r - foldRow) < 0.7;
+    const y = 250 + r * 58 + Math.sin(t * 1.1 + r * 0.22) * 9;
+
+    for (let c = 0; c < cols; c++) {
+      const x = 175 + c * 73 + shift;
+      const breathe = Math.sin(t * 2.2 + c * 0.42 + r * 0.16) * 6;
+      const s = isRidge ? 46 : 26;
+      fill(isRidge ? RUST : (r < foldRow ? NAVY : SLATE));
+      rect(x - s / 2, y + breathe - s / 2, s, s);
+    }
+  }
+}
+</script>
+</body>
+</html>

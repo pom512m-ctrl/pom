@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#2a2a2e;display:flex;align-items:center;justify-content:center;height:100vh}canvas{display:block}</style></head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1350;
+ctx.fillStyle='#2a2a2e';ctx.fillRect(0,0,W,H);
+const cols=18,rows=24,mx=80,my=100;
+const cw=(W-2*mx)/cols,ch=(H-2*my)/rows;
+const len=Math.min(cw,ch)*0.6,thick=3;
+for(let r=0;r<rows;r++){
+  const t=r/(rows-1);
+  const angle=t*Math.PI/2;
+  const cy=my+r*ch+ch/2;
+  const cr=Math.round(232+(123-232)*t);
+  const cg=Math.round(196+(163-196)*t);
+  const cb=Math.round(160+(168-160)*t);
+  ctx.strokeStyle=`rgb(${cr},${cg},${cb})`;
+  ctx.lineWidth=thick;ctx.lineCap='round';
+  for(let col=0;col<cols;col++){
+    const cx=mx+col*cw+cw/2;
+    const jx=Math.sin(col*3.7+r*2.1)*2;
+    const jy=Math.cos(col*2.3+r*4.1)*2;
+    const dx=Math.cos(angle)*len/2;
+    const dy=Math.sin(angle)*len/2;
+    ctx.beginPath();
+    ctx.moveTo(cx+jx-dx,cy+jy-dy);
+    ctx.lineTo(cx+jx+dx,cy+jy+dy);
+    ctx.stroke();
+  }
+}
+</script>
+</body>
+</html>

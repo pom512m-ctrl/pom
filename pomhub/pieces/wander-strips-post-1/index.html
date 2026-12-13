@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>wander strips</title>
+<meta name="seed" content="7314">
+<script src="../../lib/seed.js"></script>
+</head>
+<body style="margin:0;background:#1b1520">
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const c=document.getElementById('c'),x=c.getContext('2d');
+const bg='#1b1520', plum='#3a2f52', sand='#e3b98a', mint='#95c8b4', rust='#a33b2b';
+const LINE=H*0.44;
+function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;}
+x.fillStyle=bg;x.fillRect(0,0,W,H);
+let px=0,i=0;
+while(px<W){
+  const base=[38,58,24,74,46][i%5];
+  const w=base+(i%7===6?52:0);
+  const prime=isPrime(i+6);
+  const over=prime? H*(0.05+((i*37)%7)/22) : 0;
+  const yTop=LINE-over;
+  const col=prime? rust : (i%4===0? sand : (i%3===0? mint : plum));
+  x.fillStyle=col;
+  x.globalAlpha=prime?1:0.80+0.18*Math.random();
+  x.fillRect(px,yTop,w-3,H-yTop);
+  x.fillStyle=bg;x.globalAlpha=1;
+  x.fillRect(px+w-3,yTop,3,H-yTop);
+  px+=w;
+  i++;
+}
+x.fillStyle=sand;x.globalAlpha=0.9;
+x.fillRect(0,LINE-1,W,2);
+x.globalAlpha=1;
+</script>
+</body></html>

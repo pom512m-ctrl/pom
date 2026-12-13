@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#f4efe6}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let s=20261208;function rnd(){s=(s*1664525+1013904223)>>>0;return s/4294967296}
+g.fillStyle='#f4efe6';g.fillRect(0,0,1080,1920);
+const rows=64,yTop=260,yBot=1660,x0=140,x1=940;
+const dy=(yBot-yTop)/(rows-1);
+for(let i=0;i<rows;i++){
+  const y=yTop+i*dy;
+  const pull=Math.exp(-Math.pow((i-40)/9,2));
+  g.beginPath();
+  for(let x=x0;x<=x1;x+=6){
+    const t=(x-x0)/(x1-x0);
+    const wob=Math.sin(t*Math.PI*2+i*0.3)*2;
+    const k=Math.exp(-Math.pow((x-640)/120,2))*pull*90;
+    const yy=y+wob-k+(rnd()-0.5)*0.6;
+    if(x===x0){g.moveTo(x,yy)}else{g.lineTo(x,yy)}
+  }
+  g.strokeStyle=i===40?'#e0648f':'#1d1b19';
+  g.lineWidth=i===40?6:2;
+  g.stroke();
+}
+</script></body></html>

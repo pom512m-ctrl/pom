@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="50318">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0b1416}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1080,H=1920;
+const N=72,TOP=150,BOT=180,LEFT=36,RIGHT=W-36;
+g.fillStyle='#0b1416';g.fillRect(0,0,W,H);
+let v=[];for(let i=0;i<N;i++)v.push(Math.random());
+const idx=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+const rank=[];idx.forEach((i,r)=>rank[i]=r);
+const span=RIGHT-LEFT;
+const xTop=i=>LEFT+(i+0.5)/N*span;
+const xBot=i=>LEFT+(rank[i]+0.5)/N*span;
+const TEAL='#2e8f7d', AMBER='#e7a53b', CREAM='#e9e7d9', DEEP='#12332e';
+// NO odd element. the bow is the rule: a line bends exactly as far as it travelled.
+// zero travel = zero bow = a dead-straight vertical. the straight ones emerge, they aren't marked.
+const order=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+for(const i of order){
+  const a=xTop(i), b=xBot(i);
+  const dx=b-a;
+  const d=Math.abs(dx)/span;
+  // far travellers get the loud cream; near-home is quiet deep
+  g.strokeStyle = d>0.32?CREAM : d>0.14?AMBER : d>0.03?TEAL : DEEP;
+  g.lineWidth = d>0.32?2.4 : d>0.14?1.7 : d>0.03?1.2 : 0.9;
+  g.globalAlpha = d>0.10?0.95:0.6;
+  const ym=TOP+(H-TOP-BOT)*0.5;
+  const bow=dx*1.15; // bow amplitude is a fixed multiple of the displacement
+  g.beginPath();
+  g.moveTo(a,TOP);
+  g.bezierCurveTo(a+bow, TOP+(H-TOP-BOT)*0.30, b-bow, TOP+(H-TOP-BOT)*0.70, b, H-BOT);
+  g.stroke();
+}
+</script>
+</body>
+</html>

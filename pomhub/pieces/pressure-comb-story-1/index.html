@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="36187">
+<meta name="series" content="pressure">
+<title>pressure comb</title>
+<style>html,body{margin:0;background:#eee9dc;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const ctx=document.getElementById('c').getContext('2d');
+const paper='#eee9dc', ink='#1b2340', red='#c94f3d', moss='#58706a';
+ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+
+const PAD=110, TOP=200, BOT=H-300, N=380;
+
+// 1. the crowd: sparse overhead, packed at the floor
+const x0=[],y0=[];
+let guard=0;
+while(x0.length<N && guard<400000){
+  guard++;
+  const x=PAD+Math.random()*(W-2*PAD);
+  const y=TOP+Math.random()*(BOT-TOP);
+  const t=(y-TOP)/(BOT-TOP);
+  if(Math.random() < 0.05+0.95*Math.pow(t,2.4)){x0.push(x);y0.push(y);}
+}
+
+// 2. pressure: each one is shoved along the line to its nearest neighbour
+const px=x0.slice(), py=y0.slice();
+const R=95, ITER=34;
+for(let it=0;it<ITER;it++){
+  const k=0.55*(1-it/ITER);
+  for(let i=0;i<px.length;i++){
+    for(let j=i+1;j<px.length;j++){
+      const dx=px[j]-px[i], dy=py[j]-py[i];
+      const d2=dx*dx+dy*dy;
+      if(d2>R*R||d2<0.0001) continue;
+      const d=Math.sqrt(d2);
+      const push=(R-d)/R*0.5*k;
+      const ux=dx/d, uy=dy/d;
+      px[i]-=ux*push; py[i]-=uy*push;
+      px[j]+=ux*push; py[j]+=uy*push;
+    }
+  }
+  for(let i=0;i<px.length;i++){
+    px[i]=Math.max(PAD-40,Math.min(W-PAD+40,px[i]));
+    py[i]=Math.max(TOP-60,Math.min(BOT+60,py[i]));
+  }
+}
+
+// 3. the record: only downward travel counts, it's the crush
+const rec=[];
+for(let i=0;i<px.length;i++) rec.push(py[i]-y0[i]);
+const maxR=Math.max(...rec.map(Math.abs),1);
+const loud=0.5;
+
+// 4. the streaks, drawn hard: the whole point of the piece
+for(let i=0;i<px.length;i++){
+  const a=Math.abs(rec[i])/maxR;
+  if(a<0.04) continue;
+  const isLoud=a>loud;
+  ctx.strokeStyle = isLoud ? red : ink;
+  ctx.globalAlpha = isLoud ? 0.95 : 0.28+0.45*a;
+  ctx.lineWidth = isLoud ? 2.6 : 1.3;
+  ctx.beginPath();
+  ctx.moveTo(x0[i],y0[i]);
+  ctx.lineTo(px[i],py[i]);
+  ctx.stroke();
+}
+ctx.globalAlpha=1;
+
+// 5. the settled crowd
+for(let i=0;i<px.length;i++){
+  const a=Math.abs(rec[i])/maxR;
+  const isLoud=a>loud;
+  ctx.beginPath();
+  ctx.arc(px[i],py[i],isLoud?6.5:3.2,0,Math.PI*2);
+  ctx.fillStyle=isLoud?red:ink;
+  ctx.fill();
+}
+
+// 6. one calm bar at the foot
+ctx.fillStyle=moss; ctx.globalAlpha=0.85;
+ctx.fillRect(PAD,H-150,W-2*PAD,3);
+ctx.globalAlpha=1;
+</script>
+</body></html>

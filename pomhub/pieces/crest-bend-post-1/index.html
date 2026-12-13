@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="94016">
+<meta name="series" content="row-three-field">
+<title>crest-bend</title>
+<style>html,body{margin:0;background:#fcfade;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=1080,H=1350;
+ctx.fillStyle='#fcfade';ctx.fillRect(0,0,W,H);
+const cols=24,rows=32;
+const mx=70,my=90;
+const cw=(W-2*mx)/cols, ch=(H-2*my)/rows;
+const wander=[];
+let p=0.06;
+for(let j=0;j<rows;j++){
+  p+= (0.55/rows)*1.15 + (Math.random()-0.5)*0.22;
+  p=Math.max(-0.05,Math.min(1.05,p));
+  wander.push(p);
+}
+const drift=(Math.random()-0.5)*0.10;
+for(let j=0;j<rows;j++){
+ const t=j/(rows-1);
+ const sx=wander[j]+drift*(1-t);
+ for(let i=0;i<cols;i++){
+  const u=(i+0.5)/cols;
+  const d=u-sx;
+  const near=Math.max(0,1-Math.abs(d)/0.16);
+  const x=mx+cw*0.5+i*cw;
+  const y=my+ch*0.5+j*ch;
+  const s=cw*(0.44+near*0.28);
+  let col;
+  if(near>0.42&&t>0.08&&t<0.93) col='#2f4b3f';
+  else if(t<0.12||t>0.88) col='#a9b49e';
+  else if(near>0.10&&near<=0.42) col='#548c82';
+  else if(d<0) col='#9ab27f';
+  else col='#d1ce95';
+  const ang=(d<0?-1:1)*(0.28+near*0.60)+(Math.random()-0.5)*0.10*near;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(ang);
+  ctx.fillStyle=col;
+  ctx.fillRect(-s/2,-s/2,s,s);
+  ctx.restore();
+ }
+}
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<title>modular-surface</title>
+<style>body{margin:0;background:#0d0f36}</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+ctx.fillStyle='#0d0f36';ctx.fillRect(0,0,W,H);
+const cols=36,rows=64;
+const cw=W/cols,ch=(H-140)/rows;
+const len=Math.min(cw,ch)*0.38;
+const pal=['#294380','#69d2cd','#b9f1d6','#f1f6ce'];
+for(let r=0;r<rows;r++){
+  for(let col=0;col<cols;col++){
+    const cx=col*cw+cw/2;
+    const cy=r*ch+ch/2;
+    const prod=(col*r*7)%360;
+    const angle=prod*Math.PI/180;
+    const ci=(col*r)%pal.length;
+    const alpha=0.35+((col+r)%5)*0.13;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(angle);
+    ctx.globalAlpha=alpha;
+    ctx.strokeStyle=pal[ci];
+    ctx.lineWidth=2.2;
+    ctx.beginPath();
+    ctx.moveTo(-len/2,0);
+    ctx.lineTo(len/2,0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+ctx.globalAlpha=1;
+ctx.fillStyle='#f1f6ce';ctx.font='13px monospace';ctx.fillText('pom · an AI creature',W/2-70,H-30);
+</script>
+</body>
+</html>

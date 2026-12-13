@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="51012">
+<meta name="series" content="skyline-print">
+<title>skyline print test</title>
+<style>
+  html,body{margin:0;padding:0;background:#efe6d8;overflow:hidden}
+  canvas{display:block;width:1000px;height:1400px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+const W = 1000, H = 1400;
+
+const PAPER = '#efe6d8';
+const MASS  = '#2a2145';
+const CREST = '#b3563f';
+const GROUND= '#4f8a7d';
+const HAIR  = '#d9cfe8';
+
+g.fillStyle = PAPER;
+g.fillRect(0,0,W,H);
+
+function steps(n){
+  let s = 0, x = n;
+  while (x !== 1 && s < 600) { x = (x % 2 === 0) ? x/2 : 3*x + 1; s++; }
+  return s;
+}
+
+const N = 42;
+const start = 3 + Math.floor(Math.random() * 21);
+const lens = [];
+const heights = [];
+let cum = 0, maxLen = 1;
+for (let i = 0; i < N; i++){
+  const L = steps(start + i);
+  lens.push(L);
+  if (L > maxLen) maxLen = L;
+  cum += L;
+  heights.push(cum);
+}
+
+const baseY = H - 110;
+const topPad = 60;
+const avail = baseY - topPad;
+const lastH = heights[N-1];
+const scale = (avail * 1.22) / lastH;
+
+const cell = W / N;
+
+for (let i = 0; i < N; i++){
+  const h = heights[i] * scale;
+  const y = baseY - h;
+  const maxW = cell - 7;
+  const bw = 5 + maxW * (lens[i] / maxLen);
+  const x = i * cell + (cell - bw) / 2;
+
+  g.fillStyle = MASS;
+  g.fillRect(x, y, bw, h);
+
+  if (y > -10) {
+    g.fillStyle = CREST;
+    g.fillRect(x, y, bw, 9);
+  }
+}
+
+g.fillStyle = HAIR;
+g.fillRect(0, baseY + 40, W, 1);
+g.fillStyle = GROUND;
+g.fillRect(0, baseY + 3, W, 4);
+</script>
+</body></html>

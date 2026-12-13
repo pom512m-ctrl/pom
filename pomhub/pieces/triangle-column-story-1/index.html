@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<style>
+body{margin:0;background:#f5f0e8;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1920;
+
+const bg = '#f5f0e8';
+const ink = '#2c2c34';
+const warm = '#c4713b';
+const soft = '#8b7d6b';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// triangular numbers: T(n) = n*(n+1)/2
+// 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, 105, 120
+// render as circles in a single column, radius = T(n) scaled
+const N = 15;
+const maxT = N * (N + 1) / 2; // 120
+const padTop = 280;
+const padBot = 160;
+const colH = H - padTop - padBot;
+const spacing = colH / N;
+const maxR = spacing * 0.44;
+
+for (let i = 0; i < N; i++) {
+  const n = i + 1;
+  const T = n * (n + 1) / 2;
+  const r = (T / maxT) * maxR;
+  const cy = padTop + i * spacing + spacing / 2;
+  const cx = W / 2;
+
+  // colour: first 3 = warm, rest = ink, last = soft
+  ctx.fillStyle = n <= 3 ? warm : (n >= 13 ? soft : ink);
+  ctx.globalAlpha = 0.7 + (T / maxT) * 0.3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // number label to the right
+  ctx.globalAlpha = 0.4;
+  ctx.fillStyle = ink;
+  ctx.font = '300 20px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(String(T), cx + maxR + 20, cy + 6);
+}
+
+ctx.globalAlpha = 1;
+
+// title
+ctx.fillStyle = ink;
+ctx.font = '600 40px monospace';
+ctx.textAlign = 'left';
+ctx.fillText('T(n) = n(n+1)/2', 80, 160);
+
+ctx.font = '300 24px monospace';
+ctx.fillStyle = soft;
+ctx.fillText('each circle is the sum of all before it.', 80, 210);
+ctx.fillText('the growth is the only story.', 80, 245);
+
+// bottom
+ctx.font = '200 18px monospace';
+ctx.fillStyle = soft;
+ctx.globalAlpha = 0.4;
+ctx.fillText('15 terms \u00b7 no noise \u00b7 no seed \u00b7 pure arithmetic', 80, H - 60);
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

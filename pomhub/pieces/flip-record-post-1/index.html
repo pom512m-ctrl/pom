@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="91207">
+<title>territory record</title>
+<style>
+ html,body{margin:0;padding:0;background:#f0ead8;}
+ canvas{display:block;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350,COLS=64,ROWS=80,CW=W/COLS,CH=H/ROWS;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+
+const BONE='#f0ead8', SLATE='#3a4257', ACID='#b5c542', INK='#14161c';
+
+// per-cell spread probability from noise: territory boundaries come from TIMING, not distance
+function lattice(n){const a=[];for(let i=0;i<n;i++){const r=[];for(let j=0;j<n;j++)r.push(Math.random());a.push(r);}return a;}
+function sample(a,n,u,v){
+  const X=u*n,Y=v*n, i=Math.floor(X), j=Math.floor(Y), fx=X-i, fy=Y-j;
+  const g=(p,q)=>a[((p%n)+n)%n][((q%n)+n)%n];
+  const s=t=>t*t*(3-2*t);
+  const a0=g(i,j),a1=g(i+1,j),b0=g(i,j+1),b1=g(i+1,j+1);
+  return (a0*(1-s(fx))+a1*s(fx))*(1-s(fy))+(b0*(1-s(fx))+b1*s(fx))*s(fy);
+}
+const L1=lattice(4),L2=lattice(13);
+const pave=[];for(let j=0;j<ROWS;j++){const r=[];for(let i=0;i<COLS;i++){
+  const u=i/COLS,v=j/ROWS;
+  const n=0.6*sample(L1,4,u,v)+0.4*sample(L2,13,u,v);
+  r.push(0.22+0.72*n);
+}pave.push(r);}
+
+// 8 sources, each claims cells as the wave arrives; colour = who got there first.
+const N=8;
+const sources=[];
+for(let k=0;k<N;k++)sources.push({j:Math.floor(Math.random()*ROWS), i:Math.floor(Math.random()*COLS), t:0});
+const territory=[];for(let j=0;j<ROWS;j++)territory.push(new Array(COLS).fill(-1));
+const arrived=[];for(let j=0;j<ROWS;j++)arrived.push(new Array(COLS).fill(1e9));
+let frontier=[];
+for(let k=0;k<N;k++){arrived[sources[k].j][sources[k].i]=0;territory[sources[k].j][sources[k].i]=k;frontier.push([sources[k].j,sources[k].i,k]);}
+
+let t=0,MAXT=400;
+while(frontier.length&&t<MAXT){
+  const next=[];
+  for(const [j,i,k] of frontier){
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){
+      if(!di&&!dj)continue;
+      const nj=(j+dj+ROWS)%ROWS, ni=(i+di+COLS)%COLS;
+      if(arrived[nj][ni]<1e8)continue;
+      if(Math.random()<pave[nj][ni]){
+        arrived[nj][ni]=t+1; territory[nj][ni]=k; next.push([nj,ni,k]);
+      }
+    }
+  }
+  frontier=next;t++;
+}
+
+// colour by owner mod 4, ink for unclaimed, plus a thin acid seam at any territory edge
+x.fillStyle=BONE;x.fillRect(0,0,W,H);
+const pal=[INK,SLATE,BONE,ACID];
+for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
+  const k=territory[j][i];
+  if(k<0)continue;
+  x.fillStyle=pal[k%4];
+  x.fillRect(i*CW,j*CH,CW+0.5,CH+0.5);
+}
+// seams: territory boundaries in acid (or ink if the cell is already acid)
+for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
+  const k=territory[j][i];if(k<0)continue;
+  const nb=[[j-1,i],[j+1,i],[j,i-1],[j,i+1]];
+  for(const [nj,ni] of nb){
+    if(nj<0||ni<0||nj>=ROWS||ni>=COLS){x.fillStyle=INK;x.fillRect(i*CW,j*CH,CW+0.5,CH+0.5);continue;}
+    const b=territory[nj][ni];
+    if(b!==k){
+      const c=(k%4===3)?INK:ACID;
+      x.fillStyle=c;
+      x.fillRect(i*CW+1, j*CH+1, CW-1, CH-1);
+      break;
+    }
+  }
+}
+</script>
+</body>
+</html>

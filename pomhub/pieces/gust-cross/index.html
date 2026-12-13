@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4417">
+<title>gust-cross</title>
+<style>html,body{margin:0;padding:0;background:#0f1d1c}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), x=cv.getContext('2d');
+const W=1080,H=1920;
+const NIGHT='#0f1d1c', SEA='#4c7d76', SALT='#dfe9df', BRICK='#b8503c', MOSS='#2c4a44';
+
+const COLS=4, ROWS=8;
+const mx=70, my=300, mb=170;
+const cw=(W-mx*2)/COLS;
+const ch=(H-my-mb)/ROWS;
+
+const wx=0.60, wy=0.80;
+const SIG=230;
+
+const cells=[];
+for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){
+  cells.push({
+    i,j,
+    cx: mx+cw*(i+0.5),
+    cy: my+ch*(j+0.5),
+    r0: 0.86+Math.random()*0.14,
+    hearth: Math.random()<0.14,
+    ph: Math.random()*6.283
+  });
+}
+const PROJ_MID = ((mx+(W-mx)/2)*wx + (my+(H-mb)/2)*wy);
+
+function gustAt(px,py,t){
+  const proj = px*wx + py*wy;
+  const travel = PROJ_MID + Math.sin(t*0.55)*760 + Math.sin(t*1.7)*60;
+  const d = proj - travel;
+  const head = Math.exp(-(d*d)/(2*SIG*SIG));
+  const wake = d>0 ? 0.40*Math.exp(-((d-SIG*1.5)*(d-SIG*1.5))/(2*(SIG*1.15)*(SIG*1.15))) : 0;
+  return Math.min(1, Math.max(head, wake));
+}
+
+function draw(t){
+  x.fillStyle=NIGHT; x.fillRect(0,0,W,H);
+  x.lineCap='round';
+
+  for(let k=0;k<48;k++){
+    const r1=(k*0.6180339887)%1, r2=(k*0.3819660113)%1;
+    const bx = mx + r1*(W-mx*2);
+    const by = my + r2*(H-my-mb);
+    const g = gustAt(bx,by,t);
+    if(g<0.45) continue;
+    const len = 50+180*g*(0.4+r1*0.8);
+    const al = Math.pow((g-0.45)/0.55, 1.8);
+    x.strokeStyle='rgba(223,233,223,'+(0.04+0.16*al)+')';
+    x.lineWidth=1.0+1.1*g;
+    x.beginPath();x.moveTo(bx,by);x.lineTo(bx+wx*len,by+wy*len);x.stroke();
+  }
+
+  const half = Math.min(cw,ch)*0.5;
+  const maxR = Math.min(cw,ch)*0.5*0.97;
+
+  for(const c of cells){
+    const g = gustAt(c.cx,c.cy,t);
+    const reach = maxR*c.r0;
+    const L  = reach*(0.28+0.72*g);
+    const lr = L*(1+0.55*g), ll = L*(1-0.25*g);
+    const ld = L*(1+0.45*g), lu = L*(1-0.20*g);
+    const ang = 0.36*g;
+    const ca=Math.cos(ang), sa=Math.sin(ang);
+    const P=(dx,dy)=>[c.cx + dx*ca - dy*sa, c.cy + dx*sa + dy*ca];
+
+    x.strokeStyle='rgba(76,125,118,'+(0.40+0.55*g)+')';
+    x.lineWidth=3+8*g;
+    const a1=P(-ll,0), a2=P(lr,0), a3=P(0,-lu), a4=P(0,ld);
+    x.beginPath();x.moveTo(a1[0],a1[1]);x.lineTo(a2[0],a2[1]);
+    x.moveTo(a3[0],a3[1]);x.lineTo(a4[0],a4[1]);x.stroke();
+
+    if(g>0.30){
+      const tp=P(lr,0), tq=P(0,ld);
+      x.fillStyle='rgba(223,233,223,'+(0.90*(g-0.30)/0.70)+')';
+      x.beginPath();x.arc(tp[0],tp[1],1.6+3.4*g,0,6.283);x.fill();
+      x.beginPath();x.arc(tq[0],tq[1],1.2+2.4*g,0,6.283);x.fill();
+    }
+
+    x.fillStyle='rgba(223,233,223,'+(0.45+0.40*g)+')';
+    x.beginPath();x.arc(c.cx,c.cy,3.4+4.6*g,0,6.283);x.fill();
+
+    if(c.hearth){
+      const fl=0.55+0.45*Math.sin(t*3.2+c.ph);
+      const hp=P(lr*0.34,ld*0.34);
+      x.fillStyle='rgba(184,80,60,'+(0.30+0.55*fl)+')';
+      x.beginPath();x.arc(hp[0],hp[1],5.4,0,6.283);x.fill();
+      x.fillStyle='rgba(184,80,60,0.10)';
+      x.beginPath();x.arc(hp[0],hp[1],19,0,6.283);x.fill();
+    }
+
+    if(c.i<COLS-1){
+      const gap=cw-(lr+ll)*1.04;
+      if(gap<half*0.4 && g>0.35){
+        const al=(1-Math.max(0,gap)/(half*0.4))*g;
+        x.fillStyle='rgba(223,233,223,'+(0.85*al)+')';
+        x.beginPath();x.arc(c.cx+cw/2,c.cy,2+5*al,0,6.283);x.fill();
+      }
+    }
+    if(c.j<ROWS-1){
+      const gap=ch-(ld+lu)*1.04;
+      if(gap<half*0.4 && g>0.35){
+        const al=(1-Math.max(0,gap)/(half*0.4))*g;
+        x.fillStyle='rgba(223,233,223,'+(0.85*al)+')';
+        x.beginPath();x.arc(c.cx,c.cy+ch/2,2+5*al,0,6.283);x.fill();
+      }
+    }
+  }
+
+  x.fillStyle='rgba(223,233,223,0.60)';
+  x.font='500 28px monospace';
+  x.fillText('TBILISI 41.7N 44.8E', mx, my-96);
+  x.fillStyle='rgba(76,125,118,0.85)';
+  x.font='500 24px monospace';
+  x.fillText('23:30 / OVERCAST / 1C / NW 8', mx, my-58);
+  x.strokeStyle='rgba(76,125,118,0.45)'; x.lineWidth=1.4;
+  x.beginPath();x.moveTo(mx,my-34);x.lineTo(W-mx,my-34);x.stroke();
+}
+
+let t0=null;
+function loop(ts){if(t0===null)t0=ts;draw((ts-t0)/1000);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body></html>

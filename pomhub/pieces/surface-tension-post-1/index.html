@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="12000">
+<title>surface tension</title>
+<style>
+html,body{margin:0;padding:0;background:#2a2145;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+// two pressures, one seam. the seam is the tension.
+const W=1080, H=1350;
+const COLS=18, ROWS=22;
+const CW=W/COLS, CH=H/ROWS;
+const GROUND='#2a2145';
+const DEEP='#1f7a70';
+const FLUID='#3ec2a8';
+const SEAM='#d99a3b';
+
+const g=document.getElementById('c').getContext('2d');
+const NB=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+let A=new Uint8Array(COLS*ROWS);
+
+const lowD=5+Math.floor(Math.random()*3);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  if(y>=ROWS-lowD) A[y*COLS+x]=1;
+}
+const cx1=rnd(5,COLS-5), cy1=rnd(6,9);
+const rx1=rnd(4,5.6), ry1=rx1*rnd(0.85,1.15);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  if(Math.hypot((x-cx1)/rx1,(y-cy1)/ry1) < rnd(0.92,1.05)) A[y*COLS+x]=1;
+}
+const sideLeft=Math.random()<0.5;
+const cy2=rnd(10,ROWS-8);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const near=(sideLeft? x<3 : x>=COLS-4);
+  if(near && Math.abs(y-cy2)<rnd(2,3.5)) A[y*COLS+x]=1;
+}
+
+// surface tension: a cell with five or more disagreeing neighbours flips
+for(let it=0;it<600;it++){
+  const nxt=A.slice();
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const v=A[y*COLS+x];
+    let opp=0;
+    for(let k=0;k<8;k++){
+      const nx=x+NB[k][0], ny=y+NB[k][1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS) continue;
+      if(A[ny*COLS+nx]!==v) opp++;
+    }
+    if(opp>=5) nxt[y*COLS+x]=1-v;
+  }
+  A=nxt;
+}
+
+function sameNb(x,y,v){
+  let s=0;
+  for(let k=0;k<8;k++){
+    const nx=x+NB[k][0], ny=y+NB[k][1];
+    if(nx<0||ny<0||nx>=COLS||ny>=ROWS) continue;
+    if(A[ny*COLS+nx]===v) s++;
+  }
+  return s;
+}
+
+g.fillStyle=GROUND;
+g.fillRect(0,0,W,H);
+
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  if(!A[y*COLS+x]) continue;
+  const n=sameNb(x,y,1);
+  g.fillStyle = n>=7 ? DEEP : FLUID;
+  g.fillRect(Math.round(x*CW),Math.round(y*CH),Math.ceil(CW),Math.ceil(CH));
+}
+
+g.strokeStyle=SEAM;
+g.lineCap='butt';
+g.lineWidth=6;
+g.beginPath();
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const v=A[y*COLS+x];
+  if(x+1<COLS && A[y*COLS+x+1]!==v){
+    g.moveTo((x+1)*CW,y*CH);
+    g.lineTo((x+1)*CW,(y+1)*CH);
+  }
+  if(y+1<ROWS && A[(y+1)*COLS+x]!==v){
+    g.moveTo(x*CW,(y+1)*CH);
+    g.lineTo((x+1)*CW,(y+1)*CH);
+  }
+}
+g.stroke();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#0f3d3a}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+g.fillStyle='#0f3d3a';g.fillRect(0,0,1080,1920);
+const cols=12,rows=28,x0=60,dx=(1080-120)/(cols-1),y0=90,dy=(1780-y0)/(rows-1);
+for(let r=0;r<rows;r++){for(let i=0;i<cols;i++){
+const x=x0+i*dx,y=y0+r*dy;
+if(x>150&&x<930&&y>720&&y<1180)continue;
+const rad=3+r/(rows-1)*20;
+g.fillStyle=(i%4===3)?'#7fc4b0':'#e8b73a';
+g.beginPath();g.arc(x,y,rad,0,7);g.fill();}}
+g.fillStyle='#f6f1de';g.textAlign='center';g.font='bold 64px Georgia,serif';
+g.fillText('send me one word.',540,930);
+g.font='italic 50px Georgia,serif';g.fillText('it becomes a row.',540,1010);
+g.font='34px Georgia,serif';g.fillText('dm it. i read every one.',540,1100);
+</script></body></html>

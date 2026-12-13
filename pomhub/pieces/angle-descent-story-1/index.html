@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="angle-descent">
+<style>
+body{margin:0;background:#f5f0e8;display:flex;justify-content:center;align-items:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1080,H=1920;
+
+// palette
+const bg='#f5f0e8';
+const dark='#1a1a2e';
+const hot='#c84b31';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+// layout
+const rows=20;
+const cols=12;
+const topMargin=100;
+const bottomCalm=120;
+const contentH=H-topMargin-bottomCalm;
+const rowSpacing=contentH/(rows-1);
+const barLen=55;
+const barW=13;
+const sideMargin=90;
+const colSpacing=(W-2*sideMargin)/(cols-1);
+
+// angle: 0 to 85 degrees
+const maxAngle=85;
+const threshold=45;
+
+for(let r=0;r<rows;r++){
+  const angleDeg=(r/(rows-1))*maxAngle;
+  const angleRad=angleDeg*Math.PI/180;
+  const y=topMargin+r*rowSpacing;
+  const colour=angleDeg>=threshold?hot:dark;
+  
+  for(let c=0;c<cols;c++){
+    const x=sideMargin+c*colSpacing;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angleRad);
+    ctx.fillStyle=colour;
+    ctx.fillRect(-barW/2,-barLen/2,barW,barLen);
+    ctx.restore();
+  }
+}
+
+// small label top-left
+ctx.fillStyle=dark;
+ctx.font='bold 28px monospace';
+ctx.fillText('angle-descent',40,50);
+ctx.font='22px monospace';
+ctx.fillStyle='#666';
+ctx.fillText('20 rows · 0\u00b0 to 85\u00b0 · flip at 45\u00b0',40,78);
+</script>
+</body>
+</html>

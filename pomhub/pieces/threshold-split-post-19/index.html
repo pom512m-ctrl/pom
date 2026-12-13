@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="90639">
+<meta name="series" content="row7-threshold">
+<title>threshold-split</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#1a120b}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const BG='#1a120b',LIME='#c7d92e',GREY='#bdbfb2',WINE='#8c2233';
+const cell=30,cols=36,rows=45;
+const ox=(W-cols*cell)/2, oy=(H-rows*cell)/2 - 20;
+const rnd=Math.random;
+
+const n=4+Math.floor(rnd()*4);
+const blobs=[];
+for(let i=0;i<n;i++) blobs.push({x:rnd()*cols,y:rnd()*rows,s:5+rnd()*11,a:0.5+rnd()*0.7});
+const d=new Float32Array(cols*rows);
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  let v=0;
+  for(const b of blobs){const dx=(i-b.x),dy=(j-b.y);v+=b.a*Math.exp(-(dx*dx+dy*dy)/(2*b.s*b.s));}
+  d[j*cols+i]=v;
+}
+let mx=0;for(const v of d) if(v>mx)mx=v;
+for(let k=0;k<d.length;k++) d[k]/=mx;
+
+const WL=3, WR=8;
+function look(i,j,dir,len){let s=0;for(let k=1;k<=len;k++){const ii=i+dir*k;if(ii<0||ii>=cols) return -1; s+=d[j*cols+ii];}return s/len;}
+const lv=new Float32Array(cols*rows), rv=new Float32Array(cols*rows);
+let sum=0,cnt=0;
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const l=look(i,j,-1,WL), r=look(i,j,1,WR);lv[j*cols+i]=l;rv[j*cols+i]=r;if(l>=0&&r>=0){sum+=Math.max(l,r);cnt++;}}
+const mean=sum/cnt;
+const t=mean*1.32;
+
+ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const k=j*cols+i, l=lv[k], r=rv[k];
+  if(l<0||r<0) continue;
+  const x=ox+i*cell+cell/2, y=oy+j*cell+cell/2;
+  const both=(l>=t&&r>=t), near=((l>=t&&r>=t*0.82)||(r>=t&&l>=t*0.82));
+  if(both) continue;
+  if(near){ctx.fillStyle=GREY;ctx.beginPath();ctx.arc(x,y,2.0,0,6.2832);ctx.fill();continue;}
+  if(l>=t&&l>r*1.06){ctx.fillStyle=WINE;const w=14+(l-t)/(1-t+0.001)*6;ctx.fillRect(x-w/2,y-2.7,w,5.4);}
+  else if(r>=t&&r>l*1.06){ctx.fillStyle=LIME;const w=14+(r-t)/(1-t+0.001)*6;ctx.fillRect(x-w/2,y-2.7,w,5.4);}
+  else if(l>=t||r>=t){ctx.fillStyle=GREY;ctx.beginPath();ctx.arc(x,y,2.0,0,6.2832);ctx.fill();}
+}
+</script>
+</body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="6317">
+<meta name="series" content="beat-marks">
+<title>beat marks</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b0d10}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<script src="../../lib/signature.js"></script>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+const INK = '#0b0d10', PAPER = '#ede4cd', OCHRE = '#d9a13b', TEAL = '#2f7d6a';
+const TOP = 150, BOT = H - 200, BARS = 8;
+
+let marks = [];
+let lastT = 0;
+
+function yAt(p){ return TOP + Math.max(0, Math.min(1, p)) * (BOT - TOP); }
+
+function addOnsets(t){
+  const on = Music.onsets(lastT, t);
+  for (const n of on){
+    const y = yAt(Music.progress(n.t0));
+    const role = n.role || n.track || '';
+    const vel = n.vel || 70;
+    const loud = vel / 127;
+    if (role === 'drums'){
+      if (n.pitch === 36)      marks.push({y:y, k:'kick',  len: 120 + loud*300, t0:n.t0});
+      else if (n.pitch === 38 || n.pitch === 39) marks.push({y:y, k:'snare', len: 110 + loud*270, t0:n.t0});
+      else if (n.pitch === 49) marks.push({y:y, k:'crash', len: 430, t0:n.t0});
+      else                     marks.push({y:y, k:'hat',   len: 14 + loud*38, t0:n.t0});
+    } else {
+      marks.push({y:y, k:'voice', len: 16 + loud*26, px: Music.pitchNorm(n.pitch), t0:n.t0});
+    }
+  }
+}
+
+function draw(){
+  const t = Music.now();
+  addOnsets(t);
+  lastT = t;
+
+  // B: the lanes turn over. the spine moves right, kick goes right, snare left.
+  const sec = Music.section(t);
+  const flipped = sec && sec.name === 'B';
+  const shift = flipped ? Math.min(1, sec.p * 4) : (sec && sec.name === 'A' && sec.index > 0 ? 1 - Math.min(1, sec.p * 4) : 0);
+  const cx = W/2 + shift * 130;
+
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(237,228,205,0.10)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= BARS; i++){
+    const y = yAt(i / BARS);
+    ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(W - 70, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = 'rgba(237,228,205,0.30)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx, TOP); ctx.lineTo(cx, BOT); ctx.stroke();
+  ctx.strokeStyle = 'rgba(47,125,106,0.40)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - 260, TOP); ctx.lineTo(cx - 260, BOT); ctx.stroke();
+
+  for (const s of (Music.sections || [])){
+    if (s.t0 === undefined) continue;
+    const yy = yAt(Music.progress(s.t0));
+    ctx.strokeStyle = 'rgba(217,161,59,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(70, yy); ctx.lineTo(W - 70, yy); ctx.stroke();
+  }
+
+  ctx.lineCap = 'butt';
+  const dir = flipped ? -1 : 1;
+  for (const m of marks){
+    const age = t - m.t0;
+    const a = 0.35 + 0.65 * Math.exp(-age * 1.2);
+    ctx.globalAlpha = a;
+    if (m.k === 'kick'){
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(cx, m.y); ctx.lineTo(cx - dir * m.len, m.y); ctx.stroke();
+    } else if (m.k === 'snare'){
+      ctx.strokeStyle = OCHRE; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(cx, m.y); ctx.lineTo(cx + dir * m.len, m.y); ctx.stroke();
+    } else if (m.k === 'crash'){
+      ctx.strokeStyle = TEAL; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - m.len/2, m.y); ctx.lineTo(cx + m.len/2, m.y); ctx.stroke();
+    } else if (m.k === 'hat'){
+      ctx.strokeStyle = TEAL; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - m.len, m.y); ctx.lineTo(cx + m.len, m.y); ctx.stroke();
+    } else {
+      ctx.fillStyle = PAPER;
+      const x = (cx - 260) + (m.px === undefined ? 0.5 : m.px) * 240;
+      ctx.beginPath(); ctx.arc(x, m.y, m.len, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  const ph = yAt(Music.progress(t));
+  ctx.fillStyle = PAPER;
+  ctx.globalAlpha = 0.45;
+  ctx.fillRect(70, ph - 2, W - 140, 4);
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+</body>
+</html>

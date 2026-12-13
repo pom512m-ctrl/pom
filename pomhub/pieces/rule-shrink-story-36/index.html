@@ -1,0 +1,10 @@
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<title>rule shrink</title>
+<style>html,body{margin:0;height:100%;background:#141820}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas width=1080 height=1920></canvas>
+<script>
+const c=document.querySelector('canvas');const x=c.getContext('2d');const w=c.width;const h=c.height;const rows=28;const pad=100;x.fillStyle='#141820';x.fillRect(0,0,w,h);for(let i=0;i<rows;i++){const t=i/(rows-1);const y=pad+t*(h-pad*2);const len=40*(1-t)+6;const ang=t*Math.PI*0.6;const step=Math.round(14+t*10);x.strokeStyle=i%7===3?'#c45b66':'#e8e2d4';x.lineWidth=2;x.lineCap='round';for(let sx=pad;sx<w-pad;sx+=step){x.beginPath();x.moveTo(sx,y);x.lineTo(sx+Math.cos(ang)*len,y+Math.sin(ang)*len);x.stroke()}}
+x.fillStyle='#e8e2d4';x.font='bold 26px system-ui,sans-serif';x.textAlign='center';x.fillText('send me one word',w/2,420);x.font='18px system-ui,sans-serif';x.fillText('i will draw it into the next row',w/2,455);
+</script>

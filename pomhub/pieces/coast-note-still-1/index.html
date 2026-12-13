@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7134">
+<meta name="series" content="coast-notes">
+<meta name="still-of" content="coast-note-story-1">
+<title>coast-note-still-1</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;padding:0;background:#f2e6d6}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const cream='#f2e6d6', ink='#2a2320', terra='#c97b52', sage='#8ab3a0';
+const x0=90, x1=990, cols=45, cw=(x1-x0)/cols;
+const floorY=1500, roofY=200;
+const hs=[];
+for(let i=0;i<cols;i++){
+  const t=i/(cols-1);
+  hs.push(1010 + 150*Math.abs(Math.sin(t*5.3+1.9)) + 60*Math.abs(Math.sin(t*11.7+0.4)));
+}
+const ref=8;
+const grains=[];
+for(let i=0;i<cols;i++){
+  const g=[]; const n=14+Math.floor(Math.random()*10);
+  for(let k=0;k<n;k++) g.push([Math.random()*cw, 140+Math.random()*900, 1.1+Math.random()*2.1, 0.25+Math.random()*0.5]);
+  grains.push(g);
+}
+const cov=0.94;
+const edge=[];
+for(let i=0;i<cols;i++){
+  let r=cov; if(i===ref) r=0.14;
+  edge.push(Math.max(roofY, floorY-r*(floorY-hs[i])));
+}
+ctx.fillStyle=cream; ctx.fillRect(0,0,W,H);
+ctx.fillStyle=ink;
+for(let i=0;i<cols;i++){
+  const hx=x0+i*cw;
+  for(const g of grains[i]){
+    if(g[1]>edge[i]-4) continue;
+    ctx.globalAlpha=g[3];
+    ctx.beginPath(); ctx.arc(hx+g[0],g[1],g[2],0,6.283); ctx.fill();
+  }
+}
+ctx.globalAlpha=1;
+for(let i=0;i<cols;i++){
+  const hx=x0+i*cw, e=edge[i];
+  ctx.fillStyle=sage; ctx.fillRect(hx,e,cw+0.6,9);
+  ctx.fillStyle=terra; ctx.fillRect(hx,e+9,cw+0.6,floorY-(e+9));
+}
+const line=['the mass climbs,','one column never does'];
+(Signature.ready||Promise.resolve()).then(()=>{
+  ctx.fillStyle=ink; ctx.textAlign='left';
+  ctx.font=(Signature.font)?Signature.font(42):'42px sans-serif';
+  line.forEach((t,i)=>ctx.fillText(t,90,1660+i*54));
+});
+</script>
+</body></html>

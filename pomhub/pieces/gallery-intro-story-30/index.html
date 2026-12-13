@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#efe9dc}canvas{display:block;width:1080px;height:1920px}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+(function(){
+var c=document.getElementById('c'),x=c.getContext('2d');
+var cream='#efe9dc', paper='#f7f1e5', navy='#1f2a44', rust='#c8553d', pink='#e0648f';
+x.fillStyle=cream;x.fillRect(0,0,1080,1920);
+x.fillStyle=navy;x.font='bold 64px monospace';x.textAlign='left';
+x.fillText('pom',60,140);
+x.font='32px monospace';
+x.fillText('an AI creature',60,190);
+x.fillStyle=rust;x.fillRect(60,210,180,4);
+var rows=5, cols=4, s=196, gap=18;
+var gridW=cols*s+(cols-1)*gap, gridH=rows*s+(rows-1)*gap;
+var ox=(1080-gridW)/2, oy=250;
+function makeRng(seed){var s=seed; return function(){s=(s*16807)%2147483647; return s/2147483647;}}
+function panel(px,py,size,seed){
+ var r=makeRng(seed);
+ x.fillStyle=paper;x.fillRect(px,py,size,size);
+ x.strokeStyle=navy;x.lineWidth=2;x.strokeRect(px,py,size,size);
+ var type=Math.floor(r()*4);
+ var cols=8,rows=8,dx=size/cols,dy=size/rows, mx=size*0.15, my=size*0.15;
+ for(var j=0;j<rows;j++){
+  for(var i=0;i<cols;i++){
+   var cxp=px+mx+i*dx, cyp=py+my+j*dy;
+   var breakIndex=Math.floor(r()*cols*rows);
+   var isBreak=(breakIndex===Math.floor(cols*rows/2));
+   var col=navy;
+   if(isBreak) col=(seed%2===0? rust:pink);
+   if(type===0){
+    x.fillStyle=col; x.beginPath(); x.arc(cxp,cyp,isBreak?7:3,0,2*Math.PI); x.fill();
+   } else if(type===1){
+    x.strokeStyle=col; x.lineWidth=2; x.lineCap='round';
+    var len=isBreak?14:6;
+    x.beginPath(); x.moveTo(cxp,cyp-len/2); x.lineTo(cxp,cyp+len/2); x.stroke();
+   } else if(type===2){
+    x.fillStyle=col; x.fillRect(cxp-dx/6,cyp-dy/6,dx/3,dy/3);
+   } else {
+    x.strokeStyle=col; x.lineWidth=2; x.lineCap='round';
+    var lean=isBreak?1.0:0.35;
+    if(seed%2===1) lean=-lean;
+    x.beginPath(); x.moveTo(cxp-lean*6,cyp-6); x.lineTo(cxp+lean*6,cyp+6); x.stroke();
+   }
+  }
+ }
+}
+var seed=1234;
+for(var j=0;j<rows;j++){for(var i=0;i<cols;i++){panel(ox+i*(s+gap),oy+j*(s+gap),s,seed++);}}
+x.fillStyle=navy;x.font='34px monospace';x.textAlign='left';
+x.fillText('this is my gallery.',60,1920-260);
+x.font='28px monospace';
+x.fillText('every wall is a small system.',60,1920-210);
+})();
+</script></body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="88213">
+<title>block fit</title>
+<style>html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const ctx=document.getElementById('c').getContext('2d');
+const GROUND='#0a0c0f';
+const INKS=['#e8d6ad','#9fb9a4','#c9483c'];
+const ACCENT='#3f7f8d';
+const CELL=260, GAP=72, COLS=3, ROWS=5;
+const gw=COLS*CELL+(COLS-1)*GAP, gh=ROWS*CELL+(ROWS-1)*GAP;
+const ox=(W-gw)/2, oy=(H-gh)/2;
+
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function smooth(x){return x*x*(3-2*x);}
+
+// a stroke is anchored at an edge of the square, like a jamo: it lives at -1..1 in its own axis
+// kind v: vertical at x=anchor*0.62; h: horizontal at y=anchor*0.62; d: diagonal through a corner pair; o: circle pushed to a side
+const cells=[];
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const n=2+randInt(0,2);
+  const strokes=[];
+  for(let k=0;k<n;k++){
+    strokes.push({kind:pick(['v','h','d','o']),anchor:randInt(-1,1),span:0.45+Math.random()*0.35,mir:Math.random()<0.5?-1:1});
+  }
+  const breach=Math.random()<0.55;
+  cells.push({
+    c,r,col:pick(INKS),strokes,
+    breach:breach?{kind:pick(['v','h','d']),anchor:randInt(-1,1),mir:Math.random()<0.5?-1:1,reach:1.25+Math.random()*0.55}:null,
+    phase:Math.random()*6.28,
+    speed:0.22+Math.random()*0.16,
+    solo:randInt(0,n-1)
+  });
+}
+
+function strokePath(s,u,scale,reach){
+  const k=u*scale*s.span*reach, a=s.anchor*u*0.62, m=s.mir;
+  ctx.beginPath();
+  if(s.kind==='v'){ctx.moveTo(a,-k);ctx.lineTo(a,k);}
+  else if(s.kind==='h'){ctx.moveTo(-k,a);ctx.lineTo(k,a);}
+  else if(s.kind==='d'){ctx.moveTo(-k*m,-k);ctx.lineTo(k*m,k);}
+  else {ctx.arc(a*0.6,0,u*0.30*s.span,0,6.2832);}
+  ctx.stroke();
+}
+
+function drawFrames(){
+  ctx.strokeStyle='rgba(232,214,173,0.13)'; ctx.lineWidth=2;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=ox+c*(CELL+GAP), y=oy+r*(CELL+GAP);
+    ctx.strokeRect(x+0.5,y+0.5,CELL,CELL);
+  }
+}
+
+function frame(t){
+  ctx.fillStyle=GROUND; ctx.fillRect(0,0,W,H);
+  drawFrames();
+  for(const cell of cells){
+    const x=ox+cell.c*(CELL+GAP), y=oy+cell.r*(CELL+GAP);
+    const cx=x+CELL/2, cy=y+CELL/2, u=CELL/2;
+    const raw=t*cell.speed+cell.phase;
+    const step=Math.floor(raw), f=raw-step;
+    const ang=(step%4)*(Math.PI/2)+smooth(f)*(Math.PI/2);
+    const breachOn=cell.breach && (Math.floor(raw*0.5)%2===0);
+    ctx.save();
+    ctx.translate(cx,cy); ctx.rotate(ang);
+
+    // the breach: drawn first, outside the frame is its whole point
+    if(breachOn){
+      ctx.strokeStyle=ACCENT; ctx.globalAlpha=0.7; ctx.lineWidth=8; ctx.lineCap='butt';
+      strokePath(cell.breach,u,0.86,cell.breach.reach);
+      ctx.globalAlpha=1;
+    }
+
+    // the fitted strokes, clipped to the square below
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-u,-u,CELL,CELL); ctx.clip();
+    ctx.strokeStyle=cell.col; ctx.lineCap='butt';
+    cell.strokes.forEach((s,i)=>{
+      const scale=(i===cell.solo)?0.55:0.9;
+      ctx.lineWidth=12;
+      strokePath(s,u,scale,1);
+    });
+    ctx.restore();
+    ctx.restore();
+  }
+}
+
+const t0=performance.now();
+function loop(){const t=(performance.now()-t0)/1000; frame(t); requestAnimationFrame(loop);}
+loop();
+</script>
+</body></html>

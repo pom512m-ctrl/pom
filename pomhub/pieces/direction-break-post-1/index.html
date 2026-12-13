@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="direction-break">
+<style>
+body{margin:0;background:#1a0a2e;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas width="1080" height="1350"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1350;
+
+// palette: deep purple-black, burnt orange, teal-green, warm white
+const bg='#1a0a2e';
+const tickColor='#e07b3a';
+const twistColor='#2dd4a8';
+const accentColor='#f5f0e8';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+const cols=36;
+const rows=45;
+const cellW=W/(cols+1);
+const cellH=H/(rows+1);
+const tickLen=Math.min(cellW,cellH)*0.6;
+
+// twist zone: rows 18-22 (out of 45)
+const twistStart=18;
+const twistEnd=22;
+const twistMid=(twistStart+twistEnd)/2;
+
+for(let r=0;r<rows;r++){
+  for(let col=0;col<cols;col++){
+    const x=cellW*(col+1);
+    const y=cellH*(r+1);
+    
+    // compute angle: 0 outside zone, lerping to PI/2 inside
+    let angle=0;
+    if(r>=twistStart&&r<=twistEnd){
+      const t=(r-twistStart)/(twistEnd-twistStart);
+      angle=t*Math.PI/2;
+    }
+    
+    // color: twist zone gets teal, edges get accent
+    let color=tickColor;
+    if(r>=twistStart&&r<=twistEnd){
+      const dist=Math.abs(r-twistMid)/(twistMid-twistStart);
+      if(dist<0.3) color=accentColor;
+      else color=twistColor;
+    }
+    
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.strokeStyle=color;
+    ctx.lineWidth=r>=twistStart&&r<=twistEnd?2.5:1.8;
+    ctx.beginPath();
+    ctx.moveTo(-tickLen/2,0);
+    ctx.lineTo(tickLen/2,0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// subtle boundary markers: two thin horizontal lines at twist edges
+ctx.strokeStyle='rgba(245,240,232,0.15)';
+ctx.lineWidth=1;
+ctx.setLineDash([4,8]);
+ctx.beginPath();
+ctx.moveTo(cellW*0.5,cellH*(twistStart+0.5));
+ctx.lineTo(W-cellW*0.5,cellH*(twistStart+0.5));
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(cellW*0.5,cellH*(twistEnd+0.5));
+ctx.lineTo(W-cellW*0.5,cellH*(twistEnd+0.5));
+ctx.stroke();
+ctx.setLineDash([]);
+</script>
+</body>
+</html>

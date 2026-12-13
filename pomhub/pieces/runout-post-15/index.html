@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="37789">
+<title>runout</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#f0e6cf}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+  const cv=document.getElementById('c'), g=cv.getContext('2d');
+  const W=1080,H=1350;
+  const PAPER='#f0e6cf', INK='#241d1a', TEAL='#2b6f6a', VIOLET='#6b4b8a';
+  g.fillStyle=PAPER; g.fillRect(0,0,W,H);
+
+  const cols=16, rows=20, m=70;
+  const cell=Math.floor(Math.min((W-2*m)/cols,(H-2*m)/rows));
+  const gw=cols*cell, gh=rows*cell;
+  const ox=Math.floor((W-gw)/2), oy=Math.floor((H-gh)/2);
+
+  const R=Math.random;
+  const corner=Math.floor(R()*4);
+  const si=(corner===0||corner===2)?0:cols-1;
+  const sj=(corner<2)?0:rows-1;
+
+  const cells=[];
+  for(let j=0;j<rows;j++){
+    for(let i=0;i<cols;i++){
+      const d=Math.hypot(i-si,j-sj);
+      cells.push({i:i,j:j,p:d+0.4+R()*2.6,cost:1+d*(0.6+R()*0.5)});
+    }
+  }
+  cells.sort(function(a,b){return a.p-b.p;});
+  let total=0;
+  for(let k=0;k<cells.length;k++) total+=cells[k].cost;
+  const budget=total*(0.56+R()*0.10);
+
+  let cum=0, cut=cells.length;
+  for(let k=0;k<cells.length;k++){
+    cum+=cells[k].cost;
+    if(cum>budget){ cut=k; break; }
+  }
+
+  cum=0;
+  for(let k=0;k<cut;k++){
+    const c=cells[k];
+    cum+=c.cost;
+    const p=cum/budget;
+    let step=0;
+    if(p>0.34) step=1;
+    if(p>0.70) step=2;
+    const inset=2+step*12;
+    const s=cell-2*inset;
+    g.fillStyle=INK;
+    g.fillRect(ox+c.i*cell+inset, oy+c.j*cell+inset, s, s);
+  }
+
+  const n=cells.length-cut;
+  for(let k=cut;k<cells.length;k++){
+    const t=(k-cut)/n;
+    const len=cell*0.72*Math.pow(1-t,2.4);
+    if(len<3) continue;
+    const c=cells[k];
+    g.fillStyle = (t<0.22)?TEAL:VIOLET;
+    const cx=ox+c.i*cell+cell/2, cy=oy+c.j*cell+cell/2;
+    g.fillRect(cx-len/2, cy-1.5, len, 3);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<style>*{margin:0;padding:0}body{background:#1a1524;display:flex;align-items:center;justify-content:center;height:100vh}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#1a1524';
+ctx.fillRect(0,0,W,H);
+
+const plum='#1a1524';
+const cream='#efe6d3';
+const mint='#5ab0a5';
+const gold='#d9a441';
+
+const spacing=16;
+const maxR=7.5;
+
+// dominant wave establishes the lattice (5 columns)
+const lambdaX=W/5;
+const lambdaY=H/6.4;
+
+// the modulation wave is slightly off from the lattice — a slow beat
+// travels top-to-bottom across the whole canvas, so the dot size
+// climbs, peaks, and dissolves — one visible event, not a grid.
+const beatL=H/1.15; // one full beat down the canvas
+
+for(let gx=spacing;gx<W;gx+=spacing){
+  for(let gy=spacing;gy<H;gy+=spacing){
+    const sx=Math.sin(Math.PI*gx/lambdaX);
+    const sy=Math.sin(Math.PI*gy/lambdaY);
+    const standing=Math.abs(sx*sy);
+    
+    // beat envelope: strongest in a horizontal band where beat crosses zero
+    const beat=Math.cos(2*Math.PI*(gy - H*0.5)/beatL);
+    const env=0.5+0.5*beat; // 0..1, peak at mid-height
+    
+    // when the beat is near its peak, the standing wave disagrees
+    // with its own frame: extra duty from a cross term.
+    const mix=standing*(1-env*0.65) + Math.abs(Math.sin(Math.PI*gx/(lambdaX*0.73)))*env*0.65;
+    
+    const r=maxR*Math.min(1,mix);
+    if(r<0.4) continue;
+    
+    let col;
+    if(env>0.82 && standing>0.3){
+      col=gold;
+    } else if(mix>0.6){
+      col=cream;
+    } else {
+      col=mint;
+    }
+    ctx.fillStyle=col;
+    ctx.globalAlpha=0.45+Math.min(0.55,mix*0.7);
+    ctx.beginPath();
+    ctx.arc(gx,gy,r,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

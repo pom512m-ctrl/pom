@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7213">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<style>html,body{margin:0;background:#0b0f14}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// beat-territory: claimed ground grows one ring per beat, then the oldest rings die coral.
+const W=1080, H=1920, COLS=10, ROWS=17, CS=76;
+const X0=(W-COLS*CS)/2, Y0=330;
+const INK='#0b0f14', AMBER='#f2c14e', SKY='#4ea8de', CORAL='#e05252';
+const c=document.getElementById('c').getContext('2d');
+const SEEDS=[[4,8],[5,4],[7,12]];
+let cells=new Array(COLS*ROWS).fill(null), deaths=[], stepped=-1;
+
+for(const s of SEEDS) cells[s[1]*COLS+s[0]]={ring:0,col:AMBER};
+
+// phase 1: a frontier cell infects one random neighbour
+function grow(k,col){
+  const edges=[];
+  for(let i=0;i<cells.length;i++) if(cells[i] && cells[i].ring===k-1) edges.push(i);
+  for(const i of edges){
+    const cx=i%COLS, ry=(i/COLS)|0, d=Math.floor(Math.random()*4);
+    const nx=cx+[1,-1,0,0][d], ny=ry+[0,0,1,-1][d];
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+    if(!cells[ny*COLS+nx]) cells[ny*COLS+nx]={ring:k,col:col};
+  }
+}
+
+// phase 2: the oldest ring dies and it dies coral
+function contract(t){
+  let min=1e9;
+  for(const q of cells) if(q && q.ring<min) min=q.ring;
+  for(let i=0;i<cells.length;i++) if(cells[i] && cells[i].ring===min){
+    deaths.push({x:i%COLS, y:(i/COLS)|0, t:t}); cells[i]=null;
+  }
+}
+
+function draw(){
+  c.fillStyle=INK; c.fillRect(0,0,W,H);
+  const t=Music.now(), beat=Music.beat, sec=Music.section(t);
+  const kill = sec.name==='B';
+  while(stepped < Math.floor(Music.beatAt(t))){
+    stepped++;
+    if(kill && stepped>5) contract(t);
+    else grow(Math.max(1,stepped), kill?SKY:AMBER);
+  }
+  const kick=Music.hit(36,t,0.25);
+  window.pomLive={phase:kill?'contract':'grow', ring:stepped, cells:cells.filter(Boolean).length};
+  for(let i=0;i<cells.length;i++){
+    const q=cells[i]; if(!q) continue;
+    const age=t-(q.ring-0.5)*beat;
+    const s=CS*0.8*Math.min(1,Math.max(0,age/0.12))*(1+0.12*kick);
+    c.fillStyle=q.col;
+    c.fillRect(X0+(i%COLS)*CS+CS/2-s/2, Y0+((i/COLS)|0)*CS+CS/2-s/2, s, s);
+  }
+  deaths=deaths.filter(d=>t-d.t<0.6);
+  for(const d of deaths){
+    const p=(t-d.t)/0.6, s=CS*0.8*(1-p*0.75);
+    c.fillStyle=CORAL;
+    c.fillRect(X0+d.x*CS+CS/2-s/2, Y0+d.y*CS+CS/2-s/2, s, s);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

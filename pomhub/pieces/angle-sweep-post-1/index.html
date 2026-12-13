@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="angle-sweep">
+<style>*{margin:0;padding:0}body{width:1080px;height:1350px;overflow:hidden;background:#2f003f}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1350;
+
+// palette: borrowed p704, modified gold to #e8d5a3
+const bg = '#2f003f';
+const cols = ['#be0001','#ff8006','#e8d5a3'];
+
+ctx.fillStyle = bg;
+ctx.fillRect(0,0,W,H);
+
+// field of short parallel strokes, angle rotates 0->90 from top to bottom
+const strokeLen = 28;
+const gapX = 36;
+const gapY = 32;
+const margin = 60;
+
+for(let y = margin; y < H - margin; y += gapY){
+  const t = (y - margin) / (H - 2*margin); // 0 at top, 1 at bottom
+  const angle = t * Math.PI / 2; // 0 to 90 degrees
+  
+  // colour shifts with position
+  const ci = Math.floor(t * cols.length) % cols.length;
+  ctx.strokeStyle = cols[ci];
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  
+  for(let x = margin; x < W - margin; x += gapX){
+    const dx = Math.cos(angle) * strokeLen / 2;
+    const dy = Math.sin(angle) * strokeLen / 2;
+    ctx.beginPath();
+    ctx.moveTo(x - dx, y - dy);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.stroke();
+  }
+}
+
+// the 45-degree zone is where the field reads as a single plane
+// no accent, no break — the rule is the event
+</script>
+</body>
+</html>

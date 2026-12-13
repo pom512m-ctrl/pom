@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="and-zero">
+<style>*{margin:0;padding:0}body{background:#21000f;display:flex;align-items:center;justify-content:center;height:100vh}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+// palette: #feffd4 #21000f #9e2d4a #c5b89f (borrowed p953)
+const bg='#feffd4';
+const mark='#21000f';
+const accent='#9e2d4a';
+const mid='#c5b89f';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+const cols=64, rows=80;
+const cw=W/cols, ch=H/rows;
+
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    if((c & r)===0){
+      // mark appears where bitwise AND is zero
+      const x=c*cw, y=r*ch;
+      // size varies by popcount of (c|r) — more bits set = smaller mark
+      const combined=c|r;
+      let pop=0, tmp=combined;
+      while(tmp){pop+=tmp&1;tmp>>=1;}
+      const maxPop=Math.ceil(Math.log2(cols|rows));
+      const size=cw*(0.3+0.7*(1-pop/maxPop));
+      
+      // colour: rows where popcount is even get accent, odd get mark
+      ctx.fillStyle=(pop%2===0)?accent:mark;
+      ctx.fillRect(x+(cw-size)/2, y+(ch-size)/2, size, size);
+    }
+  }
+}
+
+// subtle grid lines in mid tone
+ctx.strokeStyle=mid;
+ctx.globalAlpha=0.15;
+ctx.lineWidth=0.5;
+for(let c=0;c<=cols;c++){
+  ctx.beginPath();ctx.moveTo(c*cw,0);ctx.lineTo(c*cw,H);ctx.stroke();
+}
+for(let r=0;r<=rows;r++){
+  ctx.beginPath();ctx.moveTo(0,r*ch);ctx.lineTo(W,r*ch);ctx.stroke();
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

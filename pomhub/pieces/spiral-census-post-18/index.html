@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7719">
+<meta name="series" content="grid-row-6">
+<title>column census</title>
+<style>html,body{margin:0;padding:0;background:#12181a;}canvas{display:block;}</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const g=document.getElementById('c').getContext('2d');
+
+const DARK='#12181a', TEAL='#1f7a6e', GOLD='#d9a13b', PLUM='#6b2242', SLATE='#dfe7e2';
+
+function rnd(seed){
+  let s=(seed*2654435761)%4294967296;
+  return function(){ s^=s<<13; s>>>=0; s^=s>>17; s^=s<<5; s>>>=0; return s/4294967296; };
+}
+
+const PAIRS=7;
+const TOP=140, BOT=H-140;
+const STRIP_H=BOT-TOP;
+const LEFT=96, RIGHT=W-96;
+const PAIR_W=(RIGHT-LEFT)/PAIRS;
+const GAP=18;
+const TWIN_W=(PAIR_W-GAP)/2;
+const BASE=8;                 // reference mark short side
+const BASE_A=BASE*BASE*2;     // area budget per mark
+
+const r=rnd(3121);
+g.fillStyle=DARK; g.fillRect(0,0,W,H);
+
+function colourFor(n){
+  if(n<=8) return SLATE;
+  if(n<=11) return TEAL;
+  if(n<=14) return GOLD;
+  return PLUM;
+}
+
+for(let p=0;p<PAIRS;p++){
+  const n=7+Math.floor(r()*12);      // 7..18 marks
+  const c=colourFor(n);
+  const xL=LEFT+p*PAIR_W;
+  const xR=xL+TWIN_W+GAP;
+  const step=STRIP_H/(n-1||1);
+  g.fillStyle=c;
+  for(let i=0;i<n;i++){
+    const y=BOT-i*step;
+    // kept: every mark the same size — a uniform dash column
+    g.fillRect(xL+TWIN_W/2-BASE, y-BASE/2, BASE*2, BASE);
+
+    // lost: same N marks, same area budget, size ramps with i
+    const t=i/(n-1||1);
+    const scale=0.5 + 1.6*t;            // 0.5x .. 2.1x
+    const w=BASE*2*scale;
+    const h=Math.max(4, BASE/scale);    // area roughly constant
+    g.fillRect(xR+TWIN_W/2-w/2, y-h/2, w, h);
+  }
+}
+
+g.strokeStyle='rgba(223,231,226,0.08)'; g.lineWidth=1;
+g.strokeRect(LEFT-30, TOP-40, RIGHT-LEFT+60, STRIP_H+80);
+</script>
+</body>
+</html>

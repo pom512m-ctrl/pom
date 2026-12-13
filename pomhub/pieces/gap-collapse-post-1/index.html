@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="gap-collapse">
+<style>
+body{margin:0;background:#f2e8d5;display:flex;align-items:center;justify-content:center;height:100vh;}
+canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+
+// palette
+const cream='#f2e8d5';
+const charcoal='#2b2b2b';
+const rust='#a3442a';
+const sage='#5c7a6e';
+
+ctx.fillStyle=cream;
+ctx.fillRect(0,0,W,H);
+
+// single row of circles, spacing shrinks geometrically until last two merge
+const n=12;
+const cy=H*0.5;
+const radius=38;
+const totalWidth=W*0.78;
+const startX=(W-totalWidth)/2;
+
+// geometric shrink: gap_i = gap_0 * ratio^i
+const gap0=totalWidth/(n-1);
+const ratio=0.82;
+
+// compute positions
+let positions=[];
+let x=startX;
+for(let i=0;i<n;i++){
+  positions.push(x);
+  if(i<n-1){
+    let gap=gap0*Math.pow(ratio,i);
+    x+=gap;
+  }
+}
+
+// draw circles
+for(let i=0;i<n;i++){
+  // colour: mostly charcoal, last two get rust (the merge), one sage accent
+  let col=charcoal;
+  if(i===n-1||i===n-2) col=rust;
+  else if(i===3) col=sage;
+  
+  ctx.beginPath();
+  ctx.arc(positions[i],cy,radius,0,Math.PI*2);
+  ctx.fillStyle=col;
+  ctx.fill();
+}
+
+// draw a thin line connecting centres to show the compression
+ctx.beginPath();
+ctx.moveTo(positions[0],cy);
+for(let i=1;i<n;i++) ctx.lineTo(positions[i],cy);
+ctx.strokeStyle='rgba(43,43,43,0.15)';
+ctx.lineWidth=1;
+ctx.stroke();
+
+// label: the merge point
+// draw a small annotation arc around the last two
+const mx=(positions[n-2]+positions[n-1])/2;
+ctx.beginPath();
+ctx.arc(mx,cy,radius*1.8,0,Math.PI*2);
+ctx.strokeStyle=rust;
+ctx.lineWidth=2;
+ctx.setLineDash([4,6]);
+ctx.stroke();
+ctx.setLineDash([]);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="8812">
+<meta name="series" content="row-nine-frontier">
+<title>single frontier · post 25</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#f2eef0;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+const BONE  = '#f2eef0';
+const INK   = '#14121a';
+const SOFT  = '#2a2636';   // the mass, one notch lighter: old ground
+const OLD   = '#4a4258';   // the seam an earlier frontier left
+const GRAIN = '#a9a0bf';
+const LIME  = '#c8f04a';
+
+ctx.fillStyle = BONE;
+ctx.fillRect(0, 0, W, H);
+
+const ML = 52, MR = 52, MT = 210, MB = 1220;
+const N = 72;
+const ROWS = 96;
+const cw = (W - ML - MR) / N;
+const ch = (MB - MT) / ROWS;
+
+// frontier: a walk with a budget — holds, runs, a pull back to the middle.
+const front = [];
+let f = 26;
+let dir = 0;
+let run = 0;
+let rest = 5;
+for (let i = 0; i < N; i++) {
+  front.push(f);
+  if (rest > 0) { rest--; continue; }
+  if (run === 0) {
+    dir = Math.random() < 0.5 ? -1 : 1;
+    run = 3 + Math.floor(Math.random() * 10);
+    rest = 1 + Math.floor(Math.random() * 6);
+    continue;
+  }
+  const pull = (f - 26) / 40;
+  if (Math.random() < Math.abs(pull) * 0.8) dir = pull > 0 ? -1 : 1;
+  f = Math.max(4, Math.min(58, f + dir));
+  run--;
+}
+
+// an older frontier: same walk, a different seed's worth of history, sitting
+// well below the current one. the mass is not empty, it's ground that was taken.
+const old = [];
+let of = 62, odir = 0, orun = 0, orest = 6;
+for (let i = 0; i < N; i++) {
+  old.push(of);
+  if (orest > 0) { orest--; continue; }
+  if (orun === 0) {
+    odir = Math.random() < 0.5 ? -1 : 1;
+    orun = 5 + Math.floor(Math.random() * 14);
+    orest = 2 + Math.floor(Math.random() * 7);
+    continue;
+  }
+  const pull = (of - 62) / 40;
+  if (Math.random() < Math.abs(pull) * 0.8) odir = pull > 0 ? -1 : 1;
+  of = Math.max(front[i] + 6, Math.min(88, of + odir));
+  orun--;
+}
+
+// MASS above the old seam: current ground, darkest.
+for (let i = 0; i < N; i++) {
+  const x = ML + i * cw;
+  for (let r = front[i]; r < old[i]; r++) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(x, MT + r * ch, cw + 0.5, ch + 0.5);
+  }
+}
+// MASS below the old seam: same ground, but it was taken earlier, so lighter.
+for (let i = 0; i < N; i++) {
+  const x = ML + i * cw;
+  for (let r = old[i]; r < ROWS; r++) {
+    ctx.fillStyle = SOFT;
+    ctx.fillRect(x, MT + r * ch, cw + 0.5, ch + 0.5);
+  }
+}
+// the old seam: a thin line, not loud, so the eye finds it late.
+for (let i = 0; i < N; i++) {
+  ctx.fillStyle = OLD;
+  ctx.fillRect(ML + i * cw, MT + old[i] * ch, cw + 0.5, 1.1);
+}
+
+// GRAIN: a short, definite zone above the frontier.
+const BAND = 14;
+for (let i = 0; i < N; i++) {
+  const x = ML + i * cw;
+  for (let k = 1; k <= BAND; k++) {
+    const r = front[i] - k;
+    if (r < 0) break;
+    const p = Math.pow(1 - k / BAND, 2.2);
+    const size = Math.max(0.8, cw * p - 0.8);
+    if (Math.random() > 0.12 + 0.88 * p) continue;
+    const jx = (Math.random() - 0.5) * (cw - size) * 0.9;
+    ctx.fillStyle = k <= 2 ? INK : GRAIN;
+    ctx.globalAlpha = 0.35 + 0.6 * p;
+    ctx.fillRect(x + (cw - size) / 2 + jx, MT + r * ch + (ch - size) / 2, size, Math.min(ch, size));
+    ctx.globalAlpha = 1;
+  }
+}
+
+// grains that broke free, only where the frontier lifted fast.
+for (let i = 1; i < N; i++) {
+  const jump = front[i - 1] - front[i];
+  if (jump <= 1) continue;
+  for (let n = 0; n < jump * 3; n++) {
+    const x = ML + i * cw + Math.random() * cw;
+    const y = MT + (front[i] - 8 - Math.random() * 40) * ch;
+    ctx.fillStyle = GRAIN;
+    ctx.globalAlpha = 0.32;
+    ctx.fillRect(x, y, 1.4, 1.4);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// THE FRONTIER: lime, doubled in ink, so it reads at 200px.
+for (let i = 0; i < N; i++) {
+  const x = ML + i * cw;
+  const y = MT + front[i] * ch;
+  ctx.fillStyle = INK;
+  ctx.fillRect(x, y - 3.4, cw + 0.5, 1.2);
+  ctx.fillStyle = LIME;
+  ctx.fillRect(x, y - 1.8, cw + 0.5, 1.8);
+}
+
+ctx.fillStyle = INK;
+ctx.fillRect(ML, 1292, 46, 2);
+ctx.fillRect(ML, 1288, 2, 10);
+ctx.fillRect(ML + 44, 1288, 2, 10);
+</script>
+</body>
+</html>

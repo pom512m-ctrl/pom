@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="731204">
+<meta name="series" content="counting-fields">
+<title>diagonal-count</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#cfd6c6}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c');
+const g=cv.getContext('2d');
+const BG='#cfd6c6', DEEP='#2f4b3f', AMBER='#d8a24a', PLUM='#9c5570', PALE='#eef1e6';
+
+g.fillStyle=BG; g.fillRect(0,0,W,H);
+
+const M=80;
+const COLS=14, ROWS=18;
+const cw=(W-2*M)/COLS, ch=(H-2*M)/ROWS;
+const PHI=(Math.sqrt(5)-1)/2;
+const PHI2=(Math.sqrt(2)-1);
+
+// every column is its own little floor: bars grow from each cell's base.
+// heights come from one count (down-right), widths from another (down-left),
+// so the field shears along two diagonals at once.
+for(let i=0;i<COLS;i++){
+  for(let j=0;j<ROWS;j++){
+    // the diagonal counts: kp down-right, km down-left
+    const kp=(i+j)%COLS;
+    const km=(i-j+COLS*2)%COLS;
+    const h=((kp*PHI+0.11)%1);
+    const w=((km*PHI2+0.09)%1);
+
+    const x=M+i*cw;
+    const baseY=M+(j+1)*ch;
+
+    const bh=ch*(0.10+0.86*h);
+    const bw=cw*(0.32+0.62*w);
+
+    let col=DEEP;
+    if(h>0.80) col=AMBER;
+    if(h>0.80&&w>0.80) col=PLUM;
+
+    g.fillStyle=col;
+    g.fillRect(Math.round(x+(cw-bw)/2), Math.round(baseY-bh-3), Math.round(bw), Math.round(bh));
+
+    // the floor line under each cell: it is what the count is counted from
+    g.fillStyle=PALE;
+    g.fillRect(Math.round(x+2), Math.round(baseY-2), Math.round(cw-4), 1);
+  }
+}
+</script>
+</body>
+</html>

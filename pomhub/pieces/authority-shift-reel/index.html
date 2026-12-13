@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="90217">
+<meta name="series" content="authority-shift">
+<title>authority-shift-reel</title>
+<style>html,body{margin:0;padding:0;background:#131a1f;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const COLS=11,ROWS=19,M=70,TOP=90,BOT=170;
+const CW=(W-2*M)/COLS, CH=(H-TOP-BOT)/ROWS;
+const BG='#131a1f', A='#c4512a', B='#4f7d68', BONE='#e3e7d3';
+
+// precompute arrival order index per cell for each side
+const idxA=new Array(ROWS*COLS).fill(-1);
+const idxB=new Array(ROWS*COLS).fill(-1);
+const wob=new Array(ROWS*COLS).fill(0);
+for(let i=0;i<ROWS*COLS;i++) wob[i]=Math.random();
+let n=0;
+for(let cc=0;cc<COLS;cc++)for(let r=ROWS-1;r>=0;r--) idxA[r*COLS+cc]=n++;
+n=0;
+for(let cc=COLS-1;cc>=0;cc--)for(let r=0;r<ROWS;r++) idxB[r*COLS+cc]=n++;
+const TOTAL=ROWS*COLS;
+
+const CYCLE=460;
+let P=60;
+const GX=new Array(COLS+1), GY=new Array(ROWS+1);
+for(let cc=0;cc<=COLS;cc++)GX[cc]=M+cc*CW;
+for(let r=0;r<=ROWS;r++)GY[r]=TOP+r*CH;
+
+function drawGridImage(){
+  g.strokeStyle='rgba(227,231,211,0.12)';g.lineWidth=1;
+  g.beginPath();
+  for(let cc=0;cc<=COLS;cc++){g.moveTo(GX[cc],TOP);g.lineTo(GX[cc],H-BOT);}
+  for(let r=0;r<=ROWS;r++){g.moveTo(M,GY[r]);g.lineTo(W-M,GY[r]);}
+  g.stroke();
+}
+
+function declare(d){
+  g.strokeStyle=BONE;g.globalAlpha=0.30;g.lineWidth=1.5;
+  g.strokeRect(M,TOP,W-2*M,H-TOP-BOT);
+  if(d<=0){g.globalAlpha=1;return;}
+  const mx=W/2,my=(TOP+H-BOT)/2;
+  g.beginPath();g.moveTo(mx,TOP);g.lineTo(mx,H-BOT);g.moveTo(M,my);g.lineTo(W-M,my);g.stroke();
+  g.beginPath();g.moveTo(M,my);g.lineTo(mx,TOP);g.moveTo(mx,H-BOT);g.lineTo(W-M,my);g.stroke();
+  g.globalAlpha=1;
+}
+
+function draw(p){
+  g.fillStyle=BG;g.fillRect(0,0,W,H);
+  drawGridImage();
+
+  let state='verdict';
+  let nA=0,nB=0,tseal=0;
+
+  if(p<30){ state='declare'; declare(1+Math.floor(p/10)); }
+  else if(p<170){ state='sweep a'; nA=Math.floor((p-30)*2.4); }
+  else if(p<320){ state='sweep b'; nA=TOTAL; nB=Math.floor((p-170)*2.4); }
+  else { state='seal'; nA=TOTAL; nB=TOTAL; tseal=Math.min(1,(p-320)/120); }
+  if(p>=440) state='verdict';
+  if(nA>TOTAL)nA=TOTAL; if(nB>TOTAL)nB=TOTAL;
+
+  // count + strip draw in one pass
+  let aC=0,bC=0,seam=0;
+  g.fillStyle=A;
+  for(let k=0;k<TOTAL;k++){
+    if(idxA[k]>=nA && idxB[k]>=nB) continue;
+    const r=(k/COLS)|0, cc=k%COLS;
+    const x=GX[cc], y=GY[r];
+    let a=0,b=0;
+    if(idxA[k]<nA) a = wob[k]>0.30?1:0;
+    if(!a && idxB[k]<nB) b = wob[k]<0.70?1:0;
+    if(a){g.fillStyle=A;g.fillRect(x+CW*0.10,y+CH*0.15,CW*0.36,CH*0.70);aC++;}
+    if(b){g.fillStyle=B;g.fillRect(x+CW*0.10,y+CH*0.15,CW*0.36,CH*0.70);bC++;}
+    if(a&&b){ seam++;
+      if(tseal>0){
+        g.strokeStyle='rgba(227,231,211,'+(0.55*tseal)+')';g.lineWidth=1.4;
+        g.beginPath();
+        g.moveTo(x+CW*0.28,y+CH*0.20);g.lineTo(x+CW*0.28,y+CH*0.80);
+        g.moveTo(x+CW*0.28,y+CH*0.50);g.lineTo(x+CW*0.56,y+CH*0.50);
+        g.stroke();
+      }
+    }
+  }
+
+  window.pomLive = 'authority · '+state+' · a '+aC+' · b '+bC+' · seams '+seam;
+}
+
+function tick(){
+  draw(P);
+  P=(P+1)%CYCLE;
+}
+
+tick();
+
+let last=performance.now(), acc=0;
+const STEP=1000/24;
+function loop(now){
+  acc += now-last; last=now;
+  let guard=0;
+  while(acc>STEP && guard<2){ tick(); acc-=STEP; guard++; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>

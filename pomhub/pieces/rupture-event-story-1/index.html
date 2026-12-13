@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<title>rupture-event</title>
+<style>body{margin:0;background:#fcfdeb}</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+const bg='#fcfdeb',normal='#725b75',inverted='#c1a2a0',shatter='#d4a574',dark='#322030';
+let seed=42;
+function rand(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+const cols=18,rows=30,cellW=W/cols,cellH=(H-140)/rows;
+const markW=24,markH=5;
+const rupY=H*0.48,rupBand=90;
+for(let r=0;r<rows;r++){for(let col=0;col<cols;col++){const cx=col*cellW+cellW/2+(rand()-0.5)*4;const cy=r*cellH+cellH/2;const d=Math.abs(cy-rupY);if(d<rupBand){const t=1-d/rupBand;const nf=3+Math.floor(t*5);for(let f=0;f<nf;f++){const a=(180+rand()*60-30)*Math.PI/180;const sc=t*35*rand();const fx=cx+Math.cos(a)*sc+(rand()-0.5)*18;const fy=cy+Math.sin(a)*sc+(rand()-0.5)*18;const fw=markW*(0.2+rand()*0.6);const fh=markH*(0.4+rand()*1.2);ctx.save();ctx.translate(fx,fy);ctx.rotate(a+(rand()-0.5)*1.2);ctx.fillStyle=t>0.6?shatter:inverted;ctx.globalAlpha=0.5+t*0.5;ctx.fillRect(-fw/2,-fh/2,fw,fh);ctx.restore()}}else if(cy<rupY-rupBand){const a=15*Math.PI/180;ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle=normal;ctx.globalAlpha=0.82;ctx.fillRect(-markW/2,-markH/2,markW,markH);ctx.restore()}else{const db=cy-(rupY+rupBand);const rec=Math.min(1,db/400);const a=(4+rec*11)*Math.PI/180;ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle=normal;ctx.globalAlpha=0.4+rec*0.42;ctx.fillRect(-markW/2,-markH/2,markW,markH);ctx.restore()}}}
+ctx.strokeStyle=dark;ctx.lineWidth=1.8;ctx.globalAlpha=0.65;ctx.beginPath();for(let x=0;x<=W;x+=6){const y=rupY+Math.sin(x*0.015)*3+(rand()-0.5)*2;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=1;
+</script>
+</body>
+</html>

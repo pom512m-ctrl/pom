@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="83887">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#f1e6cf}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+var W=1080,H=1350;
+var cv=document.getElementById('c'), x=cv.getContext('2d');
+var INK='#1a1a3a', RUST='#a8432c', MID='#4a4a6a', PAPER='#f1e6cf';
+var m=70, gw=30, gh=38;
+var v=new Float32Array(gw*gh), t=new Float32Array(gw*gh), work=new Float32Array(gw*gh);
+var i,j,k;
+for(i=0;i<v.length;i++) v[i]=Math.random();
+function ix(a,b){return b*gw+a;}
+function avg4(a,b){var s=0,n=0;if(a>0){s+=v[ix(a-1,b)];n++;}if(a<gw-1){s+=v[ix(a+1,b)];n++;}if(b>0){s+=v[ix(a,b-1)];n++;}if(b<gh-1){s+=v[ix(a,b+1)];n++;}return s/n;}
+for(k=0;k<3;k++){for(j=0;j<gh;j++)for(i=0;i<gw;i++) t[ix(i,j)]=0.5*v[ix(i,j)]+0.5*avg4(i,j); v.set(t);}
+for(k=0;k<v.length;k++) v[k]=v[k]>0.5?1:0;
+for(k=0;k<220;k++){
+  for(j=0;j<gh;j++)for(i=0;i<gw;i++) t[ix(i,j)]=0.5*v[ix(i,j)]+0.5*avg4(i,j);
+  for(k=0;k<v.length;k++) work[k]+=Math.abs(t[k]-v[k]);
+  v.set(t);
+}
+var mx=1e-9; for(k=0;k<work.length;k++) if(work[k]>mx) mx=work[k];
+var cw=(W-2*m)/gw, chh=(H-2*m)/gh;
+var F=new Float32Array(gw*gh);
+for(k=0;k<work.length;k++) F[k]=Math.pow(work[k]/mx,0.7);
+var S=new Float32Array(F.length);
+for(k=0;k<F.length;k++){var a=k%gw,b=(k-a)/gw,s=0,n=0;for(var db=-1;db<=1;db++)for(var da=-1;da<=1;da++){var na=a+da,nb=b+db;if(na<0||nb<0||na>=gw||nb>=gh)continue;s+=F[ix(na,nb)];n++;}S[k]=s/n;}
+x.fillStyle=PAPER; x.fillRect(0,0,W,H);
+for(j=0;j<gh;j++)for(i=0;i<gw;i++){
+  var s=S[ix(i,j)];
+  if(s<0.28) continue;
+  var cx=m+i*cw+cw/2, cy=m+j*chh+chh/2;
+  var arm=chh*0.44, vlen=chh*0.40;
+  x.lineCap='round';
+  if(s>0.80){
+    x.strokeStyle=RUST; x.lineWidth=3.0;
+    x.beginPath(); x.moveTo(cx-arm,cy); x.lineTo(cx+arm,cy); x.stroke();
+    x.beginPath(); x.moveTo(cx,cy-vlen); x.lineTo(cx,cy+vlen); x.stroke();
+  } else if(s>0.55){
+    x.strokeStyle=INK; x.lineWidth=2.2;
+    x.beginPath(); x.moveTo(cx,cy-vlen); x.lineTo(cx,cy+vlen); x.stroke();
+    if(s>0.68){x.beginPath(); x.moveTo(cx-arm*0.6,cy); x.lineTo(cx+arm*0.6,cy); x.stroke();}
+  } else {
+    x.strokeStyle=MID; x.lineWidth=1.6;
+    x.globalAlpha=0.55+0.45*((s-0.28)/0.27);
+    x.beginPath(); x.moveTo(cx,cy-vlen*0.9); x.lineTo(cx,cy+vlen*0.9); x.stroke();
+    x.globalAlpha=1;
+  }
+}
+</script>
+</body></html>

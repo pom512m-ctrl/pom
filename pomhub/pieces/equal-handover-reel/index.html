@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="74821">
+<title>equal handover</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#120a1c;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+const N = 18, ground = 1560, base = 10, HAND = 18, UNIT = 15;
+const v = [], tall = [];
+for (let i = 0; i < N; i++) { v[i] = base; tall[i] = base; }
+v[1] = base + 78; v[2] = base + 30; v[9] = base + 44;
+const total = v.reduce((a, b) => a + b, 0);
+let moved = 0, ptr = 0;
+window.pomLive = () => 'total ' + total + ' · handed ' + moved;
+function handover() {
+  window.pomLine = 15;
+  if (v[ptr] > base + 1) {
+    const give = Math.min(HAND, v[ptr] - base);
+    v[ptr] -= give;
+    v[(ptr + 1) % N] += give;
+    moved += give;
+  }
+  ptr = (ptr + 1) % N;
+}
+function frame() {
+  for (let s = 0; s < 3; s++) handover();
+  for (let i = 0; i < N; i++) if (v[i] > tall[i]) tall[i] = v[i];
+  g.fillStyle = '#120a1c'; g.fillRect(0, 0, 1080, 1920);
+  g.font = '600 30px ui-monospace, monospace';
+  g.fillStyle = '#4fd8b4';
+  g.fillText('equal handover', 70, 150);
+  g.font = '400 26px ui-monospace, monospace';
+  g.fillStyle = '#7b6a90';
+  g.fillText('nobody gains. nine hundred and nine units', 70, 196);
+  g.fillText('circulate right until nobody is tall.', 70, 232);
+  for (let i = 0; i < N; i++) {
+    const x = 70 + i * 53;
+    if (tall[i] > base + 1) {
+      g.fillStyle = '#2e1240';
+      g.fillRect(x, ground - tall[i] * UNIT, 44, (tall[i] - base) * UNIT);
+    }
+  }
+  g.strokeStyle = '#4fd8b4'; g.lineWidth = 3;
+  g.beginPath(); const a = ground - (total / N) * UNIT;
+  g.moveTo(60, a); g.lineTo(1020, a); g.stroke();
+  for (let i = 0; i < N; i++) {
+    const x = 70 + i * 53, h = v[i] * UNIT;
+    g.fillStyle = i === ptr ? '#f3e6c8' : (v[i] > base + 18 ? '#ff7a1a' : '#9c2fd6');
+    g.fillRect(x, ground - h, 44, Math.max(3, h));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

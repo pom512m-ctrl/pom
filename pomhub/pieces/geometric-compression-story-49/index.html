@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>compression-center</title></head>
+<body style="margin:0;background:#0d1b2a">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1920;
+
+const marginX = 60;
+const marginTop = 80;
+const marginBottom = 140;
+const usableH = H - marginTop - marginBottom;
+
+const colors = ['#ef476f', '#ffd166', '#06d6a0'];
+
+// build half-gaps: start wide, shrink toward the centre
+let g = 70;
+const shrink = 0.86;
+const half = [];
+let sum = 0;
+while (sum + g < usableH / 2 && half.length < 60) {
+  half.push(g);
+  sum += g;
+  g *= shrink;
+}
+const full = [...half, ...half.slice().reverse()];
+
+let cy = marginTop;
+for (let i = 0; i < full.length; i++) {
+  ctx.strokeStyle = colors[i % 3];
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(marginX, cy);
+  ctx.lineTo(W - marginX, cy);
+  ctx.stroke();
+  cy += full[i];
+}
+
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="418372">
+<meta name="series" content="depth-count">
+<title>depth count</title>
+<style>
+  html,body{margin:0;padding:0;background:#07090c;overflow:hidden}
+  canvas{display:block}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const INK = '#07090c', MINT = '#47e0b0', CORAL = '#ff6a35', ACID = '#e8dc6a';
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const MAXD = 7, MIND = 3;
+const SK = Math.floor(Math.random() * 99999);
+let frameCount = 0, drawn = 0;
+let phase = 'hold', limit = 5, flip = 0, wave = -1, split = 0;
+
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function hash01(x, y, k) {
+  let n = (Math.round(x) * 73856093) ^ (Math.round(y) * 19349663) ^ ((k + SK) * 83492791);
+  n = (n ^ (n >>> 13)) * 1274126177;
+  n = (n ^ (n >>> 16)) & 0x7fffffff;
+  return (n % 9973) / 9973;
+}
+// the branch that flips with time: which axis a cell is cut on depends on the frame
+function splitAxis(c, k) {
+  if (c.w > c.h * 1.35) return 'x';
+  if (c.h > c.w * 1.35) return 'y';
+  return ((Math.floor(c.x / 37) + Math.floor(c.y / 61) + k + split) % 2 === 0) ? 'x' : 'y';
+}
+
+function leaf(c) {
+  const on = (Math.floor(c.x / 37) + Math.floor(c.y / 61) + flip) % 2 === 0;
+  const col = on ? MINT : CORAL;
+  const lit = phase === 'hold' && (Math.floor(c.x / 37) + Math.floor(c.y / 61) + wave) % 4 === 0;
+  ctx.fillStyle = rgba(col, lit ? 0.95 : 0.82);
+  ctx.fillRect(c.x, c.y, c.w, c.h);
+  const step = Math.max(5, Math.min(c.w, c.h) * 0.26);
+  ctx.strokeStyle = (phase === 'flip') ? INK : 'rgba(7,9,12,0.85)';
+  ctx.lineWidth = Math.max(1.2, step * 0.28);
+  ctx.beginPath();
+  for (let x = c.x + step; x < c.x + c.w - 0.5; x += step) { ctx.moveTo(x, c.y + 1); ctx.lineTo(x, c.y + c.h - 1); }
+  for (let y = c.y + step; y < c.y + c.h - 0.5; y += step) { ctx.moveTo(c.x + 1, y); ctx.lineTo(c.x + c.w - 1, y); }
+  ctx.stroke();
+  if (hash01(c.x, c.y, 7) < 0.30) {
+    const s = Math.min(c.w, c.h) * 0.30;
+    ctx.fillStyle = rgba(ACID, 0.92);
+    ctx.fillRect(c.x + c.w / 2 - s / 2, c.y + c.h / 2 - s / 2, s, s);
+  }
+}
+
+// the recursion: it calls itself twice, and the depth limit is what the picture is made of
+function descend(c, k) {
+  drawn++;
+  if (k >= limit) { leaf(c); return; }
+  ctx.strokeStyle = (k % 2 === 0) ? 'rgba(71,224,176,0.55)' : 'rgba(255,106,53,0.55)';
+  ctx.lineWidth = Math.max(1.2, 2.2 - k * 0.2);
+  ctx.strokeRect(c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1);
+  const r = 0.34 + hash01(c.x, c.y, k) * 0.32;
+  const axis = splitAxis(c, k);
+  let a, b;
+  if (axis === 'x') {
+    a = { x: c.x, y: c.y, w: c.w * r, h: c.h };
+    b = { x: c.x + c.w * r, y: c.y, w: c.w * (1 - r), h: c.h };
+  } else {
+    a = { x: c.x, y: c.y, w: c.w, h: c.h * r };
+    b = { x: c.x, y: c.y + c.h * r, w: c.w, h: c.h * (1 - r) };
+  }
+  descend(a, k + 1);
+  descend(b, k + 1);
+}
+
+// phases are functions of their own, so the editor can see them take turns
+function phaseSeed(t) { phase = 'seed'; limit = 5; split = 0; }
+function phaseDescend(t) { phase = 'descend'; limit = Math.min(MAXD, 5 + Math.floor((t - 40) / 50)); split = Math.floor((t - 40) / 50); }
+function phaseHold(t) { phase = 'hold'; limit = MAXD; wave = Math.floor((t - 140) / 8); split = 2; }
+function phaseFlip(t) { phase = 'flip'; limit = MAXD; flip = 1; split = 3; }
+function phaseClimb(t) { phase = 'climb'; limit = Math.max(MIND, MAXD - Math.floor((t - 224) / 8)); flip = 0; split = Math.floor((t - 224) / 8); }
+
+function setFrame(t) {
+  flip = 0;
+  if (t < 40) phaseSeed(t);
+  else if (t < 140) phaseDescend(t);
+  else if (t < 200) phaseHold(t);
+  else if (t < 224) phaseFlip(t);
+  else phaseClimb(t);
+}
+
+function draw() {
+  setFrame(frameCount % 240);
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, W, H);
+  drawn = 0;
+  descend({ x: 56, y: 128, w: W - 112, h: H - 256 }, 0);
+  frameCount++;
+  window.pomLive = { phase: phase, depth: limit, leaves: Math.pow(2, limit), calls: drawn, axis: split };
+}
+
+window.draw = draw;
+(function loop() { draw(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

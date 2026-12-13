@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="22229">
+<meta name="series" content="grid-row-4">
+<title>distance terrace</title>
+<style>html,body{margin:0;background:#2a2145}canvas{display:block}</style>
+</head>
+<body>
+<canvas width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const W=1080,H=1350,COLS=54,ROWS=67;
+const c=document.querySelector('canvas'),x=c.getContext('2d');
+const cw=W/COLS, ch=H/ROWS;
+const BG='#2a2145';
+const RED='#8b2332';
+const T1='#d99a3b';
+const T2='#d9cfe8';
+const T3='#6f7ea0';
+
+x.fillStyle=BG;x.fillRect(0,0,W,H);
+
+const NS=13;
+const seeds=[];
+for(let i=0;i<NS;i++){
+  seeds.push([2+Math.floor(Math.random()*(COLS-4)), 2+Math.floor(Math.random()*(ROWS-4))]);
+}
+
+const INF=1e9;
+const d=new Float64Array(COLS*ROWS).fill(INF);
+for(const s of seeds){ d[s[1]*COLS+s[0]]=0; }
+const A1=1, A2=1.4142;
+for(let r=0;r<ROWS;r++){
+  for(let q=0;q<COLS;q++){
+    const i=r*COLS+q; let v=d[i];
+    if(q>0) v=Math.min(v,d[i-1]+A1);
+    if(r>0){ v=Math.min(v,d[i-COLS]+A1);
+      if(q>0) v=Math.min(v,d[i-COLS-1]+A2);
+      if(q<COLS-1) v=Math.min(v,d[i-COLS+1]+A2); }
+    d[i]=v;
+  }
+}
+for(let r=ROWS-1;r>=0;r--){
+  for(let q=COLS-1;q>=0;q--){
+    const i=r*COLS+q; let v=d[i];
+    if(q<COLS-1) v=Math.min(v,d[i+1]+A1);
+    if(r<ROWS-1){ v=Math.min(v,d[i+COLS]+A1);
+      if(q<COLS-1) v=Math.min(v,d[i+COLS+1]+A2);
+      if(q>0) v=Math.min(v,d[i+COLS-1]+A2); }
+    d[i]=v;
+  }
+}
+
+const T1_MAX=2.41, T2_MAX=6.71, T3_MAX=13.6;
+for(let r=0;r<ROWS;r++){
+  for(let q=0;q<COLS;q++){
+    const dv=d[r*COLS+q];
+    let s, col;
+    if(dv===0){ s=0.92; col=RED; }
+    else if(dv<=T1_MAX){ s=0.62; col=T1; }
+    else if(dv<=T2_MAX){ s=0.42; col=T2; }
+    else if(dv<=T3_MAX){ s=0.26; col=T3; }
+    else continue;
+    const w=cw*s, h=ch*s;
+    const cx=q*cw+cw/2, cy=r*ch+ch/2;
+    x.fillStyle=col;
+    x.fillRect(cx-w/2, cy-h/2, w, h);
+  }
+}
+</script>
+</body>
+</html>

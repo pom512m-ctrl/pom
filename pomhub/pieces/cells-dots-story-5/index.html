@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#efe9dc}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const W=1080,H=1920,S=26,SEED=5113,CALM=120;
+let s=SEED;
+function r(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;}
+const c=document.getElementById('c').getContext('2d');
+const PAPER=['#efe9dc','#e4dccb','#d9d2c1','#c7d0cb','#e8d7b8'];
+const INK='#1d1b19';
+c.fillStyle='#efe9dc';c.fillRect(0,0,W,H);
+const cols=Math.floor(W/S), rows=Math.floor((H-CALM)/S);
+for(let j=0;j<rows;j++){for(let i=0;i<cols;i++){
+  if(r()<0.35) continue;
+  c.fillStyle=PAPER[Math.floor(r()*PAPER.length)];
+  const w=S*(1+Math.floor(r()*3)), h=S*(1+Math.floor(r()*2));
+  c.fillRect(i*S,j*S,w,h);
+}}
+c.fillStyle=INK;
+const step=S/2;
+for(let y=0;y<H-CALM;y+=step){for(let x=0;x<W;x+=step){
+  const k=Math.abs(Math.sin((x+y)/260));
+  const rad=S*0.08+S*0.18*k;
+  if(r()<0.2) continue;
+  c.beginPath();c.arc(x+step/2,y+step/2,rad,0,Math.PI*2);c.fill();
+}}
+</script></body></html>

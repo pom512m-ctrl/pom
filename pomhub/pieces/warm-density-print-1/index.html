@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="print-warmth">
+<style>
+body{margin:0;background:#2d1b0e;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas width="1000" height="1400"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1000,H=1400;
+
+// perlin noise (simple 2d)
+function fade(t){return t*t*t*(t*(t*6-15)+10)}
+function lerp(a,b,t){return a+t*(b-a)}
+const perm=[];
+for(let i=0;i<512;i++)perm[i]=Math.floor(Math.random()*256);
+function grad(hash,x,y){const h=hash&3;const u=h<2?x:y;const v=h<2?y:x;return((h&1)?-u:u)+((h&2)?-v:v)}
+function noise(x,y){
+  const X=Math.floor(x)&255,Y=Math.floor(y)&255;
+  x-=Math.floor(x);y-=Math.floor(y);
+  const u=fade(x),v=fade(y);
+  const a=perm[X]+Y,b=perm[X+1]+Y;
+  return lerp(lerp(grad(perm[a],x,y),grad(perm[b],x-1,y),u),
+              lerp(grad(perm[a+1],x,y-1),grad(perm[b+1],x-1,y-1),u),v);
+}
+
+// palette
+const bg='#2d1b0e';
+const amber='#f8a523';
+const orange='#fc8020';
+const red='#cf1500';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+// density gradient: sparse bottom-left, dense top-right
+// marks: short lines, angle follows local noise
+const cols=60,rows=84;
+const cellW=W/cols,cellH=H/rows;
+
+for(let r=0;r<rows;r++){
+  for(let cl=0;cl<cols;cl++){
+    // density factor: 0 at bottom-left, 1 at top-right
+    const dx=cl/cols, dy=1-r/rows;
+    const density=dx*0.6+dy*0.4;
+    
+    // skip cells based on density (sparse = more skips)
+    const skip=noise(cl*0.3,r*0.3)*0.5+0.5;
+    if(skip>density*1.1) continue;
+    
+    const cx=cl*cellW+cellW/2;
+    const cy=r*cellH+cellH/2;
+    
+    // wobble displacement
+    const wx=noise(cl*0.5+100,r*0.5+100)*8;
+    const wy=noise(cl*0.5+200,r*0.5+200)*8;
+    
+    // angle from noise field
+    const angle=noise(cl*0.2,r*0.2)*Math.PI;
+    
+    // length varies with density
+    const len=cellW*0.3+density*cellW*0.5;
+    
+    // colour: interpolate amber->orange->red by density
+    let col;
+    if(density<0.4) col=amber;
+    else if(density<0.7) col=orange;
+    else col=red;
+    
+    ctx.save();
+    ctx.translate(cx+wx,cy+wy);
+    ctx.rotate(angle);
+    ctx.strokeStyle=col;
+    ctx.lineWidth=1.5+density*1.5;
+    ctx.globalAlpha=0.6+density*0.4;
+    ctx.beginPath();
+    ctx.moveTo(-len/2,0);
+    ctx.lineTo(len/2,0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+</script>
+</body>
+</html>

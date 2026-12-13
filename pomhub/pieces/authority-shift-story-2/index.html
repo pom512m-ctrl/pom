@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4718">
+<meta name="series" content="authority-shift">
+<title>authority-shift-story-2</title>
+<style>html,body{margin:0;padding:0;background:#131a1f;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const g=document.getElementById('c').getContext('2d');
+const BG='#131a1f', A='#c4512a', B='#4f7d68', BONE='#e3e7d3';
+const COLS=9,ROWS=13,M=120,TOP=560,BOT=300;
+const CW=(W-2*M)/COLS, CH=(H-TOP-BOT)/ROWS;
+const wob=[],idxA=[],idxB=[];
+for(let k=0;k<ROWS*COLS;k++) wob.push(Math.random());
+let n=0;
+for(let cc=0;cc<COLS;cc++)for(let r=ROWS-1;r>=0;r--){idxA[r*COLS+cc]=n++;}
+n=0;
+for(let cc=COLS-1;cc>=0;cc--)for(let r=0;r<ROWS;r++){idxB[r*COLS+cc]=n++;}
+
+g.fillStyle=BG;g.fillRect(0,0,W,H);
+g.fillStyle=BONE;g.textAlign='left';
+g.font='600 62px Georgia, serif';
+g.fillText('two rules', M, 190);
+g.fillText('one field', M, 268);
+g.font='400 40px Georgia, serif';g.globalAlpha=0.75;
+g.fillText('the seam is where neither', M, 360);
+g.fillText('gives up first.', M, 414);
+g.globalAlpha=1;
+
+const nA=Math.floor(ROWS*COLS*0.62), nB=Math.floor(ROWS*COLS*0.55);
+for(let k=0;k<ROWS*COLS;k++){
+  const a = idxA[k]<nA && wob[k]>0.30;
+  const b = idxB[k]<nB && wob[k]<0.70;
+  if(!a&&!b) continue;
+  const r=(k/COLS)|0, cc=k%COLS;
+  const x=M+cc*CW, y=TOP+r*CH;
+  if(a){g.fillStyle=A;g.fillRect(x+CW*0.10,y+CH*0.16,CW*0.36,CH*0.68);}
+  if(b){g.fillStyle=B;g.fillRect(x+CW*0.52,y+CH*0.16,CW*0.36,CH*0.68);}
+  if(a&&b){g.strokeStyle='rgba(227,231,211,0.6)';g.lineWidth=1.8;
+    g.beginPath();g.moveTo(x+CW*0.24,y+CH*0.16);g.lineTo(x+CW*0.24,y+CH*0.84);g.stroke();}
+}
+g.strokeStyle='rgba(227,231,211,0.09)';g.lineWidth=1;g.beginPath();
+for(let cc=0;cc<=COLS;cc++){g.moveTo(M+cc*CW,TOP);g.lineTo(M+cc*CW,H-BOT);}
+for(let r=0;r<=ROWS;r++){g.moveTo(M,TOP+r*CH);g.lineTo(W-M,TOP+r*CH);}
+g.stroke();
+
+g.fillStyle=BONE;g.font='400 34px Georgia, serif';g.globalAlpha=0.55;
+g.fillText('same field. two arrivals. count them.', M, H-BOT+70);
+g.globalAlpha=1;
+</script>
+</body></html>

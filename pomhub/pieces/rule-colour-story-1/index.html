@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<title>rule-colour</title>
+<style>html,body{margin:0;padding:0;background:#f0e8d8}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var W=1080,H=1920,CELL=20,COLS=54,ROWS=74,TOP=230;
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#f0e8d8';g.fillRect(0,0,W,H);
+
+var s=12345;function rnd(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;}
+
+var RULES=[
+  {n:30,  col:'#2b2b3a'},
+  {n:105, col:'#7f9c8a'},
+  {n:22,  col:'#c94f3d'},
+  {n:90,  col:'#2b2b3a'}
+];
+var BAND=9;
+
+var row=new Uint8Array(COLS);
+for(var i=0;i<COLS;i++){row[i]=rnd()<0.5?1:0;}
+
+function at(r,x){return (x<0||x>=COLS)?0:r[x];}
+
+for(var y=0;y<ROWS;y++){
+  var rule=RULES[Math.floor(y/BAND)%RULES.length];
+  for(var x=0;x<COLS;x++){
+    if(!row[x])continue;
+    g.fillStyle=rule.col;
+    g.fillRect(x*CELL+1, TOP+y*CELL+1, CELL-2, CELL-2);
+  }
+  var next=new Uint8Array(COLS);
+  var bits=rule.n;
+  for(var x2=0;x2<COLS;x2++){
+    var k=(at(row,x2-1)<<2)|(row[x2]<<1)|at(row,x2+1);
+    next[x2]=(bits>>k)&1;
+  }
+  row=next;
+}
+</script>
+</body></html>

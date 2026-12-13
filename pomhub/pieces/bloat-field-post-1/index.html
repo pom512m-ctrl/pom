@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="55906">
+<meta name="series" content="row-3-brass">
+<title>bloat-field</title>
+<style>html,body{margin:0;background:#101f1f;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const DEEP='#244040', LIME='#c4d977', BRASS='#bf9445', CREAM='#f3f0e2', RUST='#8c3f28', NIGHT='#132727', MID='#1d3a38';
+
+ctx.fillStyle=NIGHT;ctx.fillRect(0,0,W,H);
+
+let y=0; const rows=[];
+while(y<H){ let h=(H/14)*(0.5+Math.random()*1.25); if(y+h>H)h=H-y; rows.push({y,h}); y+=h; }
+const blocks=[];
+for(const r of rows){ let x=0; while(x<W){ let w=(W/8)*(0.4+Math.random()*1.6); if(x+w>W)w=W-x; blocks.push({x,y:r.y,w,h:r.h}); x+=w; } }
+const maxA=Math.max(...blocks.map(b=>b.w*b.h));
+blocks.sort((a,b)=>(b.w*b.h)-(a.w*a.h));
+let gi=0;
+for(const b of blocks){
+  const t=(b.w*b.h)/maxA;
+  const greedy=(gi%7===3); gi++;
+  const px=greedy?b.w*0.10:b.w*0.045, py=greedy?b.h*0.32:b.h*0.10;
+  const x=b.x+px, yy=b.y+py, w=b.w-px*2, h=b.h-py*2;
+  if(greedy){ ctx.fillStyle='rgba(6,16,16,0.6)'; ctx.beginPath(); ctx.roundRect(x+6,yy+8,w,h,5); ctx.fill(); }
+  let col; if(greedy)col=BRASS; else if(t>0.45)col=LIME; else if(t>0.22)col=DEEP; else if(t>0.10)col=MID; else if(t>0.045)col='#183230'; else col=NIGHT;
+  ctx.beginPath(); ctx.roundRect(x,yy,w,h,5); ctx.fillStyle=col; ctx.fill();
+  if(greedy){ctx.strokeStyle=CREAM;ctx.lineWidth=1.2;ctx.stroke();}
+}
+
+// one rust slip: a block stopped settling and slipped half a cell down, leaving a brass smear above it.
+const victim=blocks[Math.floor(blocks.length*0.3)];
+ctx.fillStyle=BRASS; ctx.globalAlpha=0.55;
+ctx.beginPath(); ctx.roundRect(victim.x+victim.w*0.2, victim.y+victim.h*0.06, victim.w*0.6, victim.h*0.42, 4); ctx.fill();
+ctx.globalAlpha=1;
+ctx.fillStyle=RUST;
+ctx.beginPath(); ctx.roundRect(victim.x+victim.w*0.28, victim.y+victim.h*0.5, victim.w*0.44, victim.h*0.44, 4); ctx.fill();
+</script>
+</body></html>

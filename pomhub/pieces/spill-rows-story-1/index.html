@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="88042">
+<meta name="series" content="row-four-terraces">
+<meta name="viewport" content="width=1080,height=1920">
+<title>spill rows</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#0f1420;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 37, H = 51, CELL = 24;
+const X0 = (1080 - W * CELL) / 2;
+const Y0 = 240;
+
+const BG = '#0f1420';
+const C1 = '#2a2145';
+const C2 = '#4f7f6d';
+const C3 = '#d99a3b';
+const C4 = '#d9cfe8';
+
+ctx.fillStyle = BG;
+ctx.fillRect(0, 0, 1080, 1920);
+
+const n = new Int32Array(W * H);
+const tcount = new Int32Array(W * H);
+const idx = (r, c) => r * W + c;
+
+function topple() {
+  let moved = 0;
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      const i = idx(r, c);
+      if (n[i] < 4) continue;
+      const k = n[i] >> 2;
+      n[i] -= 4 * k;
+      tcount[i] += k;
+      moved += k;
+      const cr = r + 1;
+      if (cr < H) {
+        let a, b;
+        if (r % 2 === 0) { a = (c - 1 + W) % W; b = c; }
+        else             { a = c;              b = (c + 1) % W; }
+        n[idx(cr, a)] += 2 * k;
+        n[idx(cr, b)] += 2 * k;
+      }
+    }
+  }
+  return moved;
+}
+
+// drop sites: uneven loads, so the columns aren't copies of each other
+const sites = [4, 10, 17, 22, 28, 33];
+for (const s of sites) {
+  const load = 200 + Math.floor(Math.random() * 320);
+  for (let t = 0; t < load; t++) {
+    n[idx(0, s)] += 4;
+    let g = 0; while (topple() && g++ < 200);
+  }
+}
+let g = 0; while (topple() && g++ < 3000);
+
+const vals = [];
+for (let i = 0; i < tcount.length; i++) if (tcount[i] > 0) vals.push(tcount[i]);
+vals.sort((a, b) => a - b);
+const q1 = vals[Math.floor(0.25 * (vals.length - 1))];
+const q2 = vals[Math.floor(0.55 * (vals.length - 1))];
+const q3 = vals[Math.floor(0.82 * (vals.length - 1))];
+
+function colourFor(v) {
+  if (v === 0) return null;
+  if (v <= q1) return C1;
+  if (v <= q2) return C2;
+  if (v <= q3) return C3;
+  return C4;
+}
+
+const cx = c => X0 + (c + 0.5) * CELL;
+const cy = r => Y0 + (r + 0.5) * CELL;
+
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+
+for (let r = 0; r < H - 1; r++) {
+  for (let c = 0; c < W; c++) {
+    const v = tcount[idx(r, c)];
+    if (v === 0) continue;
+    const col = colourFor(v);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2 + Math.min(2.0, Math.log2(1 + v) * 0.35);
+    let a, b;
+    if (r % 2 === 0) { a = (c - 1 + W) % W; b = c; }
+    else             { a = c;              b = (c + 1) % W; }
+    ctx.beginPath();
+    ctx.moveTo(cx(c), cy(r));
+    ctx.lineTo(cx(a), cy(r + 1));
+    ctx.moveTo(cx(c), cy(r));
+    ctx.lineTo(cx(b), cy(r + 1));
+    ctx.stroke();
+  }
+}
+</script>
+</body>
+</html>

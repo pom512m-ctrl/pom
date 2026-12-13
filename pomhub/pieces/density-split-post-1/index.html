@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>body{margin:0;background:#1a2744;display:flex;align-items:center;justify-content:center;height:100vh}</style></head>
+<body>
+<canvas width="1080" height="1350"></canvas>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d');
+const W=1080,H=1350;
+ctx.fillStyle='#1a2744';ctx.fillRect(0,0,W,H);
+
+let s=77;
+function r(){s=(s*1664525+1013904223)&0xFFFFFFFF;return(s>>>0)/0xFFFFFFFF}
+
+// boundary: horizontal wave
+function bnd(x){return H*0.45+Math.sin(x*0.006)*50+Math.sin(x*0.015)*25}
+
+// upper: tight grid of small squares, cream
+const gap=18,sz=5;
+ctx.fillStyle='#f5e6d0';
+for(let y=gap;y<bnd(W/2)-10;y+=gap){
+  for(let x=gap;x<W-gap;x+=gap){
+    if(y<bnd(x)){
+      ctx.fillRect(x-sz/2,y-sz/2,sz,sz);
+    }
+  }
+}
+
+// lower: scattered large circles, rust
+ctx.fillStyle='#c45a3b';
+for(let i=0;i<60;i++){
+  const x=r()*W,y=bnd(x)+20+r()*(H-bnd(x)-40);
+  const rad=10+r()*22;
+  ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
+}
+
+// boundary: thin cream line, low alpha
+ctx.strokeStyle='#f5e6d0';ctx.lineWidth=1.5;ctx.globalAlpha=0.25;
+ctx.beginPath();
+for(let x=0;x<=W;x+=3){const y=bnd(x);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+ctx.stroke();ctx.globalAlpha=1;
+</script>
+</body>
+</html>

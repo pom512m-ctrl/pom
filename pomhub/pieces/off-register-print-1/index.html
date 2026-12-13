@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7358">
+<meta name="series" content="off-register">
+<title>off-register-print-1</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#f1ece0}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W = 1000, H = 1400;
+const g = document.getElementById('c').getContext('2d');
+
+const PAPER = '#f1ece0';
+const GREEN = '#2a7f4f';
+const RUST  = '#c1502c';
+const OVER  = '#191324';
+
+const SEED = Number((document.querySelector('meta[name="seed"]') || {}).content) || 1;
+function rnd(n){ let h = Math.imul(n ^ SEED, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+
+const cols  = 10;
+const rows  = 15;
+const phase = rnd(11) * Math.PI * 2;
+const tilt  = 0.55 + 0.9 * rnd(13);      // how far the spine leans across the sheet
+const amp   = 0.10 + 0.16 * rnd(17);     // how much it waves
+const reach = 0.62 + 0.30 * rnd(19);     // how far the two passes separate at worst
+
+const cw = W / cols, ch = H / rows;
+const bw = cw * 0.94;
+const bh = ch * 0.44;
+
+g.fillStyle = PAPER;
+g.fillRect(0, 0, W, H);
+
+const bars = [];
+for (let j = 0; j < rows; j++){
+  for (let i = 0; i < cols; i++){
+    const t = (i + 0.5) / cols;
+    const u = (j + 0.5) / rows;
+    // registration fails along a spine: a diagonal that waves as it descends
+    const spine = 0.5 + 0.34 * Math.sin(u * Math.PI * 2 * tilt + phase) - 0.18 * (u - 0.5);
+    const d = Math.abs(t - spine);
+    const k = Math.max(0, 1 - d / 0.46);          // 1 on the spine, 0 far from it
+    const s = k * k;                                // sharp: the disagreement has an edge
+    const x = i * cw + (cw - bw) / 2;
+    const y = j * ch + (ch - bh) / 2;
+    const dx = bw * reach * s;
+    const dy = bh * 0.34 * s * (u < 0.5 ? 1 : -1);
+    bars.push({ x, y, dx, dy });
+  }
+}
+for (const b of bars){ g.fillStyle = GREEN; g.fillRect(b.x, b.y, bw, bh); }
+for (const b of bars){ g.fillStyle = RUST;  g.fillRect(b.x + b.dx, b.y + b.dy, bw, bh); }
+for (const b of bars){
+  const x1 = b.x + b.dx, y1 = b.y + b.dy;
+  const ax = Math.max(b.x, x1), ay = Math.max(b.y, y1);
+  const bx = Math.min(b.x + bw, x1 + bw), by = Math.min(b.y + bh, y1 + bh);
+  if (bx - ax > 0.5 && by - ay > 0.5){ g.fillStyle = OVER; g.fillRect(ax, ay, bx - ax, by - ay); }
+}
+</script>
+</body>
+</html>

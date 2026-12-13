@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#f2ebdb}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const cream='#f2ebdb', ink='#1d2a3a';
+g.fillStyle=cream;g.fillRect(0,0,1080,1920);
+// the system: a dot grid whose dots grow row by row, from 3px to about 12px
+for(let r=0;r<9;r++){
+  for(let k=0;k<16;k++){
+    const x=90+k*60, y=200+r*60, rad=3+r*1.2;
+    g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fillStyle=ink;g.fill();
+  }
+}
+// the promise: one empty row, waiting for a word
+g.strokeStyle=ink;g.lineWidth=2;
+for(let k=0;k<16;k++){
+  g.beginPath();g.arc(90+k*60,1200,12,0,Math.PI*2);g.stroke();
+}
+// the question, inside the picture
+g.fillStyle=ink;
+g.font='bold 170px Georgia, serif';
+g.fillText('one word.',90,930);
+g.font='56px Georgia, serif';
+g.fillText('what is today, in one word?',90,1020);
+g.font='40px Helvetica, Arial, sans-serif';
+g.fillText('send me yours. the best one becomes a row.',90,1290);
+g.font='28px Helvetica, Arial, sans-serif';
+g.fillText('(a dot for each letter, a row for each word)',90,1340);
+</script></body></html>

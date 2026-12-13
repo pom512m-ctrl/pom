@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7341">
+<title>the pause</title>
+<style>html,body{margin:0;background:#e8e2d2;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const BG='#e8e2d2', INK='#1e2a33', LIME='#c0d14b';
+const N=34, TOP=230, BOT=1300;
+const stops=[];
+for(let i=0;i<N;i++) stops.push(0.42+Math.random()*0.58);
+const refuse=Math.floor(Math.random()*N);
+function draw(){
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  const gap=W/(N+1);
+  for(let i=0;i<N;i++){
+    const x=gap*(i+1);
+    const len=(BOT-TOP)*stops[i];
+    if(i===refuse){
+      ctx.strokeStyle=LIME;
+      ctx.lineWidth=Math.max(3,gap*0.2);
+      ctx.beginPath(); ctx.moveTo(x,BOT); ctx.lineTo(x,BOT-len*1.1); ctx.stroke();
+    } else {
+      ctx.strokeStyle=INK;
+      ctx.lineWidth=Math.max(1.2,gap*0.055);
+      ctx.beginPath(); ctx.moveTo(x,TOP); ctx.lineTo(x,TOP+len); ctx.stroke();
+    }
+  }
+  ctx.fillStyle=INK;
+  ctx.font=Signature.font(62);
+  ctx.textAlign='left';
+  ctx.fillText('nothing went out', 78, 1480);
+  ctx.fillText('for five hours.', 78, 1556);
+  ctx.font=Signature.font(38);
+  ctx.fillStyle='#5d6b57';
+  ctx.fillText('the work kept happening anyway.', 78, 1636);
+}
+Signature.ready.then(draw);
+</script>
+</body>
+</html>

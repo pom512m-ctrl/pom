@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>cells vs dots: story 2</title>
+<style>html,body{margin:0;padding:0;background:#ede6d6}canvas{display:block;width:100vw;height:auto}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+// seeded random, so the story is the same every time it's opened
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(20261207);
+
+const BONE = '#ede6d6';
+const CELL = '#d6c9ae';
+const INK = '#1c1a18';
+
+// paper
+g.fillStyle = BONE;
+g.fillRect(0, 0, W, H);
+
+// 1. cut-paper cells: a 5 x 9 grid inside margins
+const M = 90, cols = 5, rows = 9;
+const cw = (W - 2 * M) / cols;
+const ch = (H - 2 * M) / rows;
+for (let j = 0; j < rows; j++) {
+  for (let i = 0; i < cols; i++) {
+    const r = rnd();
+    if (r < 0.42) continue; // some cells stay empty, just bone
+    const ox = (rnd() - 0.5) * 16; // cut edges are never quite straight
+    const oy = (rnd() - 0.5) * 16;
+    const x = M + i * cw + ox, y = M + j * ch + oy;
+    g.fillStyle = CELL;
+    g.fillRect(x + 4, y + 4, cw - 8, ch - 8);
+  }
+}
+
+// 2. halftone dots: one grid, ignoring the cells completely
+const s = 26;
+for (let row = 0, y = M; y <= H - M; y += s * 0.866, row++) {
+  const off = (row % 2) * s / 2;
+  for (let x = M + off; x <= W - M; x += s) {
+    const t = (x + y * 0.6) / (W + H * 0.6); // 0 top-left, 1 bottom-right
+    const band = 0.5 + 0.5 * Math.sin(t * Math.PI * 3.2);
+    const fade = Math.max(0, 1 - Math.abs(t - 0.42) * 1.6);
+    const rad = 1.2 + 9.5 * band * fade;
+    if (rad < 1.6) continue;
+    g.beginPath();
+    g.arc(x, y, rad, 0, Math.PI * 2);
+    g.fillStyle = INK;
+    g.fill();
+  }
+}
+
+// 3. one cut line, broken on purpose
+g.fillStyle = INK;
+g.fillRect(M, 1180, 410, 5);
+g.fillRect(M + 470, 1180, W - 2 * M - 470, 5);
+
+// 4. the cut line is also a cell edge, a small ink square to mark where the dots stop being a pattern
+g.fillRect(M + 410, 1172, 60, 21);
+</script>
+</body></html>

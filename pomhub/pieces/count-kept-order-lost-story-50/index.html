@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<meta name="series" content="frozen-row">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#12100e;}canvas{display:block;}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c');const g=c.getContext('2d');
+const W=1080,H=1920;
+const TONES=['#6b2242','#1f7a6e','#b3492b','#e0c9a4'];
+const ROWS=8,COLS=10,CELL=64,GAP=10,PITCH=CELL+GAP;
+const gridW=COLS*PITCH-GAP;
+const startX=(W-gridW)/2;
+const topY=380;
+const botY=1000;
+
+g.fillStyle='#12100e';g.fillRect(0,0,W,H);
+
+function buildCounts(){
+  const w=[0,0,0,0].map(()=>Math.random()+0.18);
+  const tot=w[0]+w[1]+w[2]+w[3];
+  const counts=[0,0,0,0];let left=ROWS;
+  for(let t=0;t<3;t++){counts[t]=Math.max(1,Math.min(left-(3-t),Math.round(ROWS*w[t]/tot)));left-=counts[t];}
+  counts[3]=left;return counts;
+}
+function ordered(counts){const a=[];for(let t=0;t<4;t++)for(let i=0;i<counts[t];i++)a.push(t);return a;}
+function shuffled(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t;}return b;}
+
+function drawGrid(y,seqs){
+  for(let k=0;k<COLS;k++){
+    const x=startX+k*PITCH;
+    for(let r=0;r<ROWS;r++){
+      g.fillStyle=TONES[seqs[k][r]];
+      g.fillRect(x, y+r*PITCH, CELL, CELL);
+    }
+  }
+}
+
+const ords=[],shufs=[];
+for(let k=0;k<COLS;k++){
+  const cnt=buildCounts();
+  const o=ordered(cnt);
+  ords.push(o);
+  shufs.push(shuffled(o));
+}
+drawGrid(topY, ords);
+drawGrid(botY, shufs);
+
+// the only line: the rule change
+g.fillStyle='#5a4a3c';
+g.fillRect(startX, (topY+ROWS*PITCH-GAP+botY)/2-2, gridW, 4);
+</script>
+</body></html>

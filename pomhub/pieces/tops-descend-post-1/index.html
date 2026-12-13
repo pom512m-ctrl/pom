@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#f2ead8}canvas{display:block;width:1080px;height:1350px}</style></head><body><canvas id="c" width="1080" height="1350"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f2ead8';x.fillRect(0,0,1080,1350);
+const cols=14,m=90,cw=(1080-2*m)/cols,base=1180,step=44,mh=26;
+for(let i=0;i<cols;i++){
+  const t=i/(cols-1);
+  const n=Math.round(22*(1-t)+1*t);
+  const cx=m+i*cw+cw/2;
+  for(let k=0;k<n;k++){
+    const y=base-k*step-mh;
+    x.fillStyle=(k===n-1)?'#c9962b':'#1d2a24';
+    x.fillRect(cx-cw*0.25,y,cw*0.5,mh);
+  }
+}
+</script></body></html>

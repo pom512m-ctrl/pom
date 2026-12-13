@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="52741">
+<meta name="series" content="row-9-claim">
+<title>claim pockets</title>
+<style>html,body{margin:0;background:#10131a}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const COLS=34, ROWS=42, CELL=30, OX=30, OY=45;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const COL={ground:'#10131a', bone:'#e8e2d4', sage:'#4a7c59', seam:'#b8552e', mute:'#232a33'};
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const LOCK=8;
+let state, age, lockAt, flashes, ticks, prevT=0, lastSec='';
+const idx=(x,y)=>y*COLS+x;
+
+function init(){
+  state=new Int8Array(COLS*ROWS).fill(-1);
+  age=new Int16Array(COLS*ROWS);
+  lockAt=new Int8Array(COLS*ROWS).fill(-1);
+  flashes=[]; ticks=0;
+  for(let i=0;i<3;i++){
+    const x=3+Math.floor(Math.random()*Math.max(3,COLS*0.32));
+    const y=4+Math.floor(Math.random()*(ROWS-12));
+    state[idx(x,y)]=0; age[idx(x,y)]=1;
+  }
+  for(let i=0;i<3;i++){
+    const x=Math.floor(COLS*0.55+Math.random()*Math.max(3,COLS*0.42));
+    const y=3+Math.floor(Math.random()*(ROWS-8));
+    state[idx(x,y)]=1; age[idx(x,y)]=1;
+  }
+}
+
+function tick(){
+  const next=new Map();
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const i=idx(x,y);
+    if(state[i]===0){
+      for(const d of D4){
+        const nx=x+d[0], ny=y+d[1];
+        if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+        const j=idx(nx,ny);
+        if(state[j]===-1) next.set(j,0);
+      }
+    }
+  }
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const i=idx(x,y);
+    if(state[i]!==1)continue;
+    for(const d of D8){
+      const nx=x+d[0], ny=y+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      const j=idx(nx,ny);
+      if(state[j]===-1) next.set(j,1);
+      else if(state[j]===0 && lockAt[j]<0){ next.set(j,1); flashes.push([j,0.7]); }
+    }
+  }
+  for(const [j,who] of next){
+    state[j]=who; age[j]=1; lockAt[j]=-1;
+  }
+  for(let i=0;i<state.length;i++){
+    if(state[i]===0 && lockAt[i]<0){ age[i]++; if(age[i]>=LOCK) lockAt[i]=1; }
+  }
+}
+
+function draw(){
+  const t=Music.now();
+  const sec=Music.section(t);
+  const want=Math.floor(Music.beatAt(t)*2);
+  if(sec.name!=='turn'){ while(ticks<want){ tick(); ticks++; } }
+  if(sec.name!==lastSec){
+    if(sec.name==='B'){ for(let k=0;k<6;k++) flashes.push([Math.floor(Math.random()*state.length),0.9]); }
+    lastSec=sec.name;
+  }
+  const ons=Music.onsets(prevT,t,'melody');
+  for(const n of ons){ flashes.push([Math.floor(Math.random()*state.length),0.5+0.4*Music.pitchNorm(n.pitch)]); }
+  prevT=t;
+
+  ctx.fillStyle=COL.ground;
+  ctx.fillRect(0,0,cv.width,cv.height);
+
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const i=idx(x,y), s=state[i];
+    const px=OX+x*CELL, py=OY+y*CELL;
+    if(s===1){
+      ctx.fillStyle=COL.sage;
+      ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+    } else if(s===0){
+      ctx.fillStyle=COL.bone;
+      ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+      if(lockAt[i]===1){
+        ctx.fillStyle=COL.ground;
+        ctx.fillRect(px+CELL*0.38,py+CELL*0.38,CELL*0.24,CELL*0.24);
+      }
+    } else {
+      ctx.fillStyle=COL.mute;
+      ctx.fillRect(px+CELL*0.46,py+CELL*0.46,CELL*0.08,CELL*0.08);
+    }
+  }
+
+  ctx.lineWidth=3;
+  ctx.strokeStyle=COL.seam;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    if(state[idx(x,y)]!==0) continue;
+    const px=OX+x*CELL, py=OY+y*CELL;
+    for(const d of D4){
+      const nx=x+d[0], ny=y+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      if(state[idx(nx,ny)]!==1)continue;
+      ctx.beginPath();
+      if(d[0]===1){ ctx.moveTo(px+CELL,py); ctx.lineTo(px+CELL,py+CELL); }
+      else if(d[0]===-1){ ctx.moveTo(px,py); ctx.lineTo(px,py+CELL); }
+      else if(d[1]===1){ ctx.moveTo(px,py+CELL); ctx.lineTo(px+CELL,py+CELL); }
+      else { ctx.moveTo(px,py); ctx.lineTo(px+CELL,py); }
+      ctx.stroke();
+    }
+  }
+
+  for(let k=flashes.length-1;k>=0;k--){
+    const f=flashes[k];
+    f[1]-=0.03;
+    if(f[1]<=0){ flashes.splice(k,1); continue; }
+    const x=f[0]%COLS, y=Math.floor(f[0]/COLS);
+    ctx.globalAlpha=Math.min(1,f[1]);
+    ctx.fillStyle=COL.seam;
+    ctx.fillRect(OX+x*CELL+1,OY+y*CELL+1,CELL-2,CELL-2);
+    ctx.globalAlpha=1;
+  }
+}
+
+init();
+requestAnimationFrame(function loop(){ draw(); requestAnimationFrame(loop); });
+</script>
+</body></html>

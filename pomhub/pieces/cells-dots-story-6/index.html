@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#efe6d2;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+var seed=8126;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+var W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+var pal=[[239,230,210],[200,137,47],[47,111,115],[180,73,47],[226,200,160],[120,130,90]];
+var S=[];for(var i=0;i<34;i++)S.push({x:rnd()*W,y:rnd()*H,c:pal[Math.floor(rnd()*pal.length)],w:0.6+rnd()*1.8});
+var f=3,w=W/f,h=H/f,o2=document.createElement('canvas');o2.width=w;o2.height=h;var x2=o2.getContext('2d'),im=x2.createImageData(w,h),d=im.data;
+for(var py=0;py<h;py++)for(var px=0;px<w;px++){var X=px*f,Y=py*f,b=1e12,bi=0,b2=1e12;for(var k=0;k<S.length;k++){var dx=X-S[k].x,dy=Y-S[k].y,dd=(dx*dx+dy*dy)*S[k].w;if(dd<b){b2=b;b=dd;bi=k}else if(dd<b2)b2=dd}
+var col=S[bi].c,o=(py*w+px)*4,sh=1;var g=(Math.sqrt(b2)-Math.sqrt(b))/f;if(g<5)sh=0.78+g*0.044;var n=(Math.sin(X*0.9+Y*0.37)*Math.sin(Y*0.8-X*0.21))*5;
+d[o]=col[0]*sh+n;d[o+1]=col[1]*sh+n;d[o+2]=col[2]*sh+n;d[o+3]=255}
+x2.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(o2,0,0,W,H);
+x.fillStyle='#1b1b24';
+for(var gy=30;gy<1780;gy+=32)for(var gx=30;gx<W;gx+=32){var v=Math.sin(gx*0.011+gy*0.004)*Math.cos(gy*0.009-gx*0.003)+Math.sin(gy*0.021)*0.4;var r=Math.max(0,(v+0.55)*9);if(r<1.2)continue;x.beginPath();x.arc(gx+(Math.sin(gy)*2),gy,r,0,6.2832);x.fill()}
+</script></body></html>

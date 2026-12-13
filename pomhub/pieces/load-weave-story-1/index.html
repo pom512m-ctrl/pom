@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<meta name="series" content="load-bearing">
+<title>load-weave-story-1</title>
+<style>html,body{margin:0;background:#0b0910}canvas{display:block}</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const c=document.querySelector('canvas'), g=c.getContext('2d');
+const W=1080,H=1920;
+const INK='#0b0910', LIME='#c9d94b', VIOLET='#6a4fbf', PALE='#dfe6f0';
+g.fillStyle=INK; g.fillRect(0,0,W,H);
+
+const yTop=110, yBot=1810;
+const N=29, space=32;
+const x0=W/2-(N-1)*space/2;
+
+const ties=[];
+const nT=26;
+for(let j=0;j<nT;j++){
+  const yy=yTop+(yBot-yTop)*((j+0.5)/nT)+(Math.random()-0.5)*30;
+  ties.push({y:yy, s:0.6+Math.random()*1.8});
+}
+
+function pull(xi,y){
+  let d=0;
+  for(const t of ties){
+    const dy=(y-t.y)/120;
+    d += t.s*Math.exp(-dy*dy)*(W/2-xi)*0.05;
+  }
+  return d;
+}
+
+for(const t of ties){
+  for(let k=0;k<6;k++){
+    const yy=t.y+(k-2.5)*7;
+    const a=x0+pull(x0,yy), b=x0+(N-1)*space+pull(x0+(N-1)*space,yy);
+    g.strokeStyle=VIOLET;
+    g.globalAlpha=0.05+0.16*Math.min(1,t.s);
+    g.lineWidth=1+1.6*Math.min(1,t.s);
+    g.beginPath(); g.moveTo(a,yy); g.lineTo(b,yy); g.stroke();
+  }
+}
+g.globalAlpha=1;
+
+for(let i=0;i<N;i++){
+  const xi=x0+i*space;
+  const limit=60+Math.random()*120;
+  g.lineWidth=4.2;
+  g.strokeStyle = (i%5===2)?LIME : ((i%7===3)?VIOLET:PALE);
+  g.globalAlpha=0.95;
+  let drawing=false;
+  for(let y=yTop;y<=yBot;y+=6){
+    const p=pull(xi,y);
+    const x=xi+p;
+    if(Math.abs(p)<limit){
+      if(!drawing){ g.beginPath(); g.moveTo(x,y); drawing=true; }
+      else g.lineTo(x,y);
+    } else if(drawing){ g.stroke(); drawing=false; }
+  }
+  if(drawing) g.stroke();
+}
+g.globalAlpha=1;
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="771402">
+<meta name="series" content="echo-fan">
+<style>html,body{margin:0;background:#0b1220;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+ctx.fillStyle = '#0b1220';
+ctx.fillRect(0, 0, W, H);
+
+const cols = ['#7fd08a', '#c9e8d2', '#eae2d0', '#ee7b39', '#d14b76'];
+const N = 46;
+const ox = W / 2, oy = H - 300;
+
+for (let i = 0; i < N; i++) {
+  const t = i / (N - 1);
+  const bow = (t - 0.5) * 2;
+  const bx = ox + Math.sin(bow * Math.PI) * 300;
+  const by = oy - (1 - bow * bow) * 150;
+  let ang = -1.15 + 2.3 * t + (Math.random() - 0.5) * 0.04;
+  const decay = 0.64 + Math.random() * 0.18;
+  let len = 110 + Math.random() * 130;
+  let x = bx, y = by;
+  let last = [x, y];
+  for (let k = 0; k < 28; k++) {
+    if (len < 2) break;
+    const dx = Math.sin(ang), dy = -Math.cos(ang);
+    const x2 = x + dx * len, y2 = y + dy * len;
+    const ci = Math.min(cols.length - 1, Math.floor(k / 5));
+    ctx.strokeStyle = cols[ci];
+    ctx.globalAlpha = 0.92 - k * 0.022;
+    ctx.lineWidth = 1 + 4 * Math.pow(decay, k);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    x = x2; y = y2;
+    last = [x, y];
+    ang += (Math.random() - 0.5) * 0.06;
+    len *= decay;
+  }
+  if (i % 3 === 0) {
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#d14b76';
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

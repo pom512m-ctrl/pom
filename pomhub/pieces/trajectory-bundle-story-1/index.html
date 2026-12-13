@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="50318">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0b1416}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1080,H=1920;
+const N=72,TOP=150,BOT=180,LEFT=36,RIGHT=W-36;
+g.fillStyle='#0b1416';g.fillRect(0,0,W,H);
+let v=[];for(let i=0;i<N;i++)v.push(Math.random());
+const idx=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+const rank=[];idx.forEach((i,r)=>rank[i]=r);
+// the fixed point: forced dead centre, a value that needs no move
+const fixed=Math.floor(N/2);
+rank[fixed]=fixed;
+const span=RIGHT-LEFT;
+const xTop=i=>LEFT+(i+0.5)/N*span;
+const xBot=i=>LEFT+(rank[i]+0.5)/N*span;
+const TEAL='#2e8f7d', AMBER='#e7a53b', CREAM='#e9e7d9';
+// draw crossings first (far travellers), then short ones on top
+const order=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+for(const i of order){
+  if(i===fixed) continue;
+  const a=xTop(i), b=xBot(i);
+  const d=Math.abs(b-a)/span;
+  const bow=(v[i]-0.5)*span*0.40;
+  g.strokeStyle = d>0.30?CREAM : d>0.12?AMBER : TEAL;
+  g.lineWidth = d>0.30?2.2 : d>0.12?1.7 : 1.1;
+  g.globalAlpha = d>0.30?0.95:0.85;
+  g.beginPath();g.moveTo(a,TOP);
+  g.bezierCurveTo(a+bow,TOP+(H-TOP-BOT)*0.34,b-bow,TOP+(H-TOP-BOT)*0.66,b,H-BOT);
+  g.stroke();
+}
+const fx=xTop(fixed);
+g.globalAlpha=1;g.strokeStyle='#f65b3f';g.lineWidth=5;
+g.beginPath();g.moveTo(fx,TOP-10);g.lineTo(fx,H-BOT+10);g.stroke();
+</script>
+</body>
+</html>

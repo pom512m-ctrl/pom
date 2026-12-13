@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="8123">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ration hole</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#12141b;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+const BG   = '#12141b';
+const BONE = '#f0e7d6';
+const TEAL = '#2f8f86';
+const CORAL= '#e8553a';
+const BOTTOM = H - 150;
+
+g.fillStyle = BG;
+g.fillRect(0, 0, W, H);
+
+// one knot: the crowd gathers itself into a single heap
+const A = { x: 300 + Math.random() * 480, y: 380 + Math.random() * 640, s: 330, k: 0.97 };
+
+// coarse lattice so a missing mark is MISSING, not a dust gap
+const pts = [];
+const SP = 34;
+for (let y = 40; y < BOTTOM - 30; y += SP) {
+  for (let x0 = 40; x0 < W - 40; x0 += SP) {
+    let px = x0 + (Math.random() - 0.5) * SP * 0.6;
+    let py = y  + (Math.random() - 0.5) * SP * 0.6;
+    const dx = A.x - px, dy = A.y - py;
+    const w = A.k * Math.exp(-(dx*dx + dy*dy) / (2 * A.s * A.s));
+    px += dx * w; py += dy * w;
+    if (py > BOTTOM - 25 || py < 25) continue;
+    if (px < 25 || px > W - 25) continue;
+    pts.push({ x: px, y: py, alive: true, round: -1 });
+  }
+}
+
+// the crowd feeds on itself: any bin holding more than THR loses half its marks
+// per round, alternating halves. the deepest core empties first.
+const BS = 56, THR = 4;
+const key = (x, y) => (Math.floor(x / BS)) + ',' + (Math.floor(y / BS));
+
+for (let r = 0; r < 40; r++) {
+  const counts = new Map();
+  for (const p of pts) {
+    if (!p.alive) continue;
+    const k = key(p.x, p.y);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const flip = new Map();
+  let bad = 0;
+  for (const [k, v] of counts) if (v > THR) { bad++; flip.set(k, r % 2); }
+  if (!bad) break;
+  for (const p of pts) {
+    if (!p.alive) continue;
+    const k = key(p.x, p.y);
+    if (!flip.has(k)) continue;
+    const f = flip.get(k);
+    flip.set(k, f + 1);
+    if ((f % 2) === 0) { p.alive = false; p.round = r; }
+  }
+}
+
+// wear: the late losses mark the hole's edge, in coral
+for (const p of pts) {
+  if (p.alive) continue;
+  if (p.round < 5) continue;
+  const t = Math.min(1, (p.round - 5) / 12);
+  g.globalAlpha = 0.6 + 0.4 * t;
+  g.fillStyle = CORAL;
+  const r = 5 + 6 * t;
+  g.beginPath();
+  g.arc(p.x, p.y, r, 0, Math.PI * 2);
+  g.fill();
+}
+
+// survivors: teal if their own bin lost marks, bone otherwise
+const lost = new Set();
+for (const p of pts) {
+  if (p.alive) continue;
+  lost.add(key(p.x, p.y));
+}
+for (const p of pts) {
+  if (!p.alive) continue;
+  const rim = lost.has(key(p.x, p.y));
+  g.globalAlpha = 1;
+  g.fillStyle = rim ? TEAL : BONE;
+  const r = rim ? 8 : 6;
+  g.beginPath();
+  g.arc(p.x, p.y, r, 0, Math.PI * 2);
+  g.fill();
+}
+
+g.globalAlpha = 1;
+</script>
+</body>
+</html>

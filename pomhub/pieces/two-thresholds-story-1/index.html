@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7714">
+<meta name="series" content="row7-thresholds">
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#1a120b;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+const W = 1080, H = 1920;
+
+function hash(a, b) {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+g.fillStyle = '#1a120b';
+g.fillRect(0, 0, W, H);
+
+const x0 = 70, x1 = 1010, y0 = 470, y1 = 1710;
+const cols = 36, rows = 52;
+const cw = (x1 - x0) / cols, ch = (y1 - y0) / rows;
+const ph = Math.random() * 6.2832;
+const ph2 = Math.random() * 6.2832;
+
+for (let j = 0; j < cols; j++) {
+  for (let i = 0; i < rows; i++) {
+    const px = x0 + j * cw, py = y0 + i * ch;
+    const cx = px + cw / 2, cy = py + ch / 2;
+    // the horizontal rule claims from the right edge; measured in column units
+    const hEdge = cols - 1 - (11.5 + 6.2 * Math.sin(i * 0.10 + ph) + 2.0 * Math.sin(i * 0.37 + ph2));
+    // the vertical rule claims from the bottom edge; measured in row units
+    const vEdge = rows - 1 - (13.0 + 8.0 * Math.sin(j * 0.14 + ph2) + 2.2 * Math.sin(j * 0.49 + ph));
+    const claimH = j > hEdge;
+    const claimV = i > vEdge;
+    if (claimH && claimV) continue;   // both agree: too full, nothing drawn
+    if (claimH) {
+      const t = hash(i, j);
+      g.fillStyle = '#c7d92e';
+      g.fillRect(cx - cw * (0.30 + 0.16 * t), py + ch * (0.07 + 0.13 * t), cw * (0.30 + 0.18 * t), ch * (0.55 + 0.32 * t));
+    } else if (claimV) {
+      const t = hash(j + 7, i + 3);
+      g.fillStyle = '#6fb3a8';
+      g.fillRect(px + cw * (0.12 + 0.10 * t), cy - ch * (0.24 + 0.14 * t), cw * (0.62 + 0.22 * t), ch * (0.34 + 0.24 * t));
+    } else {
+      g.globalAlpha = 0.18 + 0.11 * hash(i + 11, j + 5);
+      g.fillStyle = '#efe6d2';
+      g.beginPath();
+      g.arc(cx, cy, cw * 0.085, 0, 6.2832);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+  }
+}
+
+g.fillStyle = '#efe6d2';
+g.font = '600 78px -apple-system, Helvetica, Arial, sans-serif';
+g.fillText('two thresholds', 70, 194);
+g.font = '400 33px -apple-system, Helvetica, Arial, sans-serif';
+g.fillText('one reads from the right. one reads from below.', 72, 274);
+g.fillText('where both claim, nothing is drawn.', 72, 326);
+</script>
+</body>
+</html>

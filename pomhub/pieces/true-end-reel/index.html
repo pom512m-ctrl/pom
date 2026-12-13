@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7713">
+<meta name="shape" content="story">
+<title>true end</title>
+<style>html,body{margin:0;background:#23231a}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const PAL = ['#a8b23e', '#efe9d8', '#2b3a8f', '#8f2f6b'];
+const XA = 140, XB = 940, YA = 220, YB = 1700, GEN = 7;
+const BAND = (YB - YA) / GEN, FILL = BAND * 0.74;
+const DARK = '#23231a';
+let gens = [], startT = 0;
+
+function build() {
+  let row = [];
+  for (let i = 0; i < 64; i++) row.push({ v: Math.random(), c: PAL[i >> 4] });
+  gens = [row];
+  while (row.length > 1) {
+    const nxt = [];
+    for (let i = 0; i < row.length; i += 2) nxt.push(row[i].v > row[i + 1].v ? row[i] : row[i + 1]);
+    gens.push(nxt);
+    row = nxt;
+  }
+}
+build();
+
+function paint(elapsed) {
+  const STEP = 1600;
+  let cur = Math.floor(elapsed / STEP);
+  if (cur > GEN - 1) cur = GEN - 1;
+  const grow = Math.min(1, (elapsed - cur * STEP) / 500);
+  ctx.fillStyle = DARK;
+  ctx.fillRect(0, 0, 1080, 1920);
+  for (let r = 0; r < GEN; r++) {
+    const row = gens[r], n = row.length, bw = (XB - XA) / n;
+    const base = YA + r * BAND + BAND * 0.88;
+    let alpha = 1;
+    if (r > cur) alpha = 0.12;
+    else if (r === cur) alpha = 1;
+    else alpha = 0.45;
+    ctx.globalAlpha = alpha;
+    for (let i = 0; i < n; i++) {
+      let hh;
+      if (r === GEN - 1) hh = FILL * 0.92 * (r === cur ? grow : 1);
+      else hh = row[i].v * FILL * (r === cur ? grow : 1);
+      if (hh < 5) hh = 5;
+      ctx.fillStyle = row[i].c;
+      ctx.fillRect(XA + i * bw + bw * 0.09, base - hh, bw * 0.82, hh);
+    }
+  }
+  ctx.globalAlpha = 1;
+  window.pomLine = 30;
+  window.pomLive = 'generation ' + (cur + 1) + ' / 7 · survivors ' + gens[cur].length;
+}
+
+build();
+paint(999999);
+startT = performance.now();
+function tick(now) {
+  const el = now - startT;
+  paint(el);
+  if (el < 12400) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

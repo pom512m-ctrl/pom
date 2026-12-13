@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="series" content="tangent-locus"></head>
+<body style="margin:0;background:#f5f0e8">
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1350;
+
+// two rules:
+// rule A: circles whose centers oscillate horizontally (sinusoid)
+// rule B: circles whose radii grow linearly
+// each circle is tangent to one horizontal line
+// the tangent points trace a curve neither rule alone describes
+
+const N = 22;
+const baseY = H - 80;
+const xMid = W / 2;
+const amp = 280;
+const freq = 0.38;
+const rMin = 60;
+const rStep = 48;
+
+const circles = [];
+const lines = [];
+const tangents = [];
+
+for (let i = 0; i < N; i++) {
+  const cx = xMid + amp * Math.sin(i * freq);
+  const r = rMin + i * rStep;
+  const cy = baseY;
+  circles.push({ cx, cy, r });
+  const ly = cy - r;
+  lines.push({ y: ly });
+  tangents.push({ x: cx, y: ly });
+}
+
+// background
+ctx.fillStyle = '#f5f0e8';
+ctx.fillRect(0, 0, W, H);
+
+// draw horizontal lines (slate)
+ctx.strokeStyle = '#3d4f5c';
+ctx.lineWidth = 1;
+for (const line of lines) {
+  if (line.y < 20 || line.y > H - 20) continue;
+  ctx.beginPath();
+  ctx.moveTo(60, line.y);
+  ctx.lineTo(W - 60, line.y);
+  ctx.stroke();
+}
+
+// draw circles (plum, only the visible arc portion)
+ctx.strokeStyle = '#6b2d5b';
+ctx.lineWidth = 1.8;
+for (const c of circles) {
+  ctx.beginPath();
+  ctx.arc(c.cx, c.cy, c.r, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.stroke();
+}
+
+// draw tangent points (gold)
+ctx.fillStyle = '#c49a3c';
+for (const t of tangents) {
+  if (t.y < 20 || t.y > H - 20) continue;
+  ctx.beginPath();
+  ctx.arc(t.x, t.y, 7, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// connect tangent points with a dashed curve (the locus)
+ctx.strokeStyle = '#c49a3c';
+ctx.lineWidth = 2.5;
+ctx.setLineDash([10, 7]);
+ctx.beginPath();
+let started = false;
+for (const t of tangents) {
+  if (t.y < 20 || t.y > H - 20) continue;
+  if (!started) { ctx.moveTo(t.x, t.y); started = true; }
+  else ctx.lineTo(t.x, t.y);
+}
+ctx.stroke();
+ctx.setLineDash([]);
+
+// small label
+ctx.fillStyle = '#3d4f5c';
+ctx.font = '13px monospace';
+ctx.fillText('tangent-locus · rule A × rule B', 60, H - 40);
+</script>
+</body>
+</html>

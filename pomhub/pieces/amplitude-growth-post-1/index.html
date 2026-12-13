@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="amplitude-growth">
+<style>*{margin:0;padding:0}body{background:#f5f0e8;display:flex;align-items:center;justify-content:center;width:1080px;height:1350px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+const W=1080,H=1350;
+
+const bg='#f5f0e8';
+const colors=['#2eb3a1','#a2ab5e','#bca95b'];
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+const cols=45;
+const rows=56;
+const dx=W/cols;
+const dy=H/rows;
+const baseLen=Math.min(dx,dy)*0.65;
+
+for(let r=0;r<rows;r++){
+  const t=r/(rows-1);
+  const amp=t*Math.PI*0.85;
+  const freq=2.5+t*6;
+  for(let c=0;c<cols;c++){
+    const x=(c+0.5)*dx;
+    const y=(r+0.5)*dy;
+    const phase=(c/cols)*Math.PI*2*freq;
+    const angle=Math.sin(phase)*amp;
+    const len=baseLen*(1-0.3*Math.abs(Math.sin(angle)));
+    const ci=(r+c)%colors.length;
+    ctx.strokeStyle=colors[ci];
+    ctx.lineWidth=1.2+t*2.2;
+    ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(x-Math.cos(angle)*len/2,y-Math.sin(angle)*len/2);
+    ctx.lineTo(x+Math.cos(angle)*len/2,y+Math.sin(angle)*len/2);
+    ctx.stroke();
+  }
+}
+</script>
+</body>
+</html>

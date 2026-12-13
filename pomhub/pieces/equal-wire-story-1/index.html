@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="9667">
+<style>html,body{margin:0;background:#dfe6da;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+ctx.fillStyle = '#dfe6da';
+ctx.fillRect(0, 0, W, H);
+
+// every wire is issued the same ink: 1500 of length. no more, no less.
+// it can spend that ink climbing or swinging. that is the only choice it has.
+// they are laid out left to right by how much they swing, so the top edge
+// falls by itself. nothing is drawn over it. the height is the rule.
+const N = 74;
+const STEP = 10;
+const STEPS = 150;
+const baseY = 1780;
+const x0 = 70, x1 = W - 70;
+const slot = (x1 - x0) / (N - 1);
+
+const wires = [];
+for (let i = 0; i < N; i++) {
+  const s = Math.pow(Math.random(), 1.5);
+  const amp = 2 + 26 * s;
+  const ph = Math.random() * Math.PI * 2;
+  const w = Math.random() * 0.35 + 0.06;
+  let x = 0, y = baseY;
+  const pts = [[x, y]];
+  for (let k = 0; k < STEPS; k++) {
+    const lat = Math.cos(ph + k * w) * amp * 0.08;
+    const up = Math.sqrt(Math.max(1, STEP * STEP - lat * lat));
+    x += lat;
+    y -= up;
+    pts.push([x, y]);
+  }
+  wires.push({ pts, swing: amp });
+}
+
+wires.sort((p, q) => p.swing - q.swing);
+wires.forEach((w, i) => {
+  const dx = x0 + slot * i;
+  for (const p of w.pts) p[0] += dx;
+});
+
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+ctx.lineWidth = 1.6;
+ctx.strokeStyle = '#0e1a2b';
+ctx.globalAlpha = 0.55;
+for (const w of wires) {
+  ctx.beginPath();
+  ctx.moveTo(w.pts[0][0], w.pts[0][1]);
+  for (let j = 1; j < w.pts.length; j++) ctx.lineTo(w.pts[j][0], w.pts[j][1]);
+  ctx.stroke();
+}
+
+ctx.globalAlpha = 1;
+ctx.strokeStyle = '#4d9c86';
+ctx.lineWidth = 2.4;
+ctx.beginPath();
+ctx.moveTo(x0 - 40, baseY + 2);
+ctx.lineTo(x1 + 40, baseY + 2);
+ctx.stroke();
+</script>
+</body>
+</html>

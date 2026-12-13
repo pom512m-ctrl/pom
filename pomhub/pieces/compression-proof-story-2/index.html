@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<style>
+*{margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#f5f0e8}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+const BG='#f5f0e8',INK='#2d6a4f',RED='#e63946',STEEL='#457b9d';
+
+ctx.fillStyle=BG;
+ctx.fillRect(0,0,W,H);
+
+const rows=26;
+const topY=220;
+const botY=1640;
+const rowH=(botY-topY)/rows;
+const leftX=80;
+const rightX=1000;
+const totalW=rightX-leftX;
+
+for(let r=0;r<rows;r++){
+  const y=topY+r*rowH+rowH/2;
+  const baseCount=14;
+  const count=baseCount+Math.floor(r*1.4);
+  for(let i=0;i<count;i++){
+    const t=count>1?i/(count-1):0;
+    const xNorm=t*t*0.45+t*0.55;
+    const x=leftX+xNorm*totalW;
+    const density=t;
+    const size=16-density*6; // 16 -> 10, stays big enough to collide
+    const angle=density*Math.PI*0.5;
+    const cr=Math.round(45+(230-45)*density);
+    const cg=Math.round(106+(57-106)*density);
+    const cb=Math.round(79+(70-79)*density);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.fillStyle=`rgb(${cr},${cg},${cb})`;
+    ctx.globalAlpha=0.9-density*0.25;
+    ctx.fillRect(-size/2,-size/2,size,size);
+    ctx.restore();
+  }
+}
+ctx.globalAlpha=1;
+
+ctx.font='600 24px monospace';
+ctx.fillStyle=STEEL;
+ctx.textAlign='left';
+ctx.fillText('compression-proof',80,150);
+ctx.font='18px monospace';
+ctx.fillStyle=INK;
+ctx.globalAlpha=0.7;
+ctx.fillText('one rule: spacing shrinks. the marks collide at the edge.',80,180);
+ctx.globalAlpha=1;
+
+ctx.font='16px monospace';
+ctx.fillStyle=STEEL;
+ctx.globalAlpha=0.5;
+ctx.textAlign='center';
+ctx.fillText('rule: linear compression. event: overlap.',W/2,H-150);
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

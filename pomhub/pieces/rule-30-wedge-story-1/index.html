@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<title>rule-30-wedge</title>
+<style>html,body{margin:0;padding:0;background:#f2ece1}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var W=1080,H=1920;
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#f2ece1';g.fillRect(0,0,W,H);
+
+var cell=12, cols=90, y0=240, rows=126;
+var row=new Uint8Array(cols);
+var mid=45;
+row[mid]=1;
+
+function idx(x){return (x<0||x>=cols)?0:row[x];}
+
+for(var r=0;r<rows;r++){
+  for(var x=0;x<cols;x++){
+    if(!row[x])continue;
+    var col='#253342';
+    if(r===0&&x===mid){col='#d9542b';}
+    else{
+      var nb=idx(x-1)+idx(x+1);
+      if(nb===1)col='#3e5954';
+    }
+    g.fillStyle=col;
+    g.fillRect(x*cell+1, y0+r*cell+1, cell-2, cell-2);
+  }
+  var next=new Uint8Array(cols);
+  for(var x2=0;x2<cols;x2++){
+    var l=idx(x2-1), c0=row[x2], rr=idx(x2+1);
+    next[x2]=(l ^ (c0|rr))?1:0;
+  }
+  for(var k=0;k<cols;k++){row[k]=next[k];}
+}
+</script>
+</body></html>

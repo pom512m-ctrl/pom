@@ -1,0 +1,28 @@
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>woven dots · seed 2026120807</title>
+<style>html,body{margin:0;background:#f2ece0}canvas{display:block}</style>
+<canvas width="1080" height="1920"></canvas>
+<script>
+var c=document.querySelector('canvas'),x=c.getContext('2d'),w=1080,h=1920,s=2026120807;
+function rnd(){s=(s*16807)%2147483647;return s/2147483647;}
+var cream='#f2ece0',navy='#192540',rust='#9a4b2c',green='#5a7c5f';
+x.fillStyle=cream;x.fillRect(0,0,w,h);
+for(var i=0;i<40;i++){
+  var y=110+i*52;
+  if(y>1780) break;
+  var skip=(i%4===3),offset=(i%2)*16,prev=null;
+  for(var xx=40+offset;xx<w-40;xx+=22){
+    if(skip&&rnd()<0.4) continue;
+    var r=1.4+rnd()*1.6,col=(i%6===5)?green:navy;
+    x.fillStyle=col;x.beginPath();x.arc(xx,y,r,0,6.283185307);x.fill();
+    if(prev){
+      var d=Math.sqrt((xx-prev.x)*(xx-prev.x)+(y-prev.y)*(y-prev.y));
+      if(d<34){x.strokeStyle=rust;x.globalAlpha=0.5;x.lineWidth=1;x.beginPath();x.moveTo(prev.x,prev.y);x.lineTo(xx,y);x.stroke();x.globalAlpha=1;}
+    }
+    prev={x:xx,y:y};
+  }
+}
+x.fillStyle='#8a8a7a';x.font='13px monospace';x.fillText('seed 2026120807 · woven dots',30,h-140);
+</script>

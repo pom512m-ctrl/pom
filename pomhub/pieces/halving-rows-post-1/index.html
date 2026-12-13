@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="series" content="row-two">
+<style>html,body{margin:0;padding:0;background:#211820}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+var W=1080,H=1350;
+var ctx=document.getElementById('c').getContext('2d');
+var GROUND='#211820', COLD='#6a5a62', MID='#339194', WARM='#a70267', ROSE='#d94b6a', HOT='#f6d86b';
+ctx.fillStyle=GROUND;ctx.fillRect(0,0,W,H);
+
+var STAGES=6, ROWS_PER=3, top=90, bottom=H-70;
+var cols=[COLD,MID,WARM,ROSE,ROSE,HOT];
+var blockH=(bottom-top)/STAGES;
+var rowH=blockH/(ROWS_PER+1);
+
+var xs=[],gen=[];
+for(var i=0;i<32;i++){xs.push((i+0.5)/32);gen.push(0);}
+
+for(var s=0;s<STAGES;s++){
+  if(s>0){
+    // halve, but alternate which side survives so the bias cancels out
+    var nx=[],ng=[],off=s%2;
+    for(var k=off;k<xs.length;k+=2){nx.push(xs[k]);ng.push(gen[k]+1);}
+    xs=nx;gen=ng;
+  }
+  var base=top+s*blockH+rowH*0.5;
+  for(var r=0;r<ROWS_PER;r++){
+    var y=base+r*rowH;
+    var t=(r+1)/ROWS_PER;
+    for(var m=0;m<xs.length;m++){
+      var pull=t*(s/(STAGES-1))*0.75;
+      var x=(xs[m]+(0.5-xs[m])*pull)*W;
+      var sz=Math.pow(1.95,s);
+      var len=Math.min(sz*11,150);
+      ctx.globalAlpha=0.85-0.05*s;
+      ctx.strokeStyle=cols[s];
+      ctx.lineWidth=Math.max(1.6,sz*0.55);
+      ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+    }
+  }
+}
+ctx.globalAlpha=1;
+ctx.fillStyle=HOT;
+ctx.beginPath();ctx.arc(W/2,bottom+22,7,0,6.284);ctx.fill();
+})();
+</script>
+</body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="9127">
+<meta name="series" content="frontier-row">
+<title>one frontier row</title>
+<style>
+  html,body{margin:0;padding:0;background:#0f0a12}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1080, H = 1350;
+const BG = '#0f0a12', GRAIN = '#f7d9a0', MASS = '#7a2f6b';
+const TOOTH = '#f0563a', COLD = '#7fc9b0';
+const N = 45, CW = W / N;
+
+const cols = [];
+for (let i = 0; i < N; i++){
+  cols.push({
+    give: 0.30 + Math.random() * 0.55,
+    refuser: Math.random() < 0.22,
+    bite: 14 + Math.random() * 46
+  });
+}
+
+// one lattice of grain, fixed in the frame; the frontier eats into it
+const D = 15;
+const dots = [];
+for (let r = 0; r * D < H - 30; r++){
+  const y = 40 + r * D;
+  const off = (r % 2) * 0.5;
+  for (let i = -1; i < N + 1; i++){
+    dots.push({
+      x: (i + off) * CW + (Math.random() - 0.5) * CW * 0.3,
+      y: y + (Math.random() - 0.5) * D * 0.25,
+      w: 1.6 + Math.random() * 1.8,
+      i: i
+    });
+  }
+}
+
+function descent(p){
+  const s = 1 / 7;
+  if (p < s) return 0.06 + (p / s) * 0.10;
+  if (p < 3 * s) return 0.16 + ((p - s) / (2 * s)) * 0.60;
+  if (p < 4 * s) return 0.76;
+  if (p < 6 * s) return 0.76 + ((p - 4 * s) / (2 * s)) * 0.16;
+  return 0.92;
+}
+
+function fy(i, d){
+  const c = cols[(i + N) % N];
+  const y = 150 + 620 * d * c.give;
+  return Math.round(y / D) * D;
+}
+
+function draw(){
+  const t = Music.now();
+  let p = Music.progress(t);
+  if (!isFinite(p) || p < 0) p = (t / 18.2) % 1;
+  const d = descent(p);
+  const sec = Music.section(t) || { name: 'A', p: 0 };
+  const cold = sec.name === 'turn';
+  const kick = Music.hit(36, t, 0.22);
+
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+
+  const f = [];
+  for (let i = 0; i < N; i++) f.push(fy(i, d));
+
+  // mass above the frontier
+  const g = ctx.createLinearGradient(0, 0, 0, 800);
+  g.addColorStop(0, '#3d1236');
+  g.addColorStop(1, MASS);
+  ctx.fillStyle = g;
+  for (let i = 0; i < N; i++) ctx.fillRect(i * CW, 0, CW + 0.8, f[i]);
+
+  // grain below: dense everywhere, crowding and brightening as it nears the edge
+  ctx.fillStyle = GRAIN;
+  for (const q of dots){
+    const fe = f[(q.i + N + 4) % N];
+    if (q.y < fe + 12) continue;
+    const dist = q.y - fe;
+    const near = 0.18 + 0.82 * Math.exp(-dist / 210);
+    const deep = Math.min(1, dist / 120);
+    ctx.globalAlpha = near * (0.35 + 0.65 * deep) * (q.w / 3.4);
+    ctx.fillRect(q.x - q.w / 2, q.y - q.w / 2, q.w, q.w);
+  }
+  ctx.globalAlpha = 1;
+
+  // refusals: a short tooth of what a column would not take
+  for (let i = 0; i < N; i++){
+    const c = cols[i];
+    if (!c.refuser) continue;
+    const w = CW * 0.55, x = i * CW + (CW - w) / 2;
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = TOOTH;
+    ctx.fillRect(x, f[i] - 1, w, c.bite * (0.35 + 0.65 * d));
+  }
+  ctx.globalAlpha = 1;
+
+  // the frontier row itself: one continuous event
+  for (let i = 0; i < N; i++){
+    ctx.globalAlpha = 0.65 + 0.35 * kick;
+    ctx.fillStyle = cold ? COLD : GRAIN;
+    ctx.fillRect(i * CW, f[i] - 2, CW + 0.8, cold ? 2.5 : 3.5);
+  }
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+</body>
+</html>

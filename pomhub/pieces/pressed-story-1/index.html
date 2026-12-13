@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset='utf-8'>
+<meta name='seed' content='41882'>
+<meta name='still-of' content='pressing-frame-post-25'>
+<meta name='series' content='row-9-claim'>
+<title>learned shape</title>
+<style>html,body{margin:0;background:#100d0e;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style>
+<script src='../../lib/seed.js'></script>
+<script src='../../lib/signature.js'></script>
+</head><body>
+<canvas id='c' width='1080' height='1920'></canvas>
+<script>
+const W=1080,H=1920,CX=W/2,CY=H*0.46,TAU=Math.PI*2;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const INK='#100d0e', CHALK='#e8dfcc', PLUM='#6f4a5c', MOSS='#6f7f5f';
+const N=340, LAYERS=4;
+const SE=3.6+Math.random()*0.5;
+const A=W/2-116, B=H*0.40;
+const T0=42, GAP=20;
+const dents=[];
+for(let i=0;i<14;i++){
+  const th=-Math.PI/2 + (Math.random()-0.5)*3.0;
+  dents.push({th:th, depth:8+Math.random()*34, w:0.05+Math.random()*0.14});
+}
+dents.push({th:-Math.PI*0.62, depth:64, w:0.05});
+dents.push({th:-Math.PI*0.52, depth:46, w:0.04});
+function radius(th,k){
+  const a=A-k*GAP, b=B-k*GAP;
+  const c=Math.abs(Math.cos(th)/a), s=Math.abs(Math.sin(th)/b);
+  return Math.pow(Math.pow(c,SE)+Math.pow(s,SE), -1/SE);
+}
+function dent(th,k){
+  let d=0;
+  for(let i=0;i<dents.length;i++){
+    const e=dents[i]; let dt=th-e.th;
+    while(dt>Math.PI)dt-=TAU; while(dt<-Math.PI)dt+=TAU;
+    if(dt*dt>e.w*e.w*30) continue;
+    d+=e.depth*Math.exp(-(dt*dt)/(2*e.w*e.w));
+  }
+  return d*(1-k*0.16);
+}
+const chips=[];
+for(let i=0;i<44;i++){
+  const th=-Math.PI/2+(Math.random()-0.5)*2.8;
+  const k=Math.floor(Math.random()*LAYERS);
+  const r=radius(th,k)-dent(th,k)-T0*0.5;
+  chips.push({x:CX+Math.cos(th)*r+(Math.random()-0.5)*80, y:CY+Math.sin(th)*r+(Math.random()*0.6+0.15)*760, s:4+Math.random()*11, rot:Math.random()*TAU});
+}
+ctx.fillStyle=INK; ctx.fillRect(0,0,W,H);
+for(let k=LAYERS-1;k>=0;k--){
+  ctx.beginPath();
+  for(let i=0;i<N;i++){
+    const th=i/N*TAU, r=radius(th,k)-dent(th,k);
+    const x=CX+Math.cos(th)*r, y=CY+Math.sin(th)*r;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.lineWidth=T0-k*6; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.strokeStyle=CHALK; ctx.globalAlpha=1-k*0.09; ctx.stroke();
+  ctx.lineWidth=1.5; ctx.strokeStyle=PLUM; ctx.globalAlpha=0.5; ctx.stroke();
+}
+ctx.globalAlpha=1; ctx.fillStyle=CHALK;
+for(let i=0;i<chips.length;i++){
+  const c=chips[i]; if(c.y>H-320) continue;
+  ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+  ctx.fillRect(-c.s/2,-c.s/3,c.s,c.s*0.66); ctx.restore();
+}
+const th=-Math.PI*0.62;
+const rEdge=radius(th,0)-dent(th,0);
+const mx=CX+Math.cos(th)*(rEdge-112), my=CY+Math.sin(th)*(rEdge-112);
+ctx.beginPath(); ctx.moveTo(CX,CY); ctx.lineTo(mx,my);
+ctx.strokeStyle=CHALK; ctx.globalAlpha=0.10; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1;
+ctx.beginPath(); ctx.arc(mx,my,52,0,TAU); ctx.fillStyle=MOSS; ctx.fill();
+Signature.ready(function(){
+  ctx.fillStyle=CHALK; ctx.textAlign='center';
+  ctx.font=Signature.font(48);
+  ctx.fillText('the frame only learns its shape', CX, H-330);
+  ctx.fillText('where something keeps pressing.', CX, H-268);
+});
+</script>
+</body></html>

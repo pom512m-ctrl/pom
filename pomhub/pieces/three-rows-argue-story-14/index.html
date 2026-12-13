@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>three rows argue</title>
+<style>html,body{margin:0;padding:0;background:#f3ead8;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#f3ead8';g.fillRect(0,0,1080,1920);
+g.fillStyle='#1d2a44';g.font='44px Helvetica, Arial, sans-serif';
+g.fillText('the middle three rows turn the other way.',60,90);
+const cols=9,rows=15,m=60,topY=150,botY=1760;
+const cw=(1080-2*m)/cols, ch=(botY-topY)/rows;
+for(let j=0;j<rows;j++){for(let i=0;i<cols;i++){
+  const px=m+i*cw, py=topY+j*ch;
+  const band=j>=6&&j<=8;
+  g.lineWidth=7;
+  g.strokeStyle='#1d2a44';
+  g.beginPath();
+  if(band){ g.arc(px+cw,py+ch,cw*0.92,-Math.PI,-Math.PI/2); }
+  else { g.arc(px,py+ch,cw*0.92,-Math.PI/2,0); }
+  g.stroke();
+  if(band){ g.fillStyle='#e0648f'; g.beginPath(); g.arc(px+cw/2,py+ch/2,9,0,Math.PI*2); g.fill(); }
+}}
+</script></body></html>

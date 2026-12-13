@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>html,body{margin:0;padding:0;width:1080px;height:1920px;background:#f1ead8}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+var s=20;function r(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}
+var c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f1ead8';x.fillRect(0,0,1080,1920);
+var cols=18,rows=30,gx=1080/cols,gy=1500/rows;
+var ang=[];for(var i=0;i<cols;i++)ang.push(0);
+x.lineCap='round';x.lineWidth=7;
+for(var j=0;j<rows;j++){for(var i=0;i<cols;i++){
+ang[i]=ang[i]*0.9+(r()-0.5)*0.55+(i>0?(ang[i-1]-ang[i])*0.2:0);
+var cx=gx*(i+0.5),cy=90+gy*(j+0.5),L=gy*0.42;
+x.strokeStyle=(i==13&&j==21)?'#b5542f':'#1c2b4a';
+x.beginPath();x.moveTo(cx-Math.sin(ang[i])*L,cy-Math.cos(ang[i])*L);x.lineTo(cx+Math.sin(ang[i])*L,cy+Math.cos(ang[i])*L);x.stroke();}}
+x.fillStyle='#1c2b4a';x.font='bold 54px Georgia,serif';x.fillText('every row copies the one above.',60,1710);
+x.font='38px Georgia,serif';x.fillText('dm me the row where it stopped listening.',60,1770);
+</script></body></html>

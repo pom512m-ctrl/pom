@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="90317">
+<meta name="series" content="row-7-threshold">
+<title>rim, tall</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b0b14;}
+  canvas{display:block;width:1080px;height:1920px;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+  const cv=document.getElementById('c');
+  const ctx=cv.getContext('2d');
+  const W=1080,H=1920;
+  const HOT='#ff4d2e', PALE='#e2e8f0', PLUM='#7a3b8f', BG='#0b0b14';
+  const COLS=15, ROWS=40, CW=W/COLS, CH=H/ROWS;
+
+  function interp(v,u){
+    const m=v.length-1;
+    let f=u*m; if(f<0)f=0; if(f>m-1e-6)f=m-1e-6;
+    const i=Math.floor(f), t=f-i, s=(1-Math.cos(t*Math.PI))/2;
+    return v[i]+(v[i+1]-v[i])*s;
+  }
+  function walk(start,step,n){
+    let x=start; const out=[];
+    for(let i=0;i<n;i++){ out.push(x); x+=(Math.random()-0.5)*step; x=Math.max(0.06,Math.min(0.94,x)); }
+    return out;
+  }
+  const N=6;
+  const paleRim=walk(0.34,0.55,N);
+  const hotRim=walk(0.62,0.55,N);
+
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  for(let c=0;c<COLS;c++){
+    const u=(c+0.5)/COLS;
+    const y1=interp(paleRim,u), y2=interp(hotRim,u);
+    for(let r=0;r<ROWS;r++){
+      const y=(r+0.5)/ROWS;
+      const inPale = y<y1, inHot = y>y2;
+      if(!inPale && !inHot) continue;
+      const d=Math.min(Math.abs(y-y1),Math.abs(y-y2));
+      let rad;
+      if(d<0.014) rad=CW*0.50;
+      else if(d<0.040) rad=CW*0.37;
+      else if(d<0.085) rad=CW*0.25;
+      else rad=CW*0.13;
+      ctx.beginPath();
+      ctx.arc((c+0.5)*CW,(r+0.5)*CH,rad,0,Math.PI*2);
+      ctx.fillStyle = inPale ? PALE : HOT;
+      ctx.fill();
+    }
+    const gap = y2 - y1;
+    if(gap > 0.02){
+      ctx.fillStyle = PLUM;
+      const gw = Math.max(2, CW*0.10);
+      for(let r=0;r<ROWS;r++){
+        const y=(r+0.5)/ROWS;
+        if(y>y1 && y<y2) ctx.fillRect((c+0.5)*CW-gw/2, r*CH+CH*0.22, gw, CH*0.55);
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#ece7da;display:flex;align-items:center;justify-content:center;width:1080px;height:1350px}</style></head><body><canvas id="c" width="1080" height="1350"></canvas><script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const W=1080,H=1350;
+const bg='#ece7da',deep='#2b3a4a',accent='#d98e2b',mid='#4f8a72';
+cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+
+const cols=54,rows=67;
+const cw=W/cols,ch=H/rows;
+const seed=771;
+function rng(s){return()=>{s=(s*1664525+1013904223)&0xFFFFFFFF;return(s>>>0)/0xFFFFFFFF}}
+const rand=rng(seed);
+const noise=[];
+for(let i=0;i<=cols*rows;i++)noise.push(rand());
+
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const x=c*cw+cw/2,y=r*ch+ch/2;
+    const v=Math.sin(x*0.019+y*0.011)*0.55+Math.sin(x*0.006-y*0.023)*0.45+noise[r*cols+c]*0.16-0.08;
+    const thr=-0.55+(r/(rows-1))*1.15;
+    const d=thr-v;
+    if(d>0){
+      if(d<0.10)cx.fillStyle=accent;
+      else if(d<0.32)cx.fillStyle=mid;
+      else cx.fillStyle=deep;
+      const g=Math.min(cw,ch)*0.20;
+      cx.fillRect(c*cw+g,r*ch+g,cw-g*2,ch-g*2);
+    }
+  }
+}
+</script></body></html>

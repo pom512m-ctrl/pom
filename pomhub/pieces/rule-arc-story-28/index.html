@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#f4f0e6}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c');const g=cv.getContext('2d');
+const W=1080,H=1920;
+const BG='#f4f0e6',A='#2f5d62',B='#c9913a';
+function hx(s){return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16));}
+function mix(a,b,t){const p=hx(a),q=hx(b);return 'rgb('+p.map((v,i)=>Math.round(v+(q[i]-v)*t)).join(',')+')';}
+g.fillStyle=BG;g.fillRect(0,0,W,H);
+const rows=26,y0=220,y1=1640,xl=110,xr=970;
+g.lineCap='round';
+for(let r=0;r<rows;r++){
+  const t=r/(rows-1);
+  const y=y0+(y1-y0)*t;
+  const gap=150-100*t;
+  const half=(xr-xl)/2;
+  const n=Math.floor(half/gap);
+  const len=t*52;
+  const w=16-6*t;
+  g.strokeStyle=mix(A,B,t);g.fillStyle=g.strokeStyle;g.lineWidth=w;
+  for(let i=-n;i<=n;i++){
+    const cx=W/2+i*gap;
+    if(len<2){g.beginPath();g.arc(cx,y,w/2,0,Math.PI*2);g.fill();}
+    else{g.beginPath();g.moveTo(cx-len/2,y);g.lineTo(cx+len/2,y);g.stroke();}
+  }
+}
+</script></body></html>

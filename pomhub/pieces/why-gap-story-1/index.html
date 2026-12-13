@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="gap-asks">
+<style>
+*{margin:0;padding:0}
+body{background:#f2ece3;width:1080px;height:1920px;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,S=24,COLS=Math.floor(W/S),ROWS=Math.floor(H/S);
+const ctx=document.getElementById('c').getContext('2d');
+
+// palette
+const BG='#f2ece3';
+const DOT='#2d4a3e';
+const EDGE='#c4785b';
+const FRAME='#1a1a2e';
+
+// letter masks: positions where dots are ABSENT (the word "why")
+// W at cols 13-17, H at cols 20-24, Y at cols 27-31, rows 36-42
+const absent=new Set();
+function add(r,c){absent.add(r+','+c)}
+
+// W
+[[36,13],[36,17],[37,13],[37,17],[38,13],[38,15],[38,17],[39,13],[39,15],[39,17],[40,13],[40,15],[40,17],[41,13],[41,14],[41,16],[41,17],[42,13],[42,17]].forEach(p=>add(p[0],p[1]));
+// H
+[[36,20],[36,24],[37,20],[37,24],[38,20],[38,24],[39,20],[39,21],[39,22],[39,23],[39,24],[40,20],[40,24],[41,20],[41,24],[42,20],[42,24]].forEach(p=>add(p[0],p[1]));
+// Y
+[[36,27],[36,31],[37,27],[37,31],[38,28],[38,30],[39,29],[40,29],[41,29],[42,29]].forEach(p=>add(p[0],p[1]));
+
+// check if a dot is adjacent to an absent position
+function nearAbsent(r,c){
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(dr===0&&dc===0)continue;
+    if(absent.has((r+dr)+','+(c+dc)))return true;
+  }
+  return false;
+}
+
+// displacement: gentle sine drift
+function displace(r,c){
+  const x=c*S+S/2;
+  const y=r*S+S/2;
+  const dx=Math.sin(y*0.008+r*0.15)*3;
+  const dy=Math.cos(x*0.006+c*0.12)*2;
+  // increase displacement near the gap edge
+  if(nearAbsent(r,c)){
+    const gapCenterX=22*S+S/2;
+    const gapCenterY=39*S+S/2;
+    const angle=Math.atan2(y-gapCenterY,x-gapCenterX);
+    dx+=Math.cos(angle)*4;
+    dy+=Math.sin(angle)*4;
+  }
+  return [x+dx,y+dy];
+}
+
+ctx.fillStyle=BG;
+ctx.fillRect(0,0,W,H);
+
+for(let r=0;r<ROWS;r++){
+  for(let c=0;c<COLS;c++){
+    if(absent.has(r+','+c))continue;
+    const [x,y]=displace(r,c);
+    let colour=DOT;
+    let radius=4;
+    // frame: top and bottom 8 rows
+    if(r<8||r>=ROWS-8)colour=FRAME;
+    // edge dots near the gap
+    if(nearAbsent(r,c)){
+      colour=EDGE;
+      radius=5.5;
+    }
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.fillStyle=colour;
+    ctx.fill();
+  }
+}
+</script>
+</body>
+</html>

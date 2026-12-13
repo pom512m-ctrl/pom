@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>refusal field, tall</title>
+<style>html,body{margin:0;padding:0;background:#1c231c}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+var W=1080,H=1920;
+var BG='#1c231c', A='#d9d4c3', B='#8fa3a0', SQ='#c66b2e';
+var c=document.getElementById('c').getContext('2d');
+c.fillStyle=BG;c.fillRect(0,0,W,H);
+function hash(n){var x=Math.sin(n*91.7+3.1)*43758.5453;return x-Math.floor(x);}
+var pts=[],cols=20,rows=44,mx=80,mt=90,mb=190;
+for(var j=0;j<rows;j++){
+  for(var i=0;i<cols;i++){
+    var u=i/(cols-1), v=j/(rows-1);
+    var warp=Math.sin(u*Math.PI*2.2)*70+Math.sin(v*Math.PI*3.1)*26;
+    var x=mx+u*(W-2*mx)+warp*(0.2+0.8*v);
+    var y=mt+v*(H-mt-mb);
+    var id=j*cols+i;
+    x+=(hash(id+2)-0.5)*18; y+=(hash(id+9.3)-0.5)*18;
+    pts.push({x:x,y:y});
+  }
+}
+for(var k=0;k<pts.length;k++){
+  var p=pts[k],best=1e9,bp=null;
+  for(var m=0;m<pts.length;m++){ if(m===k) continue;
+    var d=Math.hypot(p.x-pts[m].x,p.y-pts[m].y);
+    if(d<best){best=d;bp=pts[m];}
+  }
+  p.d=best;p.n=bp;
+}
+var ds=pts.map(function(p){return p.d;}).sort(function(a,b){return a-b;});
+var thr=ds[Math.floor(ds.length*0.7)], hi=ds[Math.floor(ds.length*0.94)];
+for(var k2=0;k2<pts.length;k2++){
+  var q=pts[k2];
+  if(q.d<=thr){
+    var t=q.d/hi;
+    c.strokeStyle=(t>0.5)?B:A;
+    c.lineWidth=1.6+q.d*0.04;
+    c.globalAlpha=0.25+0.65*(1-t);
+    c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.n.x,q.n.y);c.stroke();
+  } else {
+    c.globalAlpha=1;
+    var s=3.5+Math.min(13,(q.d-thr)*0.7);
+    c.fillStyle=SQ;
+    c.fillRect(q.x-s/2,q.y-s/2,s,s);
+  }
+}
+c.globalAlpha=1;
+})();
+</script></body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="69139">
+<meta name="series" content="volume-bloat">
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#0d0f0e;overflow:hidden}
+canvas{display:block}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+"use strict";
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1080,H=1350;
+function hexToRgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function shade(h,f){let p=hexToRgb(h);let r=Math.min(255,p[0]*f)|0,g=Math.min(255,p[1]*f)|0,b=Math.min(255,p[2]*f)|0;return 'rgb('+r+','+g+','+b+')';}
+
+const NX=14,NY=12,NZ=8;
+const PALE='#c4d977', BRASS='#bf9445', SAGE='#94a6a6', DEEP='#244040';
+
+const cells=[];
+for(let k=0;k<NZ;k++)for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+  const isTumor = Math.random() < 0.55;
+  let fx,fy,fz;
+  if(isTumor){ fx=0.86+Math.random()*0.14; fy=0.86+Math.random()*0.14; fz=0.86+Math.random()*0.14; }
+  else { fx=0.34+Math.random()*0.32; fy=0.34+Math.random()*0.32; fz=0.34+Math.random()*0.32; }
+  const damp=1-(k/NZ)*0.18;
+  fx*=damp; fy*=damp; fz*=damp;
+  cells.push({i,j,k,fx,fy,fz,tumor:isTumor});
+}
+cells.sort((a,b)=>(a.i+a.j+a.k)-(b.i+b.j+b.k));
+
+function proj(x,y,z){return [(x-y)*0.866,(x+y)*0.5-z];}
+let uMin=1e9,uMax=-1e9,vMin=1e9,vMax=-1e9;
+for(const x of [0,NX])for(const y of [0,NY])for(const z of [0,NZ]){
+  const [u,v]=proj(x,y,z);
+  if(u<uMin)uMin=u; if(u>uMax)uMax=u; if(v<vMin)vMin=v; if(v>vMax)vMax=v;
+}
+const scale=Math.min((W-40)/(uMax-uMin),(H-40)/(vMax-vMin));
+const uC=(uMin+uMax)/2, vC=(vMin+vMax)/2;
+function P(x,y,z){const p=proj(x,y,z);return [(p[0]-uC)*scale+W/2,(p[1]-vC)*scale+H/2];}
+function poly(pts,fill){
+  ctx.beginPath();
+  for(let n=0;n<pts.length;n++){const s=P(pts[n][0],pts[n][1],pts[n][2]); if(n===0)ctx.moveTo(s[0],s[1]); else ctx.lineTo(s[0],s[1]);}
+  ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.lineWidth=1.2; ctx.strokeStyle='rgba(6,10,9,0.35)'; ctx.stroke();
+}
+
+ctx.fillStyle='#0d0f0e'; ctx.fillRect(0,0,W,H);
+const TOTAL=NX+NY+NZ;
+for(const c of cells){
+  const {i,j,k,fx,fy,fz,tumor}=c;
+  const x0=i,x1=i+fx,y0=j,y1=j+fy,z0=k,z1=k+fz;
+  let col;
+  if(tumor){
+    col = (fx+fy+fz > 2.7) ? PALE : (fx+fy+fz > 2.55 ? BRASS : DEEP);
+  } else {
+    col = (fx+fy+fz > 1.4) ? SAGE : BRASS;
+  }
+  const depth=(i+j+k)/TOTAL;
+  const br=0.5+0.6*depth;
+  poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], shade(col,Math.min(1.55,br*1.28)));
+  poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], shade(col,br*0.72));
+  poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], shade(col,br*0.48));
+}
+</script>
+</body></html>

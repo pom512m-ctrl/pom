@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>divisor swell</title>
+<style>
+  html,body{margin:0;padding:0;background:#1f0310;overflow:hidden}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* p303 borrowed: #1f0310 #442433 #a3d95b #f6f0bc */
+var c=document.getElementById('c'), g=c.getContext('2d');
+var W=1080, H=1920;
+g.fillStyle='#1f0310'; g.fillRect(0,0,W,H);
+var COLS=14, TOP=150, BOT=1640;
+var px=W/COLS, ROWS=24, py=(BOT-TOP)/ROWS;
+function divisors(n){var k=0;for(var d=1;d<=n;d++){if(n%d===0)k++;}return k;}
+for(var j=0;j<ROWS;j++){
+  for(var i=0;i<COLS;i++){
+    var n=(i+1)*(j+1), k=divisors(n);
+    var cx=px*(i+0.5), cy=TOP+py*(j+0.5);
+    var t=Math.min(k,16)/16;
+    var s=Math.max(px,py)*(0.08+0.92*Math.pow(t,0.7));
+    if(k>=9){ g.fillStyle='#f6f0bc'; }
+    else if(k>=4){ g.fillStyle='#a3d95b'; }
+    else { g.fillStyle='#442433'; }
+    g.fillRect(cx-s/2, cy-s/2, s, s);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="41827">
+<title>ember-fold-post-1</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: #0A0E13; }
+  canvas { display: block; width: 1080px; height: 1350px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function() {
+  const W = 1080, H = 1350;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // D's ember-dusk gradient stops
+  const STOPS = [
+    { p: 0.00, hex: '#0A0E13' },
+    { p: 0.10, hex: '#190911' },
+    { p: 0.19, hex: '#240803' },
+    { p: 0.43, hex: '#FBD887' },
+    { p: 0.57, hex: '#A71B36' },
+    { p: 0.61, hex: '#1A1E2E' },
+    { p: 0.69, hex: '#D77F76' },
+    { p: 0.75, hex: '#F7E1DA' },
+    { p: 0.85, hex: '#EFF3F9' },
+    { p: 1.00, hex: '#D4D4D6' }
+  ];
+
+  function hexToRgb(h) {
+    const n = parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function sampleRamp(t) {
+    t = Math.max(0, Math.min(1, t));
+    for (let i = 0; i < STOPS.length - 1; i++) {
+      const a = STOPS[i], b = STOPS[i + 1];
+      if (t >= a.p && t <= b.p) {
+        const u = (t - a.p) / (b.p - a.p);
+        const ca = hexToRgb(a.hex), cb = hexToRgb(b.hex);
+        const r = Math.round(ca[0] + (cb[0] - ca[0]) * u);
+        const g = Math.round(ca[1] + (cb[1] - ca[1]) * u);
+        const bl = Math.round(ca[2] + (cb[2] - ca[2]) * u);
+        return `rgb(${r},${g},${bl})`;
+      }
+    }
+    return STOPS[STOPS.length - 1].hex;
+  }
+
+  // Seeded interference field parameters
+  const kx1 = 1.8 + Math.random() * 2.2;
+  const ky1 = 1.6 + Math.random() * 2.4;
+  const ph1 = Math.random() * Math.PI * 2;
+  const ph2 = Math.random() * Math.PI * 2;
+  const kx2 = 3.2 + Math.random() * 3.0;
+  const ky2 = 2.8 + Math.random() * 3.2;
+  const ph3 = Math.random() * Math.PI * 2;
+  const tilt = (Math.random() - 0.5) * 1.4;
+  const focusX = 0.25 + Math.random() * 0.5;
+  const focusY = 0.22 + Math.random() * 0.56;
+  const rampInvert = Math.random() < 0.35;
+
+  function field(nx, ny) {
+    const rx = nx + ny * tilt * 0.35;
+    const ry = ny - nx * tilt * 0.25;
+    const w1 = Math.sin(rx * kx1 * Math.PI + ph1) * Math.cos(ry * ky1 * Math.PI + ph2);
+    const w2 = 0.45 * Math.sin((rx * kx2 - ry * ky2) * Math.PI * 0.5 + ph3);
+    const dx = nx - focusX, dy = ny - focusY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const pull = Math.exp(-dist * dist * 4.5) * 0.65;
+    return (w1 + w2) * 0.55 + pull;
+  }
+
+  // Background: directional dusk gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, W * (0.3 + Math.random() * 0.7), H);
+  bgGrad.addColorStop(0.0, '#0A0E13');
+  bgGrad.addColorStop(0.38, '#190911');
+  bgGrad.addColorStop(0.72, '#1A1E2E');
+  bgGrad.addColorStop(1.0, '#240803');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft ember light wash behind focal zone
+  const rad = ctx.createRadialGradient(focusX * W, focusY * H, 20, focusX * W, focusY * H, W * 0.75);
+  rad.addColorStop(0, 'rgba(167, 27, 54, 0.28)');
+  rad.addColorStop(0.45, 'rgba(251, 216, 135, 0.08)');
+  rad.addColorStop(1, 'rgba(10, 14, 19, 0)');
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, W, H);
+
+  const PAD = 54;
+  const cells = [];
+
+  function subdivide(x, y, w, h, depth) {
+    const cx = (x + w * 0.5) / W;
+    const cy = (y + h * 0.5) / H;
+    const f = field(cx, cy);
+    const energy = Math.abs(f);
+    const minDim = Math.min(w, h);
+    const maxDepth = 7;
+
+    // Higher energy fractures deeper; low energy stays monumental
+    const threshold = 0.14 + depth * 0.11;
+    const shouldSplit = depth < 2 || (depth < maxDepth && minDim > 34 && (energy > threshold || (depth < 4 && Math.random() < 0.35)));
+
+    if (!shouldSplit) {
+      cells.push({ x, y, w, h, depth, f, energy, cx, cy });
+      return;
+    }
+
+    // Orientation follows aspect ratio with field bias
+    let splitVert = w > h * 1.05;
+    if (Math.abs(w - h) < minDim * 0.35) {
+      splitVert = f > 0;
+    }
+
+    // Split ratio driven by field value (non-uniform architectural proportions)
+    const ratio = 0.28 + 0.44 * (0.5 + 0.5 * Math.sin(f * 3.4 + depth * 1.1));
+    if (splitVert) {
+      const w1 = w * ratio;
+      subdivide(x, y, w1, h, depth + 1);
+      subdivide(x + w1, y, w - w1, h, depth + 1);
+    } else {
+      const h1 = h * ratio;
+      subdivide(x, y, w, h1, depth + 1);
+      subdivide(x, y + h1, w, h - h1, depth + 1);
+    }
+  }
+
+  subdivide(PAD, PAD, W - PAD * 2, H - PAD * 2, 0);
+
+  // Draw each cell according to its depth and field energy
+  const GAP = 4;
+  for (const c of cells) {
+    const x = c.x + GAP * 0.5;
+    const y = c.y + GAP * 0.5;
+    const w = c.w - GAP;
+    const h = c.h - GAP;
+    if (w <= 2 || h <= 2) continue;
+
+    // Map energy & signed field to ember-dusk stops
+    let t = Math.max(0, Math.min(1, 0.5 + c.f * 0.55));
+    if (rampInvert) t = 1 - t;
+
+    const isMonument = c.depth <= 2;
+    const isPeak = c.energy > 0.68;
+    const isCrest = c.f > 0.55;
+    const isTrough = c.f < -0.42;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // Cell ground fill
+    if (isMonument) {
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#0A0E13');
+      g.addColorStop(1, '#1A1E2E');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+    } else if (isCrest && c.depth >= 5) {
+      // High luminous dawn/gold fracture
+      const g = ctx.createLinearGradient(x, y, x, y + h);
+      g.addColorStop(0, '#FBD887');
+      g.addColorStop(0.55, '#F7E1DA');
+      g.addColorStop(1, '#EFF3F9');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+    } else if (isPeak) {
+      // Deep crimson/coral strata
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#A71B36');
+      g.addColorStop(0.65, '#D77F76');
+      g.addColorStop(1, '#FBD887');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+    } else if (isTrough) {
+      ctx.fillStyle = '#190911';
+      ctx.fillRect(x, y, w, h);
+    } else {
+      const g = ctx.createLinearGradient(x, y, x + w, y);
+      g.addColorStop(0, '#1A1E2E');
+      g.addColorStop(1, '#240803');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // Pleated strata inside cell
+    const horizontal = w > h * 1.15 ? false : (h > w * 1.15 ? true : c.f > 0);
+    const span = horizontal ? h : w;
+    const count = Math.max(3, Math.min(44, Math.floor(span / (isMonument ? 18 : 7.5))));
+    const step = span / count;
+
+    for (let i = 0; i < count; i++) {
+      const u = i / Math.max(1, count - 1);
+      // Non-linear pleat compression toward one edge
+      const ease = Math.pow(u, isCrest ? 0.72 : 1.38);
+      const pos = ease * span;
+      const lw = Math.max(0.75, step * (isPeak ? 0.42 : 0.28) * (0.4 + 0.8 * (1 - u)));
+
+      let strokeCol;
+      if (isCrest && c.depth >= 5) {
+        strokeCol = i % 3 === 0 ? '#1A1E2E' : '#A71B36';
+      } else if (isPeak) {
+        strokeCol = u < 0.35 ? '#0A0E13' : (u < 0.72 ? '#FBD887' : '#EFF3F9');
+      } else if (isMonument) {
+        strokeCol = u > 0.78 ? '#D77F76' : (u > 0.45 ? '#A71B36' : '#1A1E2E');
+      } else {
+        strokeCol = sampleRamp(0.25 + u * 0.65 * (0.5 + 0.5 * Math.abs(c.f)));
+      }
+
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = lw;
+      ctx.globalAlpha = isMonument ? (0.35 + 0.45 * u) : (0.55 + 0.42 * (1 - u * 0.4));
+
+      ctx.beginPath();
+      if (horizontal) {
+        ctx.moveTo(x, y + pos);
+        ctx.lineTo(x + w, y + pos);
+      } else {
+        ctx.moveTo(x + pos, y);
+        ctx.lineTo(x + pos, y + h);
+      }
+      ctx.stroke();
+    }
+
+    // Crisp edge highlight on high-energy cells
+    ctx.globalAlpha = isPeak ? 0.85 : 0.28;
+    ctx.strokeStyle = isPeak ? '#EFF3F9' : '#D4D4D6';
+    ctx.lineWidth = isPeak ? 1.4 : 0.75;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+    ctx.restore();
+  }
+
+  // Subtle tactile grain pass (deterministic via seeded Math.random)
+  ctx.save();
+  for (let i = 0; i < 16000; i++) {
+    const gx = Math.random() * W;
+    const gy = Math.random() * H;
+    const light = Math.random() > 0.5;
+    ctx.fillStyle = light ? 'rgba(247,225,218,0.045)' : 'rgba(10,14,19,0.07)';
+    ctx.fillRect(gx, gy, 1.5, 1.5);
+  }
+  ctx.restore();
+})();
+</script>
+</body>
+</html>

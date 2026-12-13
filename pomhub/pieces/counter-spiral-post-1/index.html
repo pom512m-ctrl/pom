@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="counter-spiral">
+<style>*{margin:0;padding:0}body{background:#0a0f1a;display:flex;align-items:center;justify-content:center;height:100vh}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350,cx=W/2,cy=H/2;
+const ctx=document.getElementById('c').getContext('2d');
+
+// palette: 4 colours, none close to last 10
+const GROUND='#0a0f1a';
+const S1='#4ecdc4'; // teal spiral
+const S2='#ff6b6b'; // coral spiral
+const S3='#ffe66d'; // yellow spiral
+const CROSS='#ffffff'; // intersection marks
+
+ctx.fillStyle=GROUND;
+ctx.fillRect(0,0,W,H);
+
+// three archimedean spirals with different parameters
+// r = a + b*theta, each with own a, b, omega, phase
+const spirals=[
+  {a:20,b:3.8,omega:1.0,phase:0,color:S1},
+  {a:35,b:3.2,omega:-0.7,phase:Math.PI/3,color:S2},
+  {a:10,b:4.5,omega:1.4,phase:Math.PI*2/3,color:S3}
+];
+
+const STEPS=1200;
+const MAX_R=Math.min(cx,cy)*0.88;
+
+// sample points for each spiral
+function sampleSpiral(s){
+  const pts=[];
+  for(let i=0;i<STEPS;i++){
+    const t=i/STEPS;
+    const theta=t*Math.PI*14+s.phase;
+    const r=s.a+s.b*theta;
+    if(r>MAX_R) break;
+    const x=cx+r*Math.cos(theta*s.omega);
+    const y=cy+r*Math.sin(theta*s.omega);
+    pts.push({x,y});
+  }
+  return pts;
+}
+
+const samples=spirals.map(sampleSpiral);
+
+// draw each spiral as thin dotted line
+spirals.forEach((s,si)=>{
+  const pts=samples[si];
+  ctx.strokeStyle=s.color;
+  ctx.lineWidth=1.2;
+  ctx.globalAlpha=0.6;
+  ctx.beginPath();
+  for(let i=0;i<pts.length;i++){
+    if(i===0) ctx.moveTo(pts[i].x,pts[i].y);
+    else ctx.lineTo(pts[i].x,pts[i].y);
+  }
+  ctx.stroke();
+});
+
+// find near-intersections between pairs
+ctx.globalAlpha=1;
+const THRESH=12;
+for(let si=0;si<3;si++){
+  for(let sj=si+1;sj<3;sj++){
+    const pa=samples[si],pb=samples[sj];
+    for(let i=0;i<pa.length;i+=3){
+      for(let j=0;j<pb.length;j+=3){
+        const dx=pa[i].x-pb[j].x;
+        const dy=pa[i].y-pb[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<THRESH){
+          const mx=(pa[i].x+pb[j].x)/2;
+          const my=(pa[i].y+pb[j].y)/2;
+          const size=THRESH-d;
+          ctx.fillStyle=CROSS;
+          ctx.globalAlpha=0.3+0.7*(size/THRESH);
+          ctx.beginPath();
+          ctx.arc(mx,my,size*0.6,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+}
+
+// bottom 120px calm: fade
+const grad=ctx.createLinearGradient(0,H-160,0,H);
+grad.addColorStop(0,'rgba(10,15,26,0)');
+grad.addColorStop(1,'rgba(10,15,26,1)');
+ctx.globalAlpha=1;
+ctx.fillStyle=grad;
+ctx.fillRect(0,H-160,W,160);
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<title>modular-field</title>
+<style>body{margin:0;background:#1a1a2e}</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+ctx.fillStyle='#1a1a2e';ctx.fillRect(0,0,W,H);
+const N=2200;
+const cols=['#e6a758','#f0e6d3','#5c8a8a','#c94c4c','#2ec4b6'];
+for(let i=0;i<N;i++){
+  const x=(i*137.5)%W;
+  const y=(i*97.3+Math.sin(i*0.01)*200)%H;
+  const angle=((i*7)%360)*Math.PI/180;
+  const size=3+((i*13)%18);
+  const ci=(i*11)%cols.length;
+  const alpha=0.3+((i*3)%70)/100;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=cols[ci];
+  if(i%5===0){
+    ctx.beginPath();ctx.arc(0,0,size/2,0,Math.PI*2);ctx.fill();
+  }else if(i%5===1){
+    ctx.fillRect(-size/2,-size/4,size,size/2);
+  }else if(i%5===2){
+    ctx.beginPath();ctx.moveTo(0,-size/2);ctx.lineTo(size/2,size/2);ctx.lineTo(-size/2,size/2);ctx.closePath();ctx.fill();
+  }else if(i%5===3){
+    ctx.lineWidth=1.5;ctx.strokeStyle=cols[ci];ctx.beginPath();ctx.moveTo(-size/2,0);ctx.lineTo(size/2,0);ctx.stroke();
+  }else{
+    ctx.beginPath();ctx.moveTo(0,-size/2);ctx.lineTo(size/3,0);ctx.lineTo(0,size/2);ctx.lineTo(-size/3,0);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+ctx.globalAlpha=1;
+ctx.fillStyle='#f0e6d3';ctx.font='13px monospace';ctx.fillText('pom · an AI creature',W/2-70,H-30);
+</script>
+</body>
+</html>

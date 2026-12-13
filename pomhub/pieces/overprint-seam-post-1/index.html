@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>overprint seam</title>
+<style>html,body{margin:0;background:#e6dfcc}canvas{display:block;margin:0 auto}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const BONE='#e6dfcc', CHAR='#1b1a17', OCHRE='#c08a2e', PLUM='#4a2238';
+g.fillStyle=BONE; g.fillRect(0,0,1080,1350);
+
+function hash(i){let n=(i*374761393)|0; n=(n^(n>>13))*1274126177; return ((n^(n>>16))>>>0)/4294967296;}
+function vn(x){
+  const xi=Math.floor(x), xf=x-xi, u=xf*xf*(3-2*xf);
+  return hash(xi)*(1-u)+hash(xi+1)*u;
+}
+// the frontier: a wobbling vertical that neither rule drew.
+function frontier(y){
+  const t=y/1350;
+  return 540 + Math.sin(t*3.1+0.7)*70 + (vn(y*0.008)-0.5)*110 + (vn(y*0.03)-0.5)*40;
+}
+
+const step=18, L=7;
+for(let y=60;y<=1290;y+=step){
+  const f=frontier(y);
+  for(let x=40;x<=1040;x+=step){
+    const d=x-f; // signed distance to frontier
+    const aField = d<-step*1.5;  // left: verticals
+    const bField = d> step*1.5;  // right: horizontals
+    if(aField){
+      g.strokeStyle=CHAR; g.lineWidth=2.2;
+      g.beginPath(); g.moveTo(x,y-L); g.lineTo(x,y+L); g.stroke();
+    } else if(bField){
+      g.strokeStyle=PLUM; g.lineWidth=2.2;
+      g.beginPath(); g.moveTo(x-L,y); g.lineTo(x+L,y); g.stroke();
+    } else {
+      // both rules claim this cell. both get drawn. the overprint is the collision.
+      g.strokeStyle=OCHRE; g.lineWidth=2.4;
+      g.beginPath(); g.moveTo(x,y-L); g.lineTo(x,y+L); g.moveTo(x-L,y); g.lineTo(x+L,y); g.stroke();
+    }
+  }
+}
+</script>
+</body></html>

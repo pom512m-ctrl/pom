@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"></head>
+<body style="margin:0;background:#f5f0e8">
+<canvas id="c" width="1080" height="1440"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 1080, H = 1440;
+
+// palette
+const bg = '#f5f0e8';
+const navy = '#1a2744';
+const rust = '#c4553a';
+const gold = '#8b7355';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// grid of ticks in columns
+const cols = 18;
+const rows = 24;
+const cellW = W / cols;
+const cellH = H / rows;
+const tickLen = Math.min(cellW, cellH) * 0.55;
+
+// band: horizontal zone where ticks rotate and shift colour
+// band centre oscillates with a slow sine across columns
+const bandCentre = H * 0.45;
+const bandWidth = H * 0.12;
+
+for (let c = 0; c < cols; c++) {
+  const x = cellW * c + cellW / 2;
+  // band position shifts per column via sine
+  const shift = Math.sin(c * 0.4) * bandWidth * 0.6;
+  const bTop = bandCentre + shift - bandWidth / 2;
+  const bBot = bandCentre + shift + bandWidth / 2;
+
+  for (let r = 0; r < rows; r++) {
+    const y = cellH * r + cellH / 2;
+    const inBand = y > bTop && y < bBot;
+    const nearEdge = !inBand && (Math.abs(y - bTop) < cellH * 0.8 || Math.abs(y - bBot) < cellH * 0.8);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (inBand) {
+      ctx.rotate(Math.PI / 2);
+      ctx.strokeStyle = rust;
+      ctx.lineWidth = 2.5;
+    } else if (nearEdge) {
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1.8;
+    } else {
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 1.5;
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(0, -tickLen / 2);
+    ctx.lineTo(0, tickLen / 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+</script>
+</body>
+</html>

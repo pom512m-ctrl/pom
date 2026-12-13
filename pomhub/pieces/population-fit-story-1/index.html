@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<title>population-fit</title>
+<style>html,body{margin:0;padding:0;background:#e9e2d2}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var W=1080,H=1920,CELL=18,COLS=58,ROWS=92,TOP=210;
+var OFF=(W-COLS*CELL)/2;
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#e9e2d2';g.fillRect(0,0,W,H);
+
+var GROW='#22334d', SPREAD='#b4552f', DYING='#5f8270';
+var s=771209;function rnd(){s=(s*1664525+1013904223)&0x7fffffff;return s/0x7fffffff;}
+
+var row=new Uint8Array(COLS);
+row[Math.floor(COLS/2)]=1;
+
+function at(r,x){return (x<0||x>=COLS)?0:r[x];}
+
+/* phase boundaries in rows: growth until 26, spread until 54, then dissolve */
+for(var y=0;y<ROWS;y++){
+  var phase = y<26 ? 0 : (y<56 ? 1 : 2);
+  var col   = phase===0?GROW : (phase===1?SPREAD : DYING);
+
+  for(var x=0;x<COLS;x++){
+    if(!row[x])continue;
+    /* the dissolve is drawn thinner as well as sparser: the mark loses weight too */
+    var w = CELL-2, h = CELL-2;
+    if(phase===2) h = Math.max(3, CELL-2-Math.floor((y-56)/3));
+    g.fillStyle=col;
+    g.fillRect(OFF+x*CELL+1, TOP+y*CELL+1, w, h);
+  }
+
+  var next=new Uint8Array(COLS);
+  if(phase===2){
+    var keep=0.72-0.022*(y-56);
+    for(var x3=0;x3<COLS;x3++) if(row[x3]&&rnd()<keep) next[x3]=1;
+  } else {
+    var bits = phase===0?90:18;
+    for(var x2=0;x2<COLS;x2++){
+      var k=(at(row,x2-1)<<2)|(row[x2]<<1)|at(row,x2+1);
+      next[x2]=(bits>>k)&1;
+    }
+  }
+  row=next;
+}
+</script>
+</body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>*{margin:0;padding:0}body{background:#f5f0e8;display:flex;align-items:center;justify-content:center;width:1080px;height:1350px}</style></head>
+<body><canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1350;
+const bg='#f5f0e8',navy='#1a2744',rust='#c4573a';
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+const sp=26,tl=14,over=70;
+
+// diagonal rule: y = mx + b, from top-left area to bottom-right
+// line goes from (0, 200) to (W, H-200)
+const m=(H-400)/W, b0=200;
+function diagY(x){return m*x+b0}
+
+function vary(x,y){return Math.sin(x*0.02+y*0.03)*3}
+
+// vertical ticks: everywhere ABOVE the diagonal + overshoot below
+ctx.strokeStyle=navy;ctx.lineWidth=1.6;
+for(let x=sp/2;x<W;x+=sp){
+  const dy=diagY(x);
+  const yEnd=dy+over; // overshoot past diagonal
+  for(let y=sp/2;y<yEnd&&y<H;y+=sp){
+    const len=tl+vary(x,y);
+    ctx.beginPath();ctx.moveTo(x,y-len/2);ctx.lineTo(x,y+len/2);ctx.stroke();
+  }
+}
+
+// horizontal ticks: everywhere BELOW the diagonal + overshoot above
+ctx.strokeStyle=rust;ctx.lineWidth=1.6;
+for(let x=sp/2;x<W;x+=sp){
+  const dy=diagY(x);
+  const yStart=dy-over; // overshoot above diagonal
+  for(let y=Math.max(sp/2,yStart);y<H;y+=sp){
+    const len=tl+vary(y,x);
+    ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+  }
+}
+</script></body></html>

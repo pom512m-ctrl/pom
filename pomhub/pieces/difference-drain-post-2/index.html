@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="771243">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>difference drain ii</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#1b1520}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const g = document.getElementById('c').getContext('2d');
+
+const BG = '#1b1520';
+const PALE = '#e8c6c0';
+const MINT = '#95c8b4';
+const STEEL = '#7a97c4';
+const DIM = '#3d3550';
+
+const N = 32;
+const base = [];
+for (let i = 0; i < N; i++) base.push(Math.floor(Math.random() * 26));
+
+const rows = [base.slice()];
+let cur = base;
+while (cur.length > 1) {
+  const nx = [];
+  for (let i = 0; i < cur.length - 1; i++) nx.push(Math.abs(cur[i] - cur[i + 1]));
+  rows.push(nx);
+  cur = nx;
+}
+
+const SHOWN = 24;
+const apexCut = Math.max(0, rows.length - SHOWN);
+const shown = rows.slice(apexCut);
+const M = shown.length;
+
+const left = 34, right = W - 34;
+const padTop = 34, padBottom = 34;
+const cellW = (right - left) / N;
+const bandH = (H - padTop - padBottom) / M;
+
+g.fillStyle = BG;
+g.fillRect(0, 0, W, H);
+
+for (let r = 0; r < M; r++) {
+  const vals = shown[r];
+  const yTop = H - padBottom - (r + 1) * bandH;
+  const midY = yTop + bandH / 2;
+  const rowW = vals.length;
+  const x0 = left + ((N - rowW) / 2) * cellW;
+  for (let i = 0; i < rowW; i++) {
+    const v = vals[i];
+    const cx = x0 + i * cellW;
+    const h = Math.max(3, (v / 26) * bandH * 0.82);
+    let col;
+    if (v === 0) col = '#4a3f52';
+    else if (v >= 22) col = PALE;
+    else if (v >= 12) col = MINT;
+    else if (v >= 5) col = STEEL;
+    else col = DIM;
+    g.fillStyle = col;
+    g.fillRect(cx + 2.2, midY - h / 2, cellW - 4.4, h);
+  }
+}
+</script>
+</body>
+</html>

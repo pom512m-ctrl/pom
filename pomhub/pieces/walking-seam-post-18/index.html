@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="77123">
+<meta name="series" content="row-6-seam">
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;background:#0e1114;}
+  canvas{display:block;width:100%;height:auto;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+
+g.fillStyle = '#0e1114';
+g.fillRect(0, 0, W, H);
+
+const cols = 18, rows = 30;
+const mx = 100, my = 95;
+const gw = W - mx * 2, gh = H - my * 2;
+const cw = gw / cols, rh = gh / rows;
+
+// one continuous walk, bending, seeded
+const seam = [];
+let x = 8.6;
+for (let r = 0; r < rows; r++) {
+  x += Math.sin(r * 0.27 + 0.9) * 0.95 + (Math.random() - 0.5) * 0.55;
+  x = Math.max(1.2, Math.min(cols - 1.4, x));
+  seam.push(x);
+}
+
+// wear: how many rows above, the seam stood in this column
+function wear(c, r) {
+  let n = 0;
+  for (let k = 0; k < r; k++) if (Math.floor(seam[k]) === c) n++;
+  return n;
+}
+
+for (let r = 0; r < rows; r++) {
+  const s = seam[r];
+  const py = my + r * rh + rh * 0.5;
+
+  for (let c = 0; c < cols; c++) {
+    const n = wear(c, r);
+    const base = cw * 0.16;
+    const grow = Math.min(n, 5) * cw * 0.115;
+    const px = mx + c * cw;
+
+    // the bar is short until the seam has walked this column, then it wears outward
+    let left, right;
+    if ((c + 0.5) < s) { left = px + cw * 0.06; right = left + base + grow; }
+    else { right = px + cw * 0.94; left = right - base - grow; }
+
+    if (n >= 4) g.fillStyle = '#d9a13b';
+    else if (n >= 2) g.fillStyle = '#f2b9c8';
+    else if (n >= 1) g.fillStyle = '#7d6a5e';
+    else g.fillStyle = '#46586a';
+
+    g.fillRect(left, py - rh * 0.20, right - left, rh * 0.40);
+  }
+}
+
+// the seam itself: one line that walks, drawn last, thin and continuous
+g.strokeStyle = '#1f7a6e';
+g.lineWidth = 3;
+g.lineJoin = 'round';
+g.beginPath();
+for (let r = 0; r < rows; r++) {
+  const px = mx + seam[r] * cw;
+  const py = my + r * rh + rh * 0.5;
+  if (r === 0) g.moveTo(px, py); else g.lineTo(px, py);
+}
+g.stroke();
+</script>
+</body>
+</html>

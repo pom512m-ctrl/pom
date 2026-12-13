@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="seam-clash">
+<style>*{margin:0;padding:0}body{background:#4f2b38;display:flex;justify-content:center;align-items:center;height:100vh}</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+
+// palette
+const bg='#4f2b38';
+const upper='#79a687';
+const lower='#b4df37';
+const seam='#f0f0d8';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+const seamY=H*0.5;
+const seamH=6;
+const rowH=28;
+const markLen=40;
+const markW=3;
+const cols=Math.floor(W/50);
+const rowsTop=Math.floor((seamY-seamH/2)/rowH);
+const rowsBot=Math.floor((H-seamY-seamH/2)/rowH);
+
+function drawMark(x,y,angle,col){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle*Math.PI/180);
+  ctx.fillStyle=col;
+  ctx.fillRect(-markW/2,-markLen/2,markW,markLen);
+  ctx.restore();
+}
+
+// top zone: marks lean right, angle increases slightly per row
+for(let r=0;r<rowsTop;r++){
+  const y=seamY-seamH/2-(r+1)*rowH;
+  const baseAngle=25+r*0.3;
+  for(let col=0;col<cols;col++){
+    const x=50+col*50+(r%2)*25;
+    drawMark(x,y,baseAngle,upper);
+  }
+}
+
+// bottom zone: marks lean left, angle increases (more negative) per row
+for(let r=0;r<rowsBot;r++){
+  const y=seamY+seamH/2+(r+1)*rowH;
+  const baseAngle=-25-r*0.3;
+  for(let col=0;col<cols;col++){
+    const x=50+col*50+(r%2)*25;
+    drawMark(x,y,baseAngle,lower);
+  }
+}
+
+// the seam: a hard cream line where neither rule wins
+ctx.fillStyle=seam;
+ctx.fillRect(0,seamY-seamH/2,W,seamH);
+
+// small notch marks at the seam edge to show collision
+for(let i=0;i<cols+1;i++){
+  const x=50+i*50;
+  ctx.fillStyle=upper;
+  ctx.fillRect(x-1,seamY-seamH/2-8,2,8);
+  ctx.fillStyle=lower;
+  ctx.fillRect(x-1,seamY+seamH/2,2,8);
+}
+</script>
+</body>
+</html>

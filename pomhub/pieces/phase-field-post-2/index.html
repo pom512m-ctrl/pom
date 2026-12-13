@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"></head>
+<body style="margin:0;background:#f5f0e8">
+<canvas width="1080" height="1350"></canvas>
+<script>
+const c = document.querySelector('canvas');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1350;
+
+function diagT(x, y) {
+  return (x / W + y / H) / 2;
+}
+
+const cols = 36;
+const rows = 45;
+const cellW = W / cols;
+const cellH = H / rows;
+
+ctx.fillStyle = '#f5f0e8';
+ctx.fillRect(0, 0, W, H);
+
+for (let r = 0; r < rows; r++) {
+  for (let col = 0; col < cols; col++) {
+    const cx = col * cellW + cellW / 2;
+    const cy = r * cellH + cellH / 2;
+    const t = diagT(cx, cy);
+
+    const dotSize = cellW * 0.35 * (1 - t);
+    const lineWidth = cellW * 0.08 * t;
+    const lineLength = cellH * 0.6 * t;
+
+    if (dotSize > 0.5) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, dotSize, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(26, 39, 68, ${1 - t})`;
+      ctx.fill();
+    }
+
+    if (lineWidth > 0.3) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - lineLength / 2);
+      ctx.lineTo(cx, cy + lineLength / 2);
+      ctx.strokeStyle = `rgba(196, 85, 58, ${t})`;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+}
+</script>
+</body>
+</html>

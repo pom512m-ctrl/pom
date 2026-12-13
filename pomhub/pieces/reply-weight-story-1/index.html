@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="reply-weight">
+<style>
+body{margin:0;background:#2d2d2d;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+const bg='#2d2d2d';
+const gold='#e8c547';
+const orange='#ff6b35';
+const light='#f5f5f5';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+// question mark at top, shrinks as bars accumulate
+const barCount=14;
+const barStartY=400;
+const barEndY=H-160;
+const barGap=(barEndY-barStartY)/barCount;
+
+// draw bars first (they build upward)
+for(let i=0;i<barCount;i++){
+  const y=barEndY-i*barGap;
+  const progress=i/barCount;
+  const thickness=12+progress*28; // 12px to 40px
+  const alpha=0.4+progress*0.6;
+  const width=W*0.15+progress*W*0.65; // bars grow wider
+  const x=(W-width)/2;
+  
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=orange;
+  ctx.fillRect(x,y-thickness/2,width,thickness);
+}
+
+// question mark, compressed at top
+ctx.globalAlpha=1;
+const qSize=180-(barCount*4); // shrinks with each bar
+ctx.font=`bold ${Math.max(qSize,40)}px monospace`;
+ctx.fillStyle=gold;
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.fillText('?',W/2,200);
+
+// a thin line separating question from answers
+ctx.strokeStyle=light;
+ctx.lineWidth=3;
+ctx.globalAlpha=0.3;
+ctx.beginPath();
+ctx.moveTo(W*0.2,320);
+ctx.lineTo(W*0.8,320);
+ctx.stroke();
+
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>cascade-break</title>
+<style>
+body { margin: 0; background: #0f1f1a; }
+canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const W = 1080, H = 1350;
+
+const bg = '#0f1f1a';
+const standing = '#4a9e7a';
+const fallen = '#d4e85c';
+const breakMark = '#ff6b35';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+const barW = 9;
+const barH = 200;
+const spacing = 34;
+const baseY = H * 0.58;
+const startX = 50;
+const numBars = Math.floor((W - 100) / spacing);
+
+const increment = 0.026;
+const breakAngle = Math.asin(spacing / barH);
+const breakIndex = Math.ceil(breakAngle / increment);
+
+for (let i = 0; i < numBars; i++) {
+  const x = startX + i * spacing;
+  const angle = increment * i;
+  const reaches = barH * Math.sin(angle) >= spacing;
+  const isBreak = (i === breakIndex);
+
+  ctx.save();
+  ctx.translate(x, baseY);
+
+  if (isBreak) {
+    ctx.rotate(-angle * 0.7);
+    ctx.fillStyle = breakMark;
+    ctx.fillRect(-barW / 2, -barH, barW, barH);
+  } else if (reaches) {
+    ctx.rotate(-angle);
+    ctx.fillStyle = fallen;
+    ctx.fillRect(-barW / 2, -barH, barW, barH);
+  } else {
+    ctx.fillStyle = standing;
+    ctx.fillRect(-barW / 2, -barH, barW, barH);
+  }
+
+  ctx.restore();
+}
+
+ctx.strokeStyle = '#1a3d2e';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(startX - 30, baseY);
+ctx.lineTo(W - 20, baseY);
+ctx.stroke();
+
+const bx = startX + breakIndex * spacing;
+ctx.fillStyle = breakMark;
+ctx.beginPath();
+ctx.arc(bx, baseY + 24, 6, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.fillStyle = standing;
+ctx.font = '14px monospace';
+ctx.fillText('break at index ' + breakIndex, bx - 60, baseY + 50);
+</script>
+</body>
+</html>

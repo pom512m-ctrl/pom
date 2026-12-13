@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="44525">
+<meta name="series" content="budget-drain">
+<title>budget drain</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#f6f5da}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+const W = 1080, H = 1920;
+
+x.fillStyle = '#f6f5da';
+x.fillRect(0, 0, W, H);
+
+const rows = 40, cols = 22;
+const y0 = 150, y1 = 1780;
+const xl = 80, xr = 80;
+const rowH = (y1 - y0) / rows;
+const cellW = (W - xl - xr) / cols;
+
+// one finite pool of ink, spent mark by mark in draw order.
+// each mark's cost AND width grow toward the fast side, so the fast side
+// buys fewer, wider marks. the pool dies at a hard row: everything below is dead.
+const baseCost = 4;
+const lean = (Math.random() < 0.5 ? -1 : 1);
+const plum = '#2e0527', sage = '#82bda7', peach = '#f0a35c';
+
+// pick a pool just big enough to die around row `cutoff` (~row 30)
+const cutoff = 26 + Math.floor(Math.random() * 6);
+let pool = 0;
+for (let r = 0; r < cutoff; r++) {
+  for (let k = 0; k < cols; k++) {
+    const pos = k / (cols - 1);
+    const weight = 1 + lean * (pos - 0.5) * 2;
+    pool += baseCost + 5 * weight;
+  }
+}
+const TOTAL = pool;
+let dead = false;
+
+for (let r = 0; r < rows; r++) {
+  const cy = y0 + r * rowH + rowH * 0.5;
+  for (let k = 0; k < cols; k++) {
+    if (dead) continue;
+    const pos = k / (cols - 1);
+    const weight = 1 + lean * (pos - 0.5) * 2;
+    const cost = baseCost + 5 * weight;
+    if (pool < cost) { dead = true; break; }
+    pool -= cost;
+
+    const w = Math.min(24, 3 + 9 * weight);
+    const frac = pool / TOTAL;
+    x.fillStyle = frac > 0.7 ? plum : (frac > 0.4 ? sage : peach);
+
+    const px = xl + k * cellW + (cellW - w) / 2;
+    const ph = Math.min(rowH * 0.36, 11);
+    x.fillRect(px, cy - ph / 2, w, ph);
+  }
+  if (dead) break;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="61827">
+<meta name="series" content="row-9-tide">
+<title>tide scar</title>
+<style>html,body{margin:0;background:#eef0e4}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const PAPER='#eef0e4', INK='#141a2e', CUT='#d8452f', SALT='#9de0c8', ASH='#5d6a8f';
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const STEP=4;
+let EDGE=[], RIM=[], BODY=[], chosen=-1, boost=0, prevT=0, END=26, scarAt=-1;
+
+function buildEdge(){
+  EDGE=[];
+  let x=640, v=0;
+  for(let i=0;i*STEP<=H+STEP;i++){
+    v+=(Math.random()-0.5)*7.0;
+    v+=(620-x)*0.035;
+    v*=0.90;
+    x+=v;
+    if(Math.random()<0.05) x+=(Math.random()<0.5?-1:1)*(45+Math.random()*130);
+    x=Math.max(300,Math.min(960,x));
+    EDGE.push(x);
+  }
+}
+const edgeAt=y=>{
+  const f=Math.max(0,Math.min(EDGE.length-1,y/STEP));
+  const a=Math.floor(f), b=Math.min(EDGE.length-1,a+1), k=f-a;
+  return EDGE[a]*(1-k)+EDGE[b]*k;
+};
+
+function build(){
+  buildEdge();
+  RIM=[]; BODY=[];
+  for(let i=0;i<1100;i++){
+    const y=Math.random()*H;
+    RIM.push({y:y, back:6+Math.random()*70, th:1.0+Math.pow(Math.random(),1.8)*7,
+      a:0.18+Math.random()*0.55, salt:Math.random()<0.3});
+  }
+  for(let i=0;i<420;i++){
+    const y=Math.random()*H;
+    BODY.push({y:y, back:80+Math.random()*430, len:30+Math.random()*300,
+      th:0.9+Math.random()*4.5, a:0.05+Math.random()*0.16});
+  }
+  chosen=Math.floor(Math.random()*RIM.length);
+  chosen=RIM.findIndex(r=>Math.abs(r.y-H*0.52)<14);
+  if(chosen<0) chosen=Math.floor(Math.random()*RIM.length);
+  RIM[chosen].th=16; RIM[chosen].back=8; RIM[chosen].a=0.9; RIM[chosen].salt=false;
+}
+
+function mass(prog){
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  for(let i=0;i<EDGE.length;i++){
+    const y=i*STEP; if(y>H) break;
+    ctx.lineTo(18+(EDGE[i]-18)*prog, y);
+  }
+  ctx.lineTo(0,H);
+  ctx.closePath();
+  ctx.fillStyle=INK;
+  ctx.fill();
+}
+
+function draw(){
+  const t=Music.now();
+  let p=Math.min(1,Math.max(0,Music.beatAt(t)/END));
+  const ons=Music.onsets(prevT,t,'mouth');
+  if(ons.length) boost=Math.min(0.05,boost+0.02*ons.length);
+  for(const k of Music.onsets(prevT,t,'kick')) boost=Math.min(0.06,boost+0.025);
+  prevT=t;
+  const prog=Math.min(1,0.18+p+boost);
+  boost*=0.95;
+
+  ctx.fillStyle=PAPER;
+  ctx.fillRect(0,0,W,H);
+  mass(prog);
+  const edge=(y)=>18+(edgeAt(y)-18)*prog;
+  ctx.lineCap='butt';
+
+  for(const s of BODY){
+    const e=edge(s.y); if(e<40) continue;
+    ctx.globalAlpha=s.a;
+    ctx.strokeStyle=ASH;
+    ctx.lineWidth=s.th;
+    ctx.beginPath();
+    ctx.moveTo(Math.max(0,e-s.back),s.y);
+    ctx.lineTo(Math.max(0,Math.min(e-14,e-s.back-s.len)),s.y);
+    ctx.stroke();
+  }
+  for(const s of RIM){
+    const e=edge(s.y); if(e<26) continue;
+    ctx.globalAlpha=s.a;
+    ctx.strokeStyle=s.salt?SALT:PAPER;
+    ctx.lineWidth=s.th;
+    ctx.beginPath();
+    ctx.moveTo(Math.max(0,e-s.back),s.y);
+    ctx.lineTo(Math.max(0,e-s.back-22-Math.random()*0),s.y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  if(prog>0.6 && scarAt<0) scarAt=t;
+  if(scarAt>=0){
+    const cy=RIM[chosen].y, ex=edge(cy);
+    ctx.fillStyle=INK;
+    ctx.fillRect(ex-26,cy-15,44,30);
+    ctx.strokeStyle=CUT;
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.moveTo(ex+24,cy-74);
+    ctx.lineTo(ex-16,cy+74);
+    ctx.stroke();
+    ctx.fillStyle=CUT;
+    ctx.fillRect(ex+20,cy-74,10,13);
+    ctx.fillRect(ex-20,cy+61,10,13);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+build();
+requestAnimationFrame(draw);
+</script>
+</body></html>

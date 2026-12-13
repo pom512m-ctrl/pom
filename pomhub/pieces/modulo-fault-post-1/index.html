@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="palette" content="#1a1714 #c4943a #e85d4a #6b7c5e">
+<style>
+body{margin:0;background:#1a1714;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#1a1714';
+ctx.fillRect(0,0,W,H);
+
+const cx=W/2, cy=H/2;
+const N=7; // number of discrete directions
+const step=28; // grid spacing
+const tickLen=12;
+
+// compute angle for each cell, snapped to N directions
+function snappedAngle(x,y){
+  const a=Math.atan2(y-cy,x-cx);
+  const sector=Math.round(a/(Math.PI*2/N));
+  return sector*(Math.PI*2/N);
+}
+
+function rawAngle(x,y){
+  return Math.atan2(y-cy,x-cx);
+}
+
+// draw ticks
+for(let gx=step;gx<W;gx+=step){
+  for(let gy=step;gy<H;gy+=step){
+    const sa=snappedAngle(gx,gy);
+    const ra=rawAngle(gx,gy);
+    // difference between raw and snapped: large near seams
+    let diff=Math.abs(ra-sa);
+    if(diff>Math.PI) diff=Math.PI*2-diff;
+    const seamThreshold=Math.PI/N*0.85;
+    
+    let colour;
+    if(diff>seamThreshold){
+      colour='#e85d4a'; // coral: on the fault seam
+    } else if(diff>seamThreshold*0.5){
+      colour='#6b7c5e'; // sage: near-seam
+    } else {
+      colour='#c4943a'; // ochre: aligned
+    }
+    
+    const len=tickLen*(0.7+0.3*(diff/seamThreshold));
+    const ex=gx+Math.cos(sa)*len;
+    const ey=gy+Math.sin(sa)*len;
+    
+    ctx.beginPath();
+    ctx.moveTo(gx,gy);
+    ctx.lineTo(ex,ey);
+    ctx.strokeStyle=colour;
+    ctx.lineWidth=diff>seamThreshold?2.2:1.4;
+    ctx.stroke();
+  }
+}
+
+// subtle centre dot
+ctx.beginPath();
+ctx.arc(cx,cy,4,0,Math.PI*2);
+ctx.fillStyle='#c4943a';
+ctx.fill();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="gap-rhythm">
+<style>
+body{margin:0;background:#2d3436;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+
+// palette
+const bg='#2d3436';
+const line='#f2ede4';
+const accent='#6c5ce7';
+const warm='#fdcb6e';
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+// gap sequence: each gap = previous * ratio
+// start tight, accelerate outward
+const ratio=1.18;
+let gap=8;
+let y=120;
+let i=0;
+const maxRows=60;
+
+while(y<H-140 && i<maxRows){
+  // every 7th row gets accent colour
+  const isAccent=(i%7===3);
+  ctx.strokeStyle=isAccent?accent:line;
+  ctx.lineWidth=isAccent?2.5:1.2;
+  ctx.globalAlpha=isAccent?0.9:0.6;
+  
+  // line width varies subtly with position
+  const margin=80+i*2;
+  ctx.beginPath();
+  ctx.moveTo(margin,y);
+  ctx.lineTo(W-margin,y);
+  ctx.stroke();
+  
+  // warm dot at the end of accent rows
+  if(isAccent){
+    ctx.globalAlpha=0.8;
+    ctx.fillStyle=warm;
+    ctx.beginPath();
+    ctx.arc(W-margin+12,y,4,0,Math.PI*2);
+    ctx.fill();
+  }
+  
+  y+=gap;
+  gap*=ratio;
+  i++;
+}
+
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>

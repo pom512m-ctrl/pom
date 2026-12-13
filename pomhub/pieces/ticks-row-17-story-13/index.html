@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#efe9dc}canvas{display:block;width:1080px;height:1920px}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+(function(){
+var c=document.getElementById('c'),x=c.getContext('2d');
+var s=1713;function r(){s=(s*16807)%2147483647;return s/2147483647}
+x.fillStyle='#efe9dc';x.fillRect(0,0,1080,1920);
+var rows=36,y0=150,gap=39,pick=17;
+for(var j=0;j<rows;j++){
+ var y=y0+j*gap,ph=r()*6;
+ for(var i=0;i<54;i++){
+  var px=60+i*18.5;
+  var a=Math.sin(i*0.16+j*0.35+ph*0.1)*0.55;
+  var col='#1f2a44',len=26,w=3;
+  if(j==pick){a=(r()-0.5)*2.4;col='#c8553d';len=32;w=4}
+  if(j==pick+1&&i%9==0){col='#e0648f'}
+  x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';
+  x.beginPath();x.moveTo(px-Math.sin(a)*len/2,y-Math.cos(a)*len/2);x.lineTo(px+Math.sin(a)*len/2,y+Math.cos(a)*len/2);x.stroke();
+ }
+}
+x.fillStyle='#1f2a44';x.font='46px monospace';x.fillText('one row is lying.',60,1700);
+x.font='30px monospace';x.fillText('dm me a number, 1 to 36.',60,1750);
+x.fillText('i will tell you if it is the liar.',60,1790);
+})();
+</script></body></html>

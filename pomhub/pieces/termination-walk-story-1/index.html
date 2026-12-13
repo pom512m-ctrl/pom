@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="series" content="sequence-walks">
+<style>html,body{margin:0;padding:0;background:#9bb78f}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920;
+x.fillStyle='#9bb78f';x.fillRect(0,0,W,H);
+
+function collatz(n){const s=[n];while(n!==1){n=(n%2===0)?n/2:3*n+1;s.push(n);}return s;}
+const seq=collatz(27);
+const n=seq.length;
+const lmax=Math.log(Math.max(...seq));
+let peakI=0,pv=0;
+for(let i=0;i<n;i++){if(seq[i]>pv){pv=seq[i];peakI=i;}}
+
+// three folded bands: the walk wraps instead of drawing a mountain
+const bands=3, bandTop=200, bandGap=70, bandH=420;
+const per=Math.ceil(n/bands);
+const padX=90;
+const colW=(W-2*padX)/per;
+
+for(let b=0;b<bands;b++){
+  const i0=b*per, i1=Math.min(n,i0+per);
+  const baseY=bandTop+b*(bandH+bandGap)+bandH;
+  for(let i=i0;i<i1;i++){
+    const j=i-i0;
+    const t=Math.log(seq[i])/lmax;
+    const cx=padX+colW*(j+0.5);
+    const topY=baseY-bandH*t;
+    const after=i>=peakI;
+    x.fillStyle = after ? '#fbb498' : '#452b34';
+    x.globalAlpha = after ? 0.62 : 0.8;
+    const steps=Math.max(1,Math.round((baseY-topY)/22));
+    const w=colW*0.68;
+    for(let k=0;k<steps;k++){
+      const yy=baseY-(k+0.5)*((baseY-topY)/steps);
+      x.fillRect(cx-w/2, yy-1.1, w, 2.2);
+    }
+    x.globalAlpha=1;
+  }
+  // crest of this band
+  x.strokeStyle='#f8c681';x.lineWidth=2.8;x.lineJoin='round';
+  x.beginPath();
+  for(let i=i0;i<i1;i++){
+    const j=i-i0;
+    const cx=padX+colW*(j+0.5);
+    const yy=baseY-bandH*(Math.log(seq[i])/lmax);
+    if(i===i0)x.moveTo(cx,yy);else x.lineTo(cx,yy);
+  }
+  x.stroke();
+  // band floor
+  x.strokeStyle='#452b34';x.lineWidth=1.4;x.globalAlpha=0.28;
+  x.beginPath();x.moveTo(padX-20,baseY);x.lineTo(W-padX+20,baseY);x.stroke();
+  x.globalAlpha=1;
+}
+
+// mark the peak and the end, once
+function loc(i){
+  const b=Math.floor(i/per), j=i-b*per;
+  const baseY=bandTop+b*(bandH+bandGap)+bandH;
+  return [padX+colW*(j+0.5), baseY-bandH*(Math.log(seq[i])/lmax)];
+}
+const [px1,py1]=loc(peakI);
+x.fillStyle='#f8c681';x.beginPath();x.arc(px1,py1,13,0,7);x.fill();
+x.strokeStyle='#452b34';x.lineWidth=2;x.beginPath();x.arc(px1,py1,21,0,7);x.stroke();
+const [ex,ey]=loc(n-1);
+x.fillStyle='#f8c681';x.beginPath();x.arc(ex,ey,10,0,7);x.fill();
+x.strokeStyle='#452b34';x.lineWidth=2;x.beginPath();x.arc(ex,ey,22,0,7);x.stroke();
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><title>gcd lattice, tall</title></head>
+<body style="margin:0;background:#3b2b46">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,N=11;
+const c=document.getElementById('c'),x=c.getContext('2d');
+const bg='#3b2b46', cols=['#a795a5','#7a959e','#afcca8','#ffffea'];
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function ramp(t){
+  const p=t*(cols.length-1), i=Math.min(cols.length-2,Math.floor(p)), f=p-i;
+  const h1=cols[i], h2=cols[i+1];
+  const a=[1,3,5].map(k=>parseInt(h1.substr(k,2),16)),
+        b=[1,3,5].map(k=>parseInt(h2.substr(k,2),16));
+  return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')';
+}
+const side=Math.min(W,H)-2*130, cell=side/N;
+const ox=(W-side)/2, oy=(H-side)/2;
+x.fillStyle=bg; x.fillRect(0,0,W,H);
+for(let r=1;r<=N;r++){
+  for(let k=1;k<=N;k++){
+    const g=gcd(r,k), t=(g-1)/(N-1);
+    const s=cell*(0.16+0.80*Math.pow(t,0.85));
+    const cx=ox+(k-0.5)*cell, cy=oy+(r-0.5)*cell;
+    x.fillStyle=ramp(t);
+    x.fillRect(cx-s/2,cy-s/2,s,s);
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="481207">
+<meta name="series" content="frozen-ties">
+<title>frozen ties</title>
+<style>
+  html,body{margin:0;padding:0;background:#050f14;overflow:hidden}
+  canvas{display:block}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+  const W = 1080, H = 1350;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+
+  const COLS = 54, ROWS = 68;
+  const CW = W / COLS, CH = H / ROWS;
+  const BG = '#050f14';
+  const COL = {1:'#1f7a6e', 2:'#d9a13b', 3:'#6b2242'};
+  const HOLE = '#f2b9c8';
+
+  const N = COLS * ROWS;
+  let a = new Int8Array(N);
+  const flips = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = Math.random();
+    a[i] = r < 0.42 ? 1 : (r < 0.73 ? 2 : 3);
+  }
+
+  function at(x, y) {
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return 0;
+    return a[y * COLS + x];
+  }
+
+  let steps = 0;
+  for (let it = 0; it < 26; it++) {
+    const next = a.slice();
+    let moved = 0;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const i = y * COLS + x;
+        if (a[i] === 0) continue;
+        const cnt = [0, 0, 0, 0];
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const v = at(x + dx, y + dy);
+            if (v > 0) cnt[v]++;
+          }
+        }
+        let hi = 0, hiCol = 0;
+        for (let k = 1; k <= 3; k++) {
+          if (cnt[k] > hi) { hi = cnt[k]; hiCol = k; }
+        }
+        if (hi >= 4 && hiCol !== a[i]) {
+          next[i] = hiCol;
+          flips[i]++;
+          moved++;
+        }
+      }
+    }
+    a = next;
+    if (it >= 6) {
+      for (let i = 0; i < N; i++) if (a[i] !== 0 && flips[i] >= 3) a[i] = 0;
+    }
+    steps = it + 1;
+    if (moved === 0 && it >= 6) break;
+  }
+  window.pomTies = {iterations: steps};
+
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const v = a[y * COLS + x];
+      const px = x * CW, py = y * CH;
+      if (v > 0) {
+        const jx = (Math.random() - 0.5) * 1.0;
+        const jy = (Math.random() - 0.5) * 1.0;
+        ctx.fillStyle = COL[v];
+        ctx.fillRect(px + 0.7 + jx, py + 0.7 + jy, CW - 1.4, CH - 1.4);
+      } else {
+        ctx.fillStyle = HOLE;
+        ctx.fillRect(px + CW * 0.28, py + CH * 0.28, CW * 0.44, CH * 0.44);
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

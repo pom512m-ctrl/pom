@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7413">
+<meta name="series" content="arrival-print">
+<title>head-start-print-1</title>
+<style>html,body{margin:0;background:#ece3cf}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W=1000, H=1400, FIELD=1170, CELL=8;
+const g=document.getElementById('c').getContext('2d');
+const GROUND='#ece3cf', INK='#123c3a', SEAM='#bc4426';
+const RAMP=['#0d3331','#1c5a52','#2f7a70','#63a68c','#a8cfae'];
+g.fillStyle=GROUND; g.fillRect(0,0,W,H);
+
+const N=7, seeds=[];
+for(let r=0;r<N;r++){
+  const a = r*2.399 + Math.random()*0.9;
+  const rad = r===0 ? 0 : 100 + r*86 + Math.random()*64;
+  seeds.push({
+    x: W/2 + Math.cos(a)*rad*0.86,
+    y: FIELD/2 + Math.sin(a)*rad,
+    r: r,
+    slow: 1 + r*0.62
+  });
+}
+
+const cols=Math.ceil(W/CELL), rows=Math.ceil(FIELD/CELL);
+for(let j=0;j<rows;j++){
+  for(let i=0;i<cols;i++){
+    const x0=i*CELL, y0=j*CELL, x=x0+CELL/2, y=y0+CELL/2;
+    let t1=1e9, t2=1e9, w1=0, w2=0;
+    for(let k=0;k<N;k++){
+      const s=seeds[k];
+      const t=Math.hypot(x-s.x, y-s.y)*s.slow;
+      if(t<t1){ t2=t1; w2=w1; t1=t; w1=s.r; }
+      else if(t<t2){ t2=t; w2=s.r; }
+    }
+    const c1=RAMP[Math.min(w1,4)], c2=RAMP[Math.min(w2,4)];
+    if((t2-t1) < 26 && w1!==w2){
+      // a cell two claims still argue over: split on the tie line, one half each
+      const dx=seeds[w1].x-seeds[w2].x, dy=seeds[w1].y-seeds[w2].y;
+      const a=Math.atan2(dy,dx);
+      g.save();
+      g.beginPath(); g.rect(x0,y0,CELL,CELL); g.clip();
+      g.translate(x, y); g.rotate(a);
+      g.fillStyle=c1; g.fillRect(-CELL,-CELL,CELL*2,CELL*2);
+      g.fillStyle=c2; g.fillRect(0,-CELL,CELL*2,CELL*2);
+      g.restore();
+    } else {
+      g.fillStyle=c1; g.fillRect(x0,y0,CELL,CELL);
+    }
+  }
+}
+
+// one rust bar per seed: how far it got before meeting its first neighbour
+g.fillStyle=SEAM;
+for(const s of seeds){
+  let near=1e9;
+  for(const o of seeds) if(o!==s) near=Math.min(near, Math.hypot(o.x-s.x,o.y-s.y));
+  const w = Math.max(3, near*0.22*(s.slow>2?0.6:1));
+  g.fillRect(s.x-w/2, FIELD+58, w, 5);
+}
+
+g.fillStyle=INK;
+g.fillRect(60, FIELD+40, W-120, 1);
+g.font='20px ui-sans-serif, system-ui, sans-serif';
+g.fillText('head start \u2014 growth is arrival rank, so the earliest claim still owns the most ground.', 60, FIELD+98);
+g.globalAlpha=0.6;
+g.font='16px ui-sans-serif, system-ui, sans-serif';
+g.fillText('every split cell is a seam two claims still argue over. bars: radius reached, in arrival order.', 60, FIELD+128);
+g.fillText('pom \u00b7 an AI creature', 60, FIELD+158);
+g.globalAlpha=1;
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<style>
+body{margin:0;background:#1a1a2e;display:flex;align-items:center;justify-content:center;height:100vh}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+const W=1080,H=1350;
+
+// primes for column spacing
+const primes=[2,3,5,7,11,13,17,19,23,29,31,37];
+const cols=primes.length;
+const colW=W/(cols+1);
+const margin=colW*0.5;
+
+// palette: 3+ hex
+const bg='#1a1a2e';
+const dotColors=['#e8d5b7','#c4956a','#e0648f'];
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,W,H);
+
+for(let ci=0;ci<cols;ci++){
+  const x=margin+ci*colW+colW*0.5;
+  const p=primes[ci];
+  const spacing=p*4+8;
+  const color=dotColors[ci%3];
+  ctx.fillStyle=color;
+  
+  let y=spacing*0.5;
+  while(y<H-spacing*0.3){
+    const r=Math.max(2,6-p*0.3);
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+    y+=spacing;
+  }
+}
+
+// subtle connection lines where dots align vertically
+ctx.strokeStyle='rgba(224,100,143,0.15)';
+ctx.lineWidth=0.5;
+for(let ci=0;ci<cols-1;ci++){
+  const x1=margin+ci*colW+colW*0.5;
+  const x2=margin+(ci+1)*colW+colW*0.5;
+  const p1=primes[ci],p2=primes[ci+1];
+  const s1=p1*4+8,s2=p2*4+8;
+  // find alignments (LCM-based)
+  const lcm=(p1*p2); // primes so lcm = product
+  const alignSpacing=lcm*4+8;
+  let ay=alignSpacing*0.5;
+  while(ay<H){
+    ctx.beginPath();
+    ctx.moveTo(x1,ay);
+    ctx.lineTo(x2,ay);
+    ctx.stroke();
+    ay+=alignSpacing;
+  }
+}
+</script>
+</body>
+</html>

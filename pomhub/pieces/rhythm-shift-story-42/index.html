@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"></head>
+<body style="margin:0;background:#1a2a2e">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c');
+const ctx=c.getContext('2d');
+const W=1080,H=1920;
+
+// background
+ctx.fillStyle='#1a2a2e';
+ctx.fillRect(0,0,W,H);
+
+// rows of small squares, spacing decreases top to bottom
+const sqSize=18;
+const rows=22;
+const marginX=80;
+const usableW=W-marginX*2;
+const startY=160;
+const endY=H-180;
+const rowGap=(endY-startY)/(rows-1);
+
+for(let r=0;r<rows;r++){
+  const y=startY+r*rowGap;
+  // spacing factor: 1.0 at top (loose) to 0.15 at bottom (tight)
+  const t=r/(rows-1);
+  const spacingFactor=1.0-t*0.85;
+  const gap=sqSize*spacingFactor*3;
+  const step=sqSize+gap;
+  const cols=Math.floor(usableW/step);
+  const offsetX=(W-cols*step)/2;
+  
+  for(let col=0;col<cols;col++){
+    const x=offsetX+col*step;
+    // colour shifts subtly from sand to a warmer tone at bottom
+    const warmth=Math.floor(t*40);
+    const rr=212+warmth;
+    const gg=197-warmth/2;
+    const bb=160-warmth;
+    ctx.fillStyle=`rgb(${rr},${gg},${bb})`;
+    ctx.fillRect(x,y,sqSize,sqSize);
+  }
+}
+
+// thin baseline marker at bottom
+ctx.strokeStyle='#4a7c7c';
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(marginX,endY+sqSize+20);
+ctx.lineTo(W-marginX,endY+sqSize+20);
+ctx.stroke();
+</script>
+</body>
+</html>

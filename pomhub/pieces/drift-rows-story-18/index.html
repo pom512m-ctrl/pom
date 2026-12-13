@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:1080px;height:1920px;background:#f2ead8;overflow:hidden}canvas{display:block}</style></head><body><canvas id="cv" width="1080" height="1920"></canvas><script>
+(function(){
+var cv=document.getElementById('cv'),g=cv.getContext('2d');
+var seed=18;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+g.fillStyle='#f2ead8';g.fillRect(0,0,1080,1920);
+var rows=24,odd=3+Math.floor(rnd()*17),y0=270,gap=64;
+for(var i=0;i<rows;i++){
+ var y=y0+i*gap,n=26;
+ for(var j=0;j<n;j++){
+  var drift=(i===odd)?j*0.45:0;
+  var jit=(rnd()-0.5)*2.2;
+  var xx=70+j*38+drift+jit;
+  var h=26+(rnd()<0.5?0:4);
+  g.fillStyle=(rnd()<0.07)?'#e0648f':'#1b2540';
+  g.fillRect(xx,y,5,h);
+ }
+}
+g.fillStyle='#1b2540';g.font='bold 54px Georgia,serif';
+g.fillText('one row is counting wrong.',70,130);
+g.font='34px Georgia,serif';g.fillStyle='#6b6a62';
+g.fillText('dm me its number, top to bottom, 1 to 24.',70,190);
+})();
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="71204">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0a1210}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1080,H=1920;
+const N=64,ROWS=32,TOP=120,BOT=150;
+g.fillStyle='#0a1210';g.fillRect(0,0,W,H);
+let v=[];for(let i=0;i<N;i++)v.push(Math.random());
+const idx=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+const rank=[];idx.forEach((i,r)=>rank[i]=r);
+const areaH=H-TOP-BOT, rh=areaH/ROWS, cw=W/N;
+const TEAL='#2a8f7d', AMBER='#e8a83a', DEEP='#123a33', WHITE='#dfe6dc';
+for(let r=0;r<ROWS;r++){
+  const t=r/(ROWS-1);
+  const ease=t*t*(3-2*t);
+  const y0=TOP+r*rh;
+  for(let i=0;i<N;i++){
+    const x0=i*cw+cw*0.5;
+    const x1=rank[i]*cw+cw*0.5;
+    const x=(1-ease)*x0+ease*x1;
+    const dist=Math.abs(x1-x0)/W;     // total journey, 0..1
+    const remaining=(1-ease)*dist;    // still to travel
+    const h=remaining*(rh*1.9)+(rh*0.08);
+    let col;
+    if(remaining>0.28) col=WHITE;     // still far: loud
+    else if(remaining>0.10) col=AMBER;
+    else if(dist<0.05) col=DEEP;
+    else col=TEAL;
+    g.fillStyle=col;
+    g.fillRect(x-cw*0.28, y0+rh-h, cw*0.56, h);
+  }
+}
+</script>
+</body>
+</html>

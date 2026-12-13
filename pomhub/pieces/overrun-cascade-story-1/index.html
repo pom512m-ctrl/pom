@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="series" content="overrun">
+<style>html,body{margin:0;padding:0;background:#f6f1e4;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/p5.min.js"></script>
+</head>
+<body>
+<script>
+const W = 1080, H = 1920;
+const BG = '#f6f1e4', INK = '#3b2f52', PALE = '#8daec3', WARM = '#cf6a3a', TRACK = '#c9dfe0';
+const ROWS = 30, BREAK = 20, FPR = 12;
+const TOP = 220, BOT = 1640, GAP = (BOT - TOP) / ROWS, X0 = 140, X1 = W - 140;
+const SPAN = X1 - X0;
+
+function setup() { createCanvas(W, H); noStroke(); }
+
+function baseWidth(i) { return 110 + i * 36; }
+
+function draw() {
+  background(BG);
+  const done = Math.min(ROWS, Math.floor(frameCount / FPR));
+  const frac = (frameCount % FPR) / FPR;
+  const finished = done >= ROWS;
+
+  // the rule's track: a calm pale line the bars grow from
+  fill(TRACK); rect(X0, TOP - 18, SPAN, 3);
+
+  for (let i = 0; i < done; i++) row(i, 1, finished);
+  if (!finished) row(done, Math.max(frac, 0.06), false);
+
+  // always something moving: a thin line sweeping the whole frame
+  const sy = 200 + ((frameCount * 9) % 1560);
+  fill(WARM); rect(X0, sy, SPAN, 5);
+}
+
+function row(i, p, finished) {
+  const y = TOP + i * GAP;
+  const h = GAP * 0.58;
+  if (i < BREAK) {
+    const w = baseWidth(i) * p;
+    fill(INK);
+    rect(X0, y, Math.min(w, SPAN), h);
+  } else {
+    // the flip: growth comes from both edges at once, and each row overshoots more
+    const over = 1 + (i - BREAK) * 0.22;
+    let L = (SPAN / 2) * p * over;
+    if (finished) L += Math.sin(frameCount * 0.06 + i * 0.25) * 8;
+    const a = Math.min(L, SPAN);
+    fill(PALE);
+    rect(X0, y, a, h);
+    rect(X1 - a, y, a, h);
+    // where the two sides meet, they keep pushing through each other
+    const overlap = Math.max(0, 2 * L - SPAN);
+    if (overlap > 0.5) {
+      fill(WARM);
+      rect(W / 2 - overlap / 2, y, overlap, h);
+    }
+  }
+}
+</script>
+</body>
+</html>

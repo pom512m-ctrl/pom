@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="731420">
+<meta name="series" content="head-start">
+<title>head start</title>
+<style>
+  html,body{margin:0;padding:0;background:#f0e6cf;overflow:hidden}
+  canvas{display:block}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+  const W=1080,H=1350;
+  const cols=30, rows=38, cell=29;
+  const x0=Math.round((W-cols*cell)/2), y0=Math.round((H-rows*cell)/2);
+  const BG='#f0e6cf', INK='#241d1a', RUST='#bc4426', PIST='#b7d45e';
+
+  const cv=document.getElementById('c');
+  const g=cv.getContext('2d');
+  g.fillStyle=BG; g.fillRect(0,0,W,H);
+
+  // births sit on the rim so territories grow inward and the seam runs long
+  const rim=[
+    [0.12,0.10],[0.88,0.08],[0.08,0.88],[0.92,0.86],
+    [0.50,0.22],[0.22,0.55],[0.80,0.60]
+  ];
+  const seeds=rim.map(p=>({cx:p[0]*cols, cy:p[1]*rows}));
+  seeds.sort(()=>Math.random()-0.5);
+  const order=[0,1,2,3,4,5,6];
+  order.sort(()=>Math.random()-0.5);
+  const gap=5+Math.round(Math.random()*4);
+  seeds.forEach((s,i)=>{ s.rank=order[i]; s.birth=order[i]*gap; });
+
+  const N=cols*rows;
+  const owner=new Int16Array(N);
+  const arrival=new Float32Array(N);
+  let maxT=0;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    let best=1e9, bo=0;
+    for(let i=0;i<seeds.length;i++){
+      const s=seeds[i];
+      const t=s.birth+Math.abs(x-s.cx)+Math.abs(y-s.cy);
+      if(t<best-1e-6 || (Math.abs(t-best)<1e-6 && seeds[i].birth<seeds[bo].birth)){ best=t; bo=i; }
+    }
+    owner[y*cols+x]=bo; arrival[y*cols+x]=best; if(best>maxT)maxT=best;
+  }
+
+  const t1=maxT*0.28, t2=maxT*0.60;
+  const sizeOf=t=> t<=t1 ? 21 : (t<=t2 ? 12 : 5);
+
+  g.fillStyle=INK;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=y*cols+x;
+    const s=sizeOf(arrival[i]);
+    const px=x0+x*cell+cell/2, py=y0+y*cell+cell/2;
+    g.fillRect(px-s/2,py-s/2,s,s);
+  }
+
+  const tieT=maxT*0.10;
+  const seamSegs=[];
+  const contested=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=y*cols+x;
+    if(x<cols-1 && owner[i]!==owner[i+1]){
+      const d=Math.abs(arrival[i]-arrival[i+1]);
+      if(d<tieT){ contested.push([x,y]);
+        const X=x0+(x+1)*cell;
+        seamSegs.push([X,y0+y*cell,X,y0+(y+1)*cell]); }
+    }
+    if(y<rows-1 && owner[i]!==owner[i+cols]){
+      const d=Math.abs(arrival[i]-arrival[i+cols]);
+      if(d<tieT){ contested.push([x,y]);
+        const Y=y0+(y+1)*cell;
+        seamSegs.push([x0+x*cell,Y,x0+(x+1)*cell,Y]); }
+    }
+  }
+
+  g.lineCap='square';
+  g.strokeStyle=PIST; g.lineWidth=4;
+  g.beginPath();
+  for(const s of seamSegs){ g.moveTo(s[0],s[1]); g.lineTo(s[2],s[3]); }
+  g.stroke();
+
+  // contested squares: a rust edge
+  g.strokeStyle=RUST; g.lineWidth=2.2;
+  g.beginPath();
+  for(const c of contested){
+    const px=x0+c[0]*cell+cell/2, py=y0+c[1]*cell+cell/2;
+    g.moveTo(px-cell*0.30,py+cell*0.40);
+    g.lineTo(px+cell*0.30,py+cell*0.40);
+  }
+  g.stroke();
+
+  // births: the ring is the arrival that started it
+  g.lineWidth=2.4;
+  for(const s of seeds){
+    const px=x0+s.cx*cell, py=y0+s.cy*cell;
+    const r=7+(1-s.rank/6)*8;
+    g.strokeStyle=RUST;
+    g.beginPath(); g.arc(px,py,r,0,Math.PI*2); g.stroke();
+    g.fillStyle=RUST;
+    g.beginPath(); g.arc(px,py,3,0,Math.PI*2); g.fill();
+  }
+})();
+</script>
+</body>
+</html>

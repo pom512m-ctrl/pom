@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="14648">
+<title>holding field</title>
+<style>
+html,body{margin:0;background:#2f4b3f}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d');
+const W = 1080, H = 1350;
+g.fillStyle = '#2f4b3f';
+g.fillRect(0, 0, W, H);
+
+const M = 80, BW = W - M * 2;
+const rows = 32, gap = 3;
+const bandH = (H - M * 2 - gap * (rows - 1)) / rows;
+
+const pA = Math.random() * Math.PI * 2;
+const fA = 0.075 + Math.random() * 0.045;
+const pB = Math.random() * Math.PI * 2;
+const fB = 0.12 + Math.random() * 0.06;
+
+// one row where the left arm is allowed to reach further, by the seed
+const rc = 6 + Math.floor(Math.random() * (rows - 12));
+const s  = 0.8 + Math.random() * 0.9;
+const amp = 0.28 + Math.random() * 0.22;
+
+for (let r = 0; r < rows; r++) {
+  const bump = amp * Math.exp(-((r - rc) * (r - rc)) / (2 * s * s));
+
+  const a = (Math.sin(pA + r * fA) + 1) / 2;
+  const b = (Math.sin(pB + r * fB) + 1) / 2;
+
+  // left arm reaches; right arm obeys its own sine and does not budge
+  const t = Math.min(1, Math.pow(a, 1.7) + bump);
+  const u = Math.pow(b, 1.4);
+
+  const L = 26 + t * (BW - 26);
+  const R = 26 + u * (BW - 26);
+  const y = M + r * (bandH + gap);
+
+  g.fillStyle = '#cfd6c6';
+  g.fillRect(M, y, L, bandH);
+
+  g.fillStyle = '#e3c4a4';
+  g.fillRect(M + BW - R, y, R, bandH);
+
+  const ov = L + R - BW;
+  if (ov > 0) {
+    g.fillStyle = '#c98a4b';
+    g.fillRect(M + BW - R, y, ov, bandH);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<title>crest-fingers</title>
+<style>html,body{margin:0;padding:0;background:#27081d;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var W=1080, H=1920, COLS=18, ROWS=32, GAP=10, FADE=10;
+var cw=W/COLS, ch=H/ROWS;
+var BG='#27081d', C1='#47232c', C2='#7fae86', C3='#a4ca8b', C4='#d2e7aa';
+function rgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+var A=rgb(C1), B=rgb(C2), C=rgb(C3), D=rgb(C4);
+function mix(p,q,k){return [p[0]+(q[0]-p[0])*k, p[1]+(q[1]-p[1])*k, p[2]+(q[2]-p[2])*k];}
+function ageColour(u){
+  if(u<0.34) return mix(D,C,u/0.34);
+  if(u<0.67) return mix(C,B,(u-0.34)/0.33);
+  return mix(B,A,(u-0.67)/0.33);
+}
+function h1(i){var s=Math.sin(i*12.9898+78.233)*43758.5453; return s-Math.floor(s);}
+var cols=[];
+for(var i=0;i<COLS;i++){
+  var a=h1(i), b=h1(i+0.5), c=h1(i+7.3);
+  cols.push({speed:0.14+0.34*a, phase:c*(ROWS+GAP), wid:0.92+0.3*b});
+}
+var t=0, last=null;
+function frame(now){
+  if(last===null) last=now;
+  var dt=Math.min(64, now-last); last=now; t += dt/1000*60;
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<COLS;i++){
+    var col=cols[i];
+    var fr=(t*col.speed + col.phase) % (ROWS+GAP);
+    var capT=Math.max(0.7, col.speed*1.3);
+    for(var j=0;j<ROWS;j++){
+      var d=fr-(ROWS-1-j);
+      if(d<0) continue;
+      var u=d/FADE; if(u>1) u=1;
+      var col3=ageColour(u);
+      var alpha=1-0.55*u;
+      var base=cw*0.72*col.wid*(1-0.42*u);
+      var x=i*cw+(cw-base)/2, y=j*ch+(ch-base)/2;
+      ctx.fillStyle='rgba('+Math.round(col3[0])+','+Math.round(col3[1])+','+Math.round(col3[2])+','+alpha.toFixed(3)+')';
+      ctx.fillRect(x,y,base,base);
+      if(d<capT){
+        var capB=cw*0.86*col.wid;
+        ctx.fillStyle=C4;
+        ctx.fillRect(i*cw+(cw-capB)/2, j*ch+(ch-capB)/2, capB, capB);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

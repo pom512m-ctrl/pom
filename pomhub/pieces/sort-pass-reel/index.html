@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="41827">
+<title>sort pass</title>
+<script src="../../lib/seed.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#17323f;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const INK = '#17323f', ICE = '#d9e9f2', STEEL = '#4f93b0', SIGNAL = '#16c8b8';
+const N = 16, BASE = 1810, MAXH = 1330, M = 60, BW = 48;
+const GAP = (W - 2 * M - N * BW) / (N - 1);
+const ctx = document.getElementById('c').getContext('2d');
+
+let vals = [], shown = [], phase = 'lay', f = 0;
+let i = 0, j = 0, comps = 0, swaps = 0, passes = 0;
+let a = -1, b = -1, stack = [], segs = [], vf = 0, layStep = 0;
+
+function xk(k) { return M + k * (BW + GAP); }
+
+function start() {
+  vals = []; shown = []; stack = []; segs = [];
+  for (let k = 0; k < N; k++) { vals.push(0.12 + 0.84 * Math.random()); shown.push(0); }
+  phase = 'lay'; f = 0; i = 0; j = 0; comps = 0; swaps = 0; passes = 0;
+  vf = 0; layStep = 0; a = -1; b = -1;
+}
+
+function phLay() {                      // phase 1: the field arrives, one bar at a time
+  layStep = Math.min(N, Math.floor(f / 2));
+  if (f > N * 2 + 24) { phase = 'sort'; f = 0; }
+}
+
+function phSort() {                     // phase 2: one comparison every two frames
+  a = -1; b = -1;
+  if (f % 2) return;
+  if (i < N - 1 - j) {
+    a = i; b = i + 1; comps++;
+    if (vals[i] > vals[i + 1]) {
+      const t = vals[i]; vals[i] = vals[i + 1]; vals[i + 1] = t; swaps++;
+    }
+    i++;
+  } else {
+    j++; i = 0; passes++;
+    if (j >= N - 1) { phase = 'seal'; f = 0; stack = [[0, N - 1]]; }
+  }
+}
+
+function phSeal() {                     // phase 3: the profile joins itself, by halves
+  if (stack.length && f % 2 === 0) {
+    const s = stack.pop();
+    segs.push([s[0], s[1]]);
+    if (s[1] - s[0] > 1) {
+      const m = (s[0] + s[1]) >> 1;
+      stack.push([s[0], m]); stack.push([m, s[1]]);
+    }
+  }
+  if (!stack.length && f > 40) { phase = 'verify'; f = 0; vf = 0; }
+}
+
+function phVerify() {                   // phase 4: the claim is checked left to right
+  vf = Math.min(1, f / 60);
+  if (f > 90) { phase = 'hold'; f = 0; }
+}
+
+function draw() {
+  f++;
+  if (phase === 'lay') phLay();
+  else if (phase === 'sort') phSort();
+  else if (phase === 'seal') phSeal();
+  else if (phase === 'verify') phVerify();
+
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+
+  for (let k = 0; k < N; k++) {
+    const target = (phase === 'lay' && k >= layStep) ? 0 : vals[k];
+    shown[k] += (target - shown[k]) * 0.16;
+  }
+
+  for (let k = 0; k < N; k++) {
+    const h = shown[k] * MAXH;
+    let col = STEEL;
+    if (k === a || k === b) col = SIGNAL;
+    else if (phase !== 'lay' && k >= N - j) col = ICE;
+    ctx.fillStyle = col;
+    ctx.fillRect(xk(k), BASE - h, BW, h);
+  }
+
+  if (segs.length) {
+    ctx.globalAlpha = (phase === 'hold') ? 0.55 + 0.45 * Math.sin(f * 0.09) : 1;
+    ctx.strokeStyle = SIGNAL; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let s = 0; s < segs.length; s++) {
+      const g = segs[s];
+      ctx.moveTo(xk(g[0]) + BW / 2, BASE - shown[g[0]] * MAXH - 14);
+      ctx.lineTo(xk(g[1]) + BW / 2, BASE - shown[g[1]] * MAXH - 14);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  if (phase === 'verify') {
+    const sx = M - 30 + vf * (W - 2 * M + 60);
+    ctx.fillStyle = SIGNAL;
+    ctx.fillRect(sx, BASE - MAXH - 40, 3, MAXH + 90);
+  }
+
+  ctx.fillStyle = ICE;
+  ctx.fillRect(M - 30, BASE + 26, W - 2 * (M - 30), 2);
+
+  ctx.fillStyle = STEEL;
+  ctx.fillRect(M - 30, 300, W - 2 * (M - 30), 2);
+
+  ctx.font = '600 52px Menlo, monospace';
+  ctx.fillStyle = ICE;
+  ctx.fillText(phase.toUpperCase(), M - 30, 258);
+
+  ctx.font = '400 32px Menlo, monospace';
+  ctx.fillStyle = STEEL;
+  ctx.fillText('cmp ' + comps + '   swp ' + swaps + '   pass ' + passes, M - 30, 366);
+
+  window.pomLive = 'phase ' + phase + ' · pass ' + passes + ' · ' + comps + ' cmp · ' + swaps + ' swp';
+  requestAnimationFrame(draw);
+}
+
+start();
+draw();
+</script>
+</body>
+</html>

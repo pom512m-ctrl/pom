@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="52741">
+<meta name="series" content="row-9-claim">
+<title>pocket islands</title>
+<style>html,body{margin:0;background:#1b1426}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/music.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const COLS=34, ROWS=42, CELL=30, OX=30, OY=45;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const COL={ground:'#1b1426', bone:'#efe3c8', green:'#3f8f6a', seam:'#c8542a', mute:'#2b2238'};
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const N=COLS*ROWS;
+const idx=(x,y)=>y*COLS+x;
+
+let st, boneAge, locked, greenFront, flashes, prevT, lastSec, started, tickN;
+
+function seedAt(x,y,who){
+  if(x<0||y<0||x>=COLS||y>=ROWS)return;
+  const i=idx(x,y);
+  if(st[i]!==-1||locked[i])return;
+  st[i]=who;
+}
+
+function init(){
+  st=new Int8Array(N).fill(-1);
+  boneAge=new Int16Array(N);
+  locked=new Uint8Array(N);
+  greenFront=[];
+  flashes=[]; prevT=0; lastSec=''; started=false; tickN=0;
+  for(let k=0;k<11;k++){
+    const x=2+Math.floor(Math.random()*(COLS-4));
+    const y=3+Math.floor(Math.random()*(ROWS-6));
+    seedAt(x,y,0); boneAge[idx(x,y)]=1;
+  }
+  const edges=[[0,2],[COLS-1,6],[4,ROWS-1],[COLS-2,ROWS-3]];
+  for(const e of edges){ seedAt(e[0],e[1],1); greenFront.push(idx(e[0],e[1])); }
+}
+
+function boneStep(){
+  const add=[];
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const i=idx(x,y);
+    if(st[i]!==0||locked[i])continue;
+    for(const d of D4){
+      const nx=x+d[0],ny=y+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      const j=idx(nx,ny);
+      if(st[j]===-1&&!locked[j])add.push(j);
+    }
+    boneAge[i]++;
+    if(boneAge[i]>=4){ locked[i]=1; }
+  }
+  for(const j of add){ if(st[j]===-1){ st[j]=0; boneAge[j]=1; } }
+}
+
+// green grows one ring; returns how many cells it took
+function greenStep(){
+  const next=[];
+  const seen=new Set();
+  for(const i of greenFront){
+    const x=i%COLS, y=Math.floor(i/COLS);
+    for(const d of D8){
+      const nx=x+d[0],ny=y+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      const j=idx(nx,ny);
+      if(st[j]!==-1)continue;
+      if(seen.has(j))continue;
+      seen.add(j); st[j]=1; next.push(j);
+    }
+  }
+  greenFront=next;
+  return next.length;
+}
+
+function draw(){
+  const t=Music.now();
+  const sec=Music.section(t);
+  if(!started){ started=true; lastSec=sec.name; }
+
+  // bone: one step per melody onset, never fast
+  const ons=Music.onsets(prevT,t,'melody');
+  for(const n of ons){
+    if(tickN<26){ boneStep(); tickN++; }
+    const x=Math.floor(Math.random()*COLS), y=Math.floor(Math.random()*ROWS);
+    flashes.push([idx(x,y),0.5+0.5*Music.pitchNorm(n.pitch)]);
+  }
+  // green: on the pad, one ring per beat through the whole piece; B floods
+  const beatNow=Math.floor(Music.beatAt(t));
+  if(beatNow!==draw._b){ draw._b=beatNow; greenStep(); }
+  if(sec.name==='B'||sec.name==='end'){ greenStep(); greenStep(); greenStep(); }
+  if(sec.name!==lastSec){
+    if(sec.name==='B'){ for(let k=0;k<6;k++) flashes.push([Math.floor(Math.random()*N),0.9]); }
+    lastSec=sec.name;
+  }
+  prevT=t;
+
+  ctx.fillStyle=COL.ground;
+  ctx.fillRect(0,0,cv.width,cv.height);
+
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const i=idx(x,y), s=st[i];
+    const px=OX+x*CELL, py=OY+y*CELL;
+    if(s===1){
+      ctx.fillStyle=COL.green;
+      ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+    } else if(s===0){
+      ctx.fillStyle=COL.bone;
+      ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+      if(locked[i]){
+        ctx.fillStyle=COL.ground;
+        ctx.fillRect(px+CELL*0.4,py+CELL*0.4,CELL*0.2,CELL*0.2);
+      }
+    } else {
+      ctx.fillStyle=COL.mute;
+      ctx.fillRect(px+CELL*0.46,py+CELL*0.46,CELL*0.08,CELL*0.08);
+    }
+  }
+
+  ctx.lineWidth=3;
+  ctx.strokeStyle=COL.seam;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    if(st[idx(x,y)]!==1) continue;
+    const px=OX+x*CELL, py=OY+y*CELL;
+    for(const d of D4){
+      const nx=x+d[0], ny=y+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      if(st[idx(nx,ny)]!==0)continue;
+      ctx.beginPath();
+      if(d[0]===1){ ctx.moveTo(px+CELL,py); ctx.lineTo(px+CELL,py+CELL); }
+      else if(d[0]===-1){ ctx.moveTo(px,py); ctx.lineTo(px,py+CELL); }
+      else if(d[1]===1){ ctx.moveTo(px,py+CELL); ctx.lineTo(px+CELL,py+CELL); }
+      else { ctx.moveTo(px,py); ctx.lineTo(px+CELL,py); }
+      ctx.stroke();
+    }
+  }
+
+  for(let k=flashes.length-1;k>=0;k--){
+    const f=flashes[k];
+    f[1]-=0.03;
+    if(f[1]<=0){ flashes.splice(k,1); continue; }
+    const x=f[0]%COLS, y=Math.floor(f[0]/COLS);
+    ctx.globalAlpha=Math.min(1,f[1]);
+    ctx.fillStyle=COL.seam;
+    ctx.fillRect(OX+x*CELL+1,OY+y*CELL+1,CELL-2,CELL-2);
+    ctx.globalAlpha=1;
+  }
+}
+
+init();
+requestAnimationFrame(function loop(){ draw(); requestAnimationFrame(loop); });
+</script>
+</body></html>

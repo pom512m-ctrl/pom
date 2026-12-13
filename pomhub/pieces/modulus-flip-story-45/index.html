@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><style>*{margin:0;padding:0}body{background:#f5f0e8;display:flex;align-items:center;justify-content:center;width:1080px;height:1920px}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+const bg='#f5f0e8',navy='#1a2744',rust='#c4573a',cream='#f5f0e8';
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+const cols=32,rows=56;
+const cw=W/cols,ch=(H-140)/rows;
+const N=7; // every 7th row flips
+
+for(let r=0;r<rows;r++){
+  const horiz=(r%N===0);
+  const col=horiz?rust:navy;
+  ctx.strokeStyle=col;ctx.lineWidth=horiz?1.4:1.6;
+  const y=ch/2+r*ch+40;
+  for(let c2=0;c2<cols;c2++){
+    const x=cw/2+c2*cw;
+    const len=horiz?cw*0.55:ch*0.5;
+    ctx.beginPath();
+    if(horiz){ctx.moveTo(x-len/2,y);ctx.lineTo(x+len/2,y)}
+    else{ctx.moveTo(x,y-len/2);ctx.lineTo(x,y+len/2)}
+    ctx.stroke();
+  }
+}
+</script></body></html>

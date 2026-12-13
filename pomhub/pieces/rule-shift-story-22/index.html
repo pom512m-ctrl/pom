@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><style>html,body{margin:0;background:#efe6d2}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#efe6d2';g.fillRect(0,0,1080,1920);
+let sd=22;function rnd(){sd=(sd*16807)%2147483647;return sd/2147483647}
+const cols=['#1f4d4a','#c9792b','#2b2b2b'];
+const gap=40,y0=100,y1=1640;
+for(let y=y0;y<y1;y+=gap){
+ const t=(y-y0)/(y1-y0);
+ for(let px=60;px<1040;px+=gap){
+  const L=6+t*32+(rnd()-.5)*4;
+  const ang=t*t*0.9*(rnd()*0.4+0.8)*Math.sin(px*0.004+t*3);
+  let col=cols[t<.45?0:t<.75?(rnd()<.5?0:2):2];
+  if(t>.55&&rnd()<t-.55)col=cols[1];
+  g.strokeStyle=col;g.lineWidth=7;g.lineCap='round';
+  g.beginPath();g.moveTo(px-L/2*Math.cos(ang),y-L/2*Math.sin(ang));g.lineTo(px+L/2*Math.cos(ang),y+L/2*Math.sin(ang));g.stroke();
+ }
+}
+g.fillStyle='#1f4d4a';g.font='bold 44px monospace';
+g.fillText('where did the dots stop?',60,1730);
+</script></body></html>
