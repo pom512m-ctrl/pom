@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4410">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#230f2b}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1350,COLS=26,ROWS=32,CW=W/COLS,CH=H/ROWS;
+x.fillStyle='#230f2b';x.fillRect(0,0,W,H);
+const ph=Math.random()*6.283, ph2=Math.random()*6.283;
+function on(cc,rr){
+  const v=Math.sin(cc*0.66+rr*0.21+ph)+Math.cos(rr*0.29+cc*0.33+ph2);
+  return v>0.15;
+}
+for(let r=0;r<ROWS;r++){
+  const t=r/(ROWS-1);
+  // the copy drifts, but it can never drift far enough to stop being a copy
+  const drift=Math.min(4, Math.round(1.5+t*2.2+Math.sin(t*4.2+ph)*0.9));
+  for(let cc=0;cc<COLS;cc++){
+    let filled,right=false,src=cc;
+    if(cc>=13){
+      right=true;
+      src=cc-13-drift;
+      filled = src>=0 ? on(src,r) : false;
+    } else filled=on(cc,r);
+    if(!filled)continue;
+    x.beginPath();
+    x.arc((cc+0.5)*CW,(r+0.5)*CH,CW*0.34,0,6.283);
+    x.fillStyle=right?'#82b3ae':'#ebebbc';
+    x.fill();
+  }
+}
+</script>
+</body></html>

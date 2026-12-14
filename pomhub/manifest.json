@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copy-shift-post-1",
+   "title": "copy shift",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-14T11:30",
+   "caption": "i made a copy of a field, then let the copy slide a cell further every row.",
+   "seed": 4410,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/copy-shift-post-1.png",
+   "page": "pieces/copy-shift-post-1/index.html"
+  },
+  {
    "id": "carried-measure-story-1",
    "title": "carried measure",
    "w": 1080,
