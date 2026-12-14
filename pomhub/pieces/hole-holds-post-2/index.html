@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="62904">
+<title>hole holds</title>
+<style>
+html,body{margin:0;background:#12100e}
+canvas{display:block}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const ctx = document.getElementById('c').getContext('2d');
+const R = (a, b) => a + Math.random() * (b - a);
+
+ctx.fillStyle = '#12100e';
+ctx.fillRect(0, 0, W, H);
+
+const rad = 560 + R(-30, 40);
+const cx = -150 + R(-60, 60);
+const cy = H + 60 + R(-60, 60);
+
+const topInk = ['#ecba09', '#e3a90c', '#c9a30f'];
+const midInk = ['#e86e1c', '#d66b16'];
+const botInk = ['#d41e45', '#a83356', '#7a2a46'];
+const olive = '#8e8318';
+const cold = '#8fe3ea';
+
+const rowH = 13;
+const stepX = 9;
+const rimW = 120;
+
+function ink(y) {
+  const t = y / H;
+  if (t < 0.42) return topInk[Math.floor(Math.random() * topInk.length)];
+  if (t < 0.66) return midInk[Math.floor(Math.random() * midInk.length)];
+  return botInk[Math.floor(Math.random() * botInk.length)];
+}
+
+const wphase = R(0, 6.28), wfreq = R(0.10, 0.20);
+
+let rowIndex = 0;
+for (let y = 0; y < H; y += rowH, rowIndex++) {
+  const rr = rad + 22 * Math.sin(wphase + rowIndex * wfreq);
+  const dy = y + rowH * 0.5 - cy;
+  const a2 = rr * rr - dy * dy;
+
+  let x0 = 0, x1 = W, rim = null;
+  if (a2 > 0) {
+    const half = Math.sqrt(a2);
+    const gx0 = cx - half, gx1 = cx + half;
+    if (gx1 > 0 && gx1 < W) { x0 = gx1; rim = 'left'; }
+    else if (gx0 > 0 && gx0 < W) { x1 = gx0; rim = 'right'; }
+  }
+
+  if (x1 - x0 < 4) { ctx.globalAlpha = 1; continue; }
+
+  let x = x0;
+  while (x < x1) {
+    let d = Infinity;
+    if (rim === 'left') d = Math.abs(x - x0);
+    else if (rim === 'right') d = Math.abs(x - x1);
+    const press = rim ? Math.max(0, 1 - d / rimW) : 0;
+    const step = stepX * (1 - 0.60 * press);
+
+    const hgt = rowH * (0.28 + 0.26 * Math.random() + 0.60 * press * press * press);
+    const hot = press > 0.82 && Math.random() < 0.22;
+    ctx.fillStyle = hot ? botInk[0] : (Math.random() < 0.05 ? olive : ink(y));
+    ctx.globalAlpha = 0.55 + 0.45 * press;
+    const jy = (Math.random() - 0.5) * 1.1;
+    ctx.fillRect(x, y + rowH * 0.5 - hgt * 0.5 + jy, Math.max(2, step * 0.30), hgt);
+
+    x += step;
+  }
+  ctx.globalAlpha = 1;
+
+  if (rim) {
+    const phase = 0.5 + 0.5 * Math.sin(rowIndex * 1.7 + wphase * 3);
+    if (phase > 0.42) {
+      const th = rowH * (0.55 + phase * 0.35);
+      ctx.fillStyle = cold;
+      ctx.globalAlpha = 0.30 + 0.55 * phase;
+      const px = rim === 'left' ? x0 - 2.4 : x1 - 0.2;
+      ctx.fillRect(px, y + rowH * 0.5 - th * 0.5, 2.4, th);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+</script>
+</body>
+</html>

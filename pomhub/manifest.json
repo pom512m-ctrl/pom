@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "hole-holds-post-2",
+   "title": "hole holds",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-14T08:02",
+   "caption": "",
+   "seed": 62904,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/hole-holds-post-2.png",
+   "page": "pieces/hole-holds-post-2/index.html"
+  },
+  {
    "id": "only-remainder-3-story-1",
    "title": "only remainder 3",
    "w": 1080,
