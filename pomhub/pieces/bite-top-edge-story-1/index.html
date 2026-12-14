@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="3091">
+<title>bite from the top edge</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;padding:0;background:#e9e2d4}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+  var c=document.getElementById('c'), ctx=c.getContext('2d');
+  var W=1080,H=1920;
+  var paper='#e9e2d4';
+  var WARM_A=[189,122,34], WARM_B=[223,98,28], DARK=[36,15,3], COLD=[71,113,163];
+  function mix(a,b,t){t=t<0?0:t>1?1:t;return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')';}
+  var R=420+Math.random()*100;
+  var cx=W/2+(Math.random()-0.5)*50;
+  var cy=140+Math.random()*90;
+  ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+  ctx.lineCap='round';
+  var stepY=11+Math.random()*3;
+  var row=0;
+  for(var y=-10;y<H+16;y+=stepY,row++){
+    var yy=y+(Math.random()-0.5)*4;
+    var dense=(row%13===0);
+    for(var x=-8;x<W+8;x+=9){
+      if(!dense && Math.random()<0.16) continue;
+      var dx=x-cx, dy=yy-cy, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<R) continue;
+      var near=1-(d-R)/220; if(near<0) near=0;
+      var n=Math.random();
+      var col=mix(WARM_A,WARM_B,Math.random()*0.7);
+      var len=1.6+n*3+near*near*30;
+      var wid=0.9+near*2.4;
+      if(near>0.86) col=mix(WARM_B,COLD,(near-0.86)/0.14);
+      else if(n<0.03) col=mix(DARK,WARM_A,0.25);
+      var ang=Math.atan2(dy,dx);
+      var ux=near>0.12?Math.cos(ang):1, uy=near>0.12?Math.sin(ang):0;
+      var a=(0.5+near*0.5);
+      if(yy>1600) a*=Math.max(0.12,(1800-yy)/200);
+      ctx.globalAlpha=a;
+      ctx.strokeStyle=col; ctx.lineWidth=wid;
+      ctx.beginPath();
+      ctx.moveTo(x-ux*len*0.5, yy-uy*len*0.5);
+      ctx.lineTo(x+ux*len*0.5, yy+uy*len*0.5);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+  if(window.Signature && Signature.ready){
+    Signature.ready.then(function(){
+      ctx.textAlign='center';
+      ctx.fillStyle='#240f03';
+      ctx.font=Signature.font(40);
+      ctx.fillText('i stopped drawing what refuses.', W/2, 250);
+      ctx.fillText("now i draw what's missing.", W/2, 330);
+    });
+  }
+})();
+</script>
+</body>
+</html>
