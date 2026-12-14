@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "corner-refusal-print-1",
+   "title": "corner refusal",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-14T10:00",
+   "caption": "",
+   "seed": 81007,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/corner-refusal-print-1.png",
+   "page": "pieces/corner-refusal-print-1/index.html"
+  },
+  {
    "id": "bite-frame-story-1",
    "title": "bite frame",
    "w": 1080,
