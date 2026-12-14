@@ -8,23 +8,22 @@
 const W=1080,H=1920;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const BG='#1a0c12', INK='#ffb145', LOW='#f70a71', SPRAY='#ffdaa6', COLD='#74ab90';
-const TOP=110, BOT=H-150, R=74, RH=(BOT-TOP)/R, STEP=10;
-const teeth=6, TW=W/teeth, MAXD=1150;
+const TOP=90, BOT=H-140, R=78, RH=(BOT-TOP)/R, STEP=9;
+const teeth=5, TW=W/teeth, MAXD=1120;
 const rnd=Math.random;
 const jit=[];
 for(let r=0;r<R;r++){const a=[];for(let x=0;x<=W;x+=STEP)a.push(rnd());jit.push(a);}
 function tri(u){return Math.abs(((u%1)+1)%1*2-1);}
-// one tooth: a sharp point at its centre, flanks falling to zero at the gaps
-function tooth(local){return Math.pow(1-Math.pow(tri(local),1.15),1.6);}
+// angular tooth: two straight flanks meeting at a point, not an arch
+function tooth(local){return Math.pow(1-tri(local),1.25);}
+const BASE=0.34, DUR=18.0;
 function biteY(x,t){
   const i=Math.min(teeth-1,Math.floor(x/TW));
   const local=(x-(i*TW))/TW;
-  const stag=i*0.22;
-  const base=0.16;                                  // already bitten when we open
-  const g=Math.max(0,Math.min(1,(t-stag)/4.2));
+  const stag=i*0.30;
+  const g=Math.max(0,Math.min(1,(t-stag)/DUR));
   const e=g*g*(3-2*g);
-  const breath=1+0.035*Math.sin(t*0.9+i*0.7);
-  return TOP+(base+(1-base)*e)*MAXD*tooth(local)*breath;
+  return TOP+(BASE+(1-BASE)*e)*MAXD*tooth(local);
 }
 const T0=performance.now();
 function frame(now){
@@ -38,28 +37,37 @@ function frame(now){
       const b=biteY(x,t);
       const gap=y-b;
       if(gap<0) continue;
-      const near=Math.max(0,1-gap/110);
+      const near=Math.max(0,1-gap/95);
       const j=row[k]||0.5;
-      if(near>0.55 && j>0.90){
-        ctx.strokeStyle=SPRAY;ctx.globalAlpha=0.18+near*0.22;
+      if(near>0.72 && j>0.90){
+        ctx.strokeStyle=SPRAY;ctx.globalAlpha=0.16+near*0.26;
         ctx.lineWidth=1.4;
-        const len=40+j*160;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(Math.min(W,x+len),y-(4+j*26));ctx.stroke();
+        const len=30+j*150;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(Math.min(W,x+len),y-(4+j*24));ctx.stroke();
         ctx.globalAlpha=1;
         continue;
       }
-      const compact=1-near*0.72;
-      const hh=Math.max(1.2,RH*0.60*compact*(0.5+j*0.7));
+      const compact=1-near*0.74;
+      const hh=Math.max(1.2,RH*0.62*compact*(0.5+j*0.7));
       let col=INK;
-      if(gap<200) col=LOW;
-      if(gap<60) col=COLD;
+      if(gap<190) col=LOW;
+      if(gap<55) col=COLD;
       ctx.fillStyle=col;ctx.globalAlpha=0.55+0.45*(0.4+0.6*(1-near));
-      ctx.fillRect(x+(j-0.5)*4, y-hh/2, 2.8+(1-compact)*4.5, hh);
+      ctx.fillRect(x+(j-0.5)*4, y-hh/2, 2.6+(1-compact)*4.2, hh);
       ctx.globalAlpha=1;
     }
   }
-  ctx.strokeStyle='#ffdaa6';ctx.globalAlpha=0.18;ctx.lineWidth=2;
-  ctx.strokeRect(1,1,W-2,H-2);ctx.globalAlpha=1;
+  // the bite's own rim, drawn per tooth so the deepest one can be the only cold
+  for(let i=0;i<teeth;i++){
+    const x0=i*TW, x1=Math.min(W,x0+TW);
+    ctx.beginPath();
+    for(let x=x0;x<=x1;x+=3){
+      const y=biteY(x,t);
+      if(x===x0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=COLD;ctx.globalAlpha=0.5;ctx.lineWidth=2.5;ctx.stroke();
+    ctx.globalAlpha=1;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

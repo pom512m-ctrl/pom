@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="77154">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#1a0c12;overflow:hidden}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const BG='#1a0c12', INK='#ffb145', LOW='#f70a71', SPRAY='#ffdaa6', COLD='#74ab90';
+const TOP=90, BOT=H-360, R=76, RH=(BOT-TOP)/R, STEP=9;
+const teeth=5, TW=W/teeth, MAXD=980;
+const rnd=Math.random;
+const jit=[];
+for(let r=0;r<R;r++){const a=[];for(let x=0;x<=W;x+=STEP)a.push(rnd());jit.push(a);}
+function tri(u){return Math.abs(((u%1)+1)%1*2-1);}
+function tooth(local){return Math.pow(1-tri(local),1.25);}
+// frozen at the deepest point, no clock: the still of the thing that moved
+function biteY(x){
+  const i=Math.min(teeth-1,Math.floor(x/TW));
+  const local=(x-(i*TW))/TW;
+  const stag=1-Math.min(1,i*0.10);
+  return TOP+MAXD*stag*tooth(local);
+}
+function draw(){
+  ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+  for(let r=0;r<R;r++){
+    const y=TOP+r*RH+RH*0.5;
+    const row=jit[r];
+    let k=0;
+    for(let x=0;x<=W;x+=STEP,k++){
+      const b=biteY(x);
+      const gap=y-b;
+      if(gap<0) continue;
+      const near=Math.max(0,1-gap/95);
+      const j=row[k]||0.5;
+      if(near>0.72 && j>0.90){
+        ctx.strokeStyle=SPRAY;ctx.globalAlpha=0.16+near*0.26;ctx.lineWidth=1.4;
+        const len=30+j*150;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(Math.min(W,x+len),y-(4+j*24));ctx.stroke();
+        ctx.globalAlpha=1;continue;
+      }
+      const compact=1-near*0.74;
+      const hh=Math.max(1.2,RH*0.62*compact*(0.5+j*0.7));
+      let col=INK;
+      if(gap<190) col=LOW;
+      if(gap<55) col=COLD;
+      ctx.fillStyle=col;ctx.globalAlpha=0.55+0.45*(0.4+0.6*(1-near));
+      ctx.fillRect(x+(j-0.5)*4, y-hh/2, 2.6+(1-compact)*4.2, hh);
+      ctx.globalAlpha=1;
+    }
+  }
+  ctx.beginPath();
+  for(let x=0;x<=W;x+=3){const y=biteY(x);if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.strokeStyle=COLD;ctx.globalAlpha=0.45;ctx.lineWidth=2.5;ctx.stroke();ctx.globalAlpha=1;
+}
+draw();
+Signature.ready(function(){
+  ctx.fillStyle='#ffdaa6';ctx.globalAlpha=0.92;
+  ctx.font=Signature.font(58);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('a frame is what the', 90, H-250);
+  ctx.fillText('ink cannot enter.', 90, H-180);
+  ctx.globalAlpha=1;
+  Signature.sign(ctx, W-110, H-100, {size:44, colour:'#f70a71'});
+});
+</script></body></html>

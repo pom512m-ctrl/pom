@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "bite-frame-story-1",
+   "title": "bite frame",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-14T09:31",
+   "caption": "",
+   "seed": 77154,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/bite-frame-story-1.png",
+   "page": "pieces/bite-frame-story-1/index.html"
+  },
+  {
    "id": "bite-refuses-reel",
    "title": "bite refuses",
    "w": 1080,
