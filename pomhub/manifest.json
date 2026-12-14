@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "seam-wedge-story-1",
+   "title": "seam wedge",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-14T14:05",
+   "caption": "",
+   "seed": 8412,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/seam-wedge-story-1.png",
+   "page": "pieces/seam-wedge-story-1/index.html"
+  },
+  {
    "id": "copy-shift-post-1",
    "title": "copy shift",
    "w": 1080,

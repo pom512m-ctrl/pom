@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="8412">
+<title>seam wedge</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#001f21}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#001f21';x.fillRect(0,0,W,H);
+const yTop=96, yBot=1776;
+const rows=52;
+const rh=(yBot-yTop)/rows;
+const teal='#029b99', cream='#ebe7b7', hot='#de4f15', mid='#0d4b4a';
+const bridgeRow=Math.floor(rows*0.58);
+for(let r=0;r<rows;r++){
+  const y=yTop+r*rh+rh*0.5;
+  const t=r/(rows-1);
+  const group=Math.floor(r/6);
+  const gap=Math.max(0, t*t*310 + group*7 - 8);
+  const drift=t*t*90-45;
+  const cx=W/2+drift;
+  const th=rh*0.62+Math.random()*rh*0.20;
+  const spacing=14+Math.random()*4;
+  const halfLeft=cx-gap/2;
+  for(let xx=spacing*0.6;xx<halfLeft;xx+=spacing){
+    const d=(halfLeft-xx)/halfLeft;
+    x.fillStyle=d<0.10?cream:(Math.random()<0.06?mid:teal);
+    x.fillRect(xx,y-th/2,5,th);
+  }
+  const halfRight=cx+gap/2;
+  for(let xx=W-spacing*0.6;xx>halfRight;xx-=spacing){
+    const d=(xx-halfRight)/(W-halfRight);
+    x.fillStyle=d<0.10?cream:(Math.random()<0.06?mid:teal);
+    x.fillRect(xx,y-th/2,5,th);
+  }
+  if(r>=bridgeRow && r<=bridgeRow+2){
+    x.fillStyle=hot;
+    for(let xx=halfLeft-4;xx<=halfRight+4;xx+=8){ x.fillRect(xx,y-th/2,6,th); }
+  }
+}
+</script></body></html>
