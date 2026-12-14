@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7714">
+<title>corner-refusal-reel</title>
+<style>html,body{margin:0;padding:0;background:#370128;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var W = 1080, H = 1920;
+  var GROUND = '#370128', INK = '#e2e2b2', FLY = '#fe7945';
+  var FX = 56, FY = 56;
+  var LEFT = 100, RIGHT = 980, TOP = 230, BOT = 1690;
+  var ROWS = 56, GROUPS = 8, PER = ROWS / GROUPS;
+  var DUR = 9.5;
+
+  var rows = [];
+  for (var i = 0; i < ROWS; i++) {
+    var h = 10 + Math.random() * 16;
+    var y = TOP + (BOT - TOP) * (i + 0.5) / ROWS - h / 2;
+    var g = Math.min(GROUPS - 1, Math.floor(i / PER));
+    var ticks = [];
+    var x = LEFT;
+    while (x < RIGHT) {
+      var w = 4 + Math.random() * 7;
+      var gap = 6 + Math.random() * 10;
+      if (x + w <= RIGHT) ticks.push({x: x, w: w, fly: 1.2 + Math.random() * 2.6});
+      x += w + gap;
+    }
+    rows.push({y: y, h: h, g: g, ticks: ticks, jag: (Math.random() - 0.5) * 30});
+  }
+
+  var depth = [];
+  for (var g2 = 0; g2 < GROUPS; g2++) {
+    var d = 1 - g2 / (GROUPS - 1);
+    depth.push((RIGHT - LEFT) * (0.08 + 0.46 * Math.pow(d, 1.35)));
+  }
+
+  var T0 = -0.5, STEP = 0.72, CUT = 0.72;
+
+  function groupProgress(g, t) {
+    var p = (t - (T0 + g * STEP)) / CUT;
+    return p < 0 ? 0 : p > 1 ? 1 : p;
+  }
+  function smooth(p) { return p * p * (3 - 2 * p); }
+
+  function draw(t) {
+    ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var p = smooth(groupProgress(r.g, t));
+      var cut = RIGHT - depth[r.g] * p + r.jag * (p > 0.04 ? 1 : 0);
+
+      for (var j = 0; j < r.ticks.length; j++) {
+        var tk = r.ticks[j];
+        if (tk.x + tk.w <= cut) {
+          ctx.fillStyle = INK;
+          ctx.fillRect(tk.x, r.y, tk.w, r.h);
+        } else if (p > 0 && p < 1) {
+          var dx = (tk.x - cut) * (0.8 + p * 2.2);
+          var fade = 1 - p;
+          ctx.globalAlpha = 0.9 * fade * fade;
+          ctx.fillStyle = FLY;
+          ctx.fillRect(tk.x + dx, r.y, tk.w * 0.85, r.h * 0.85);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      if (p > 0.12 && p < 0.95) {
+        ctx.fillStyle = 'rgba(226,226,178,0.09)';
+        for (var k = 0; k < r.ticks.length; k++) {
+          var t2 = r.ticks[k];
+          if (t2.x + t2.w > cut) ctx.fillRect(t2.x, r.y, t2.w, r.h);
+        }
+      }
+    }
+
+    var p0 = smooth(groupProgress(0, t));
+    var topRight = RIGHT - depth[0] * p0;
+    var group0Bot = TOP + (BOT - TOP) * (PER / ROWS);
+    ctx.fillStyle = INK; ctx.globalAlpha = 0.7;
+    ctx.fillRect(FX, FY, topRight - FX, 3);
+    ctx.fillRect(FX, FY, 3, H - 2 * FY);
+    ctx.fillRect(FX, H - FY - 3, W - 2 * FX, 3);
+    ctx.fillRect(W - FX - 3, group0Bot, 3, H - FY - 3 - group0Bot);
+    ctx.globalAlpha = 1;
+  }
+
+  var start = performance.now();
+  function loop() {
+    var t = ((performance.now() - start) / 1000) % DUR;
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

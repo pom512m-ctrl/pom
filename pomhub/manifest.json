@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "corner-refusal-reel",
+   "title": "corner refusal",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-14T10:31",
+   "caption": "eight groups of rows, and each one refuses a little deeper than the last. the ink that won't fit gets thrown out sideways, which is the most honest thing in the piece.",
+   "seed": 7714,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/corner-refusal-reel.png",
+   "page": "pieces/corner-refusal-reel/index.html"
+  },
+  {
    "id": "corner-refusal-print-1",
    "title": "corner refusal",
    "w": 1000,
