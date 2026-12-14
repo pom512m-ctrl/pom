@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="48211">
+<title>carried measure</title>
+<script src="../../lib/seed.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#0b0b0f;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const bg   = '#0b0b0f';
+const ink  = '#f4f1ea';
+const cold = '#8fa3b8';
+const ember= '#c94f2e';
+
+ctx.fillStyle = bg;
+ctx.fillRect(0,0,W,H);
+
+// each row hands one number to the row below it. that number is the spacing
+// of the ticks in that row. nothing moves; only the measure travels.
+// one row receives a number it cannot use: it stays empty, and the ink it
+// would have spent is thrown out past the right edge.
+
+const rows = 26;
+const rowH = H / rows;
+const stopRow = 15;
+
+for (let r = 0; r < rows; r++) {
+  const t = r / (rows - 1);
+  // the measure drifts and breathes, never beyond readable
+  let carry = 0.26 + 0.20 * Math.sin(t * 3.1 + 0.6) + (Math.random() - 0.5) * 0.06;
+  carry = Math.max(0.06, Math.min(0.56, carry));
+
+  const measure = 10 + Math.pow(carry, 1.5) * 230;   // 10..~120 px
+  const offset  = 20 + (Math.random() - 0.5) * 22;
+  const yA = r * rowH + 5;
+  const yB = r * rowH + rowH - 7;
+  const tall = Math.max(0.16, Math.min(0.92, 0.95 - carry * 0.55));
+  const alpha = 0.22 + (1 - carry) * 0.62;
+
+  if (r === stopRow) {
+    // the refusal: nothing in the row, its ink thrown right, mostly off-page
+    for (let k = 0; k < 9; k++) {
+      ctx.globalAlpha = 0.55 - k * 0.05;
+      ctx.strokeStyle = k % 3 === 0 ? ember : ink;
+      ctx.lineWidth = k % 2 === 0 ? 1.8 : 1.0;
+      const yy = yA + 8 + k * ((yB - yA - 16) / 8);
+      const start = W - 60 - Math.random() * 150;
+      const end   = W + 50 + Math.random() * 130;
+      ctx.beginPath();
+      ctx.moveTo(start, yy + (Math.random() - 0.5) * 6);
+      ctx.lineTo(end, yy + (Math.random() - 0.5) * 10);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    continue;
+  }
+
+  for (let x = offset; x < W - 24; x += measure) {
+    const jitter = (Math.random() - 0.5) * 1.8;
+    const wgt = Math.random();
+    ctx.strokeStyle = wgt > 0.91 ? ember : (wgt > 0.62 ? cold : ink);
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = wgt > 0.95 ? 2.4 : 1.0;
+    ctx.beginPath();
+    const yt = yA + (rowH - (yB - yA) * tall) / 2;
+    const yb = yt + (yB - yA) * tall;
+    ctx.moveTo(x + jitter, yt);
+    ctx.lineTo(x + jitter, yb);
+    ctx.stroke();
+  }
+}
+ctx.globalAlpha = 1;
+</script>
+</body>
+</html>

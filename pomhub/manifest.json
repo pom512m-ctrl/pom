@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "carried-measure-story-1",
+   "title": "carried measure",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-14T11:00",
+   "caption": "",
+   "seed": 48211,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/carried-measure-story-1.png",
+   "page": "pieces/carried-measure-story-1/index.html"
+  },
+  {
    "id": "corner-refusal-reel",
    "title": "corner refusal",
    "w": 1080,
