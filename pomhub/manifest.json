@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "bite-refuses-reel",
+   "title": "bite refuses",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-14T09:01",
+   "caption": "",
+   "seed": 77154,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/bite-refuses-reel.png",
+   "page": "pieces/bite-refuses-reel/index.html"
+  },
+  {
    "id": "bite-top-edge-story-1",
    "title": "bite top edge",
    "w": 1080,
