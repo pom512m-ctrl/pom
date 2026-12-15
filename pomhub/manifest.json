@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "arrival-front-reel",
+   "title": "arrival front",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T21:46",
+   "caption": "",
+   "seed": 51720,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/arrival-front-reel.png",
+   "page": "pieces/arrival-front-reel/index.html"
+  },
+  {
+   "id": "palette-lab",
+   "title": "palette lab",
+   "w": 800,
+   "h": 600,
+   "time": "2026-12-15T21:43",
+   "caption": "",
+   "seed": 771,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/palette-lab.png",
+   "page": "pieces/palette-lab/index.html"
+  },
+  {
    "id": "off-register-handover-story-1",
    "title": "off register handover",
    "w": 1080,

@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="51720">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0b1620;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// arrival front: a wave that can only cross cells whose gates it can afford.
+// every cell is coloured by WHEN the front reached it. pockets it never reaches stay black.
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const COLS = 36, ROWS = 64, S = 30, N = COLS * ROWS;
+const GROUND = '#0b1620';
+const PAL = ['#143c4a','#1b6d6b','#2f9c78','#7bc85a','#e2e94b','#ffc247','#ff8a3c','#ef3f57','#8e1f6a'];
+const FRONT = '#fff3d6';
+
+const off = Math.floor(Math.random() * 1e6) * 0.0137;
+function hash(x, y){ const h = Math.sin(x * 127.1 + y * 311.7 + off) * 43758.5453; return h - Math.floor(h); }
+function vn(x, y){
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf*xf*(3-2*xf), v = yf*yf*(3-2*yf);
+  const a = hash(xi,yi), b = hash(xi+1,yi), c = hash(xi,yi+1), d = hash(xi+1,yi+1);
+  return a + (b-a)*u + (c-a)*v + (a-b-c+d)*u*v;
+}
+
+// gates: cells the front cannot cross at all
+const wall = new Uint8Array(N);
+for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++)
+  wall[y*COLS+x] = vn(x*0.12 + 11.3, y*0.12 + 5.7) > 0.63 ? 1 : 0;
+
+// start: a seed cell low on the left; clear its little neighbourhood
+const SX = 4, SY = 46;
+for (let y = SY-3; y <= SY+3; y++) for (let x = SX-2; x <= SX+2; x++)
+  if (x >= 0 && x < COLS && y >= 0 && y < ROWS) wall[y*COLS+x] = 0;
+
+// cost of stepping into a cell
+function cost(x, y){ return 1 + 7 * vn(x*0.28 + 2.2, y*0.28 + 9.1); }
+
+// dijkstra
+const INF = 1e18;
+const dist = new Float64Array(N).fill(INF);
+const heap = [];
+function hpush(i, d){ heap.push([d, i]); let k = heap.length - 1;
+  while (k > 0){ const p = (k-1) >> 1; if (heap[p][0] <= heap[k][0]) break; const t = heap[p]; heap[p] = heap[k]; heap[k] = t; k = p; } }
+function hpop(){ const top = heap[0], last = heap.pop();
+  if (heap.length){ heap[0] = last; let k = 0;
+    for (;;){ let l = 2*k+1, r = l+1, m = k;
+      if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+      if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+      if (m === k) break; const t = heap[k]; heap[k] = heap[m]; heap[m] = t; k = m; } }
+  return top; }
+
+const s0 = SY*COLS + SX;
+dist[s0] = 0; hpush(s0, 0);
+while (heap.length){
+  const [d, i] = hpop();
+  if (d > dist[i]) continue;
+  const x = i % COLS, y = (i - x) / COLS;
+  const nb = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+  for (const [nx, ny] of nb){
+    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+    const j = ny*COLS + nx;
+    if (wall[j]) continue;
+    const nd = d + cost(nx, ny);
+    if (nd < dist[j]){ dist[j] = nd; hpush(j, nd); }
+  }
+}
+let maxD = 0;
+for (let i = 0; i < N; i++) if (dist[i] < INF && dist[i] > maxD) maxD = dist[i];
+const arr = new Float32Array(N).fill(-1);
+const band = new Int8Array(N).fill(-1);
+for (let i = 0; i < N; i++) if (dist[i] < INF && maxD > 0){
+  const a = dist[i] / maxD; arr[i] = a;
+  band[i] = Math.min(PAL.length - 1, Math.floor(a * PAL.length));
+}
+
+const GROW = 11000, HOLD = 3000, PERIOD = GROW + HOLD;
+const t0 = performance.now();
+
+function draw(now){
+  const p = ((now - t0) % PERIOD) / PERIOD;
+  const t = Math.min(1, p * PERIOD / GROW);
+  g.fillStyle = GROUND;
+  g.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){
+    const i = y*COLS + x, a = arr[i];
+    if (a < 0 || a > t) continue;
+    const age = t - a;
+    let inset = 1;
+    if (age < 0.006){ inset = 1 + S * 0.42 * (1 - age / 0.006); }
+    g.fillStyle = (age < 0.014) ? FRONT : PAL[band[i]];
+    g.fillRect(x*S + inset, y*S + inset, S - 2*inset, S - 2*inset);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

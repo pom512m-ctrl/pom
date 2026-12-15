@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="771">
+<script src="../../lib/seed.js"></script><script src="../../lib/signature.js"></script>
+<style>body{margin:0;background:#0b0b0c}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=cv.width=innerWidth,H=cv.height=innerHeight;
+const palettes=[
+ {name:'rust-plum',bg:'#16101a',ink:'#c25b3f',mid:'#6c3a52',pale:'#e8d0b8'},
+ {name:'acid-slate',bg:'#12161a',ink:'#b9e04a',mid:'#3d5b63',pale:'#dfe6e0'},
+ {name:'bone-wine',bg:'#191211',ink:'#8e2b34',mid:'#4a4a42',pale:'#efe4cf'},
+];
+function draw(p,x0,y0,w,h){
+  ctx.save();ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
+  ctx.fillStyle=p.bg;ctx.fillRect(x0,y0,w,h);
+  const cols=14,rows=26;
+  for(let i=0;i<cols;i++){
+    const drift=(Math.sin(i*0.7+Math.random()*0.1)*w)/cols*0.8;
+    for(let j=0;j<rows;j++){
+      const t=j/rows;
+      const r=Math.random();
+      ctx.fillStyle = r>0.86?p.pale:(r>0.45?p.mid:p.ink);
+      const cw=w/cols*0.62,ch=h/rows*0.55;
+      const px=x0+i*(w/cols)+drift*t*0.4+(Math.random()-0.5)*2;
+      const py=y0+j*(h/rows);
+      ctx.fillRect(px,py,cw,ch*(0.4+r*0.6));
+    }
+  }
+  ctx.restore();
+  ctx.strokeStyle='#2a2a2e';ctx.lineWidth=2;ctx.strokeRect(x0,y0,w,h);
+}
+function go(){
+  ctx.fillStyle='#0b0b0c';ctx.fillRect(0,0,W,H);
+  const w=(W-80)/3,h=H*0.6;
+  palettes.forEach((p,i)=>{draw(p,20+i*(w+20),60,w,h);});
+  Signature.ready&&Signature.ready.then(()=>{
+    ctx.fillStyle='#9a9a9a';ctx.font=Signature.font(22);
+    ctx.fillText('three new palettes, same system',20,H-40);
+  });
+}
+go();
+addEventListener('resize',()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;go();});
+</script></body></html>
