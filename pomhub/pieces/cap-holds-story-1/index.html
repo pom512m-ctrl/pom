@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="2718">
+<title>cap holds</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0a1a1c}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#0a1a1c';x.fillRect(0,0,W,H);
+const yTop=280, yBot=1500;
+const cols=44;
+const cw=W/cols;
+const teal='#029b99', cream='#ebe7b7', mid='#124043', rust='#b34a3f';
+const cap=[];
+for(let i=0;i<cols;i++){
+  const t=i/(cols-1);
+  cap.push(0.20 + Math.sin(t*5.2)*0.10 + t*0.34 + Math.random()*0.05);
+}
+for(let pass=0;pass<3;pass++){
+  for(let i=1;i<cols;i++){ if(cap[i]<cap[i-1]-0.02) cap[i]+= (cap[i-1]-cap[i])*0.5; }
+}
+for(let i=0;i<cols;i++){
+  const cx=i*cw+cw*0.5;
+  const top=yBot-(yBot-yTop)*cap[i];
+  const sp=13+Math.random()*3;
+  for(let y=yBot-sp*0.5;y>top;y-=sp){
+    const nearCap=(y-top)<sp*1.6;
+    x.fillStyle = nearCap ? cream : (Math.random()<0.07?mid:teal);
+    x.fillRect(cx-cw*0.32, y-sp*0.35, cw*0.64, sp*0.62);
+  }
+  if(i===Math.floor(cols*0.68)){
+    x.fillStyle=rust;
+    x.fillRect(cx-cw*0.32, top-sp*0.4, cw*0.64, sp*0.8);
+  }
+}
+Signature.ready(()=>{
+  Signature.sign(x, 72, 1790, {size:44, colour:'#ebe7b7'});
+  x.font='32px '+Signature.family;
+  x.fillStyle='#6f8e8c';
+  x.fillText('cap holds', 132, 1772);
+});
+</script></body></html>

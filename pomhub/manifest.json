@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "cap-holds-story-1",
+   "title": "cap holds",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T09:01",
+   "caption": "",
+   "seed": 2718,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/cap-holds-story-1.png",
+   "page": "pieces/cap-holds-story-1/index.html"
+  },
+  {
+   "id": "fault-seam-story-9",
+   "title": "fault seam",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T09:00",
+   "caption": "",
+   "seed": 8412,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/fault-seam-story-9.png",
+   "page": "pieces/fault-seam-story-9/index.html"
+  },
+  {
    "id": "carried-measure-still-2",
    "title": "carried measure still 2",
    "w": 1080,
