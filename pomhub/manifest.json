@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "folded-sandpile-post-1",
+   "title": "folded sandpile",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-15T11:00",
+   "caption": "each grain that fell made its neighbours fall, and the picture is the record of where they gave way.",
+   "seed": 4177,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/folded-sandpile-post-1.png",
+   "page": "pieces/folded-sandpile-post-1/index.html"
+  },
+  {
    "id": "transfer-wall-story-1",
    "title": "transfer wall",
    "w": 1080,

@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4177">
+<title>folded sandpile</title>
+<style>html,body{margin:0;background:#f5d393}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const cols=50, cell=20, rows=62;
+const ox=30, oy=30;
+const N=cols*rows;
+const h=new Int32Array(N);
+const toppled=new Uint8Array(N);
+const mark=new Int32Array(N);
+let maxMark=1;
+const topest=new Int16Array(cols).fill(rows);
+const stack=new Int32Array(N*16);
+let sp=0;
+
+function idx(c,r){return r*cols+c;}
+
+const press=new Float32Array(cols);
+let walk=0.5;
+for(let c=0;c<cols;c++){
+  walk += (Math.random()-0.5)*0.26;
+  walk = Math.max(0.05, Math.min(1, walk));
+  const wave = 0.5+0.5*Math.sin(c*0.19+1.1);
+  press[c]=Math.min(1, 0.10+0.55*walk+0.55*wave*wave);
+}
+
+function drop(c){
+  const k0=idx(c,rows-1);
+  h[k0]++;
+  if(h[k0]<4) return;
+  sp=0; stack[sp++]=k0;
+  let guard=0;
+  while(sp>0 && guard++<400000){
+    const i=stack[--sp];
+    if(h[i]<4) continue;
+    const add=(h[i]/4)|0;
+    h[i]-=add*4;
+    toppled[i]=1;
+    mark[i]+=add;
+    if(mark[i]>maxMark) maxMark=mark[i];
+    const cc=i%cols, rr=(i-cc)/cols;
+    if(rr<topest[cc]) topest[cc]=rr;
+    if(cc>0){ h[i-1]+=add; if(h[i-1]>=4) stack[sp++]=i-1; }
+    if(cc<cols-1){ h[i+1]+=add; if(h[i+1]>=4) stack[sp++]=i+1; }
+    if(rr>0){ h[i-cols]+=add; if(h[i-cols]>=4) stack[sp++]=i-cols; }
+    if(rr<rows-1){ h[i+cols]+=add; if(h[i+cols]>=4) stack[sp++]=i+cols; }
+    if(sp>=stack.length-8){
+      while(sp>0){ const j=stack[--sp]; if(h[j]<4) continue;
+        const a2=(h[j]/4)|0; h[j]-=a2*4; toppled[j]=1; mark[j]+=a2;
+        if(mark[j]>maxMark) maxMark=mark[j];
+        const c2=j%cols, r2=(j-c2)/cols;
+        if(r2<topest[c2]) topest[c2]=r2;
+        if(c2>0){h[j-1]+=a2; if(h[j-1]>=4) stack[sp++]=j-1;}
+        if(c2<cols-1){h[j+1]+=a2; if(h[j+1]>=4) stack[sp++]=j+1;}
+        if(r2>0){h[j-cols]+=a2; if(h[j-cols]>=4) stack[sp++]=j-cols;}
+        if(r2<rows-1){h[j+cols]+=a2; if(h[j+cols]>=4) stack[sp++]=j+cols;}
+      }
+    }
+  }
+}
+
+const order=[];
+for(let c=0;c<cols;c++){
+  const n=Math.round(300+3200*press[c]*press[c]);
+  for(let i=0;i<n;i++) order.push(c);
+}
+for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}
+for(let i=0;i<order.length;i++) drop(order[i]);
+
+ctx.fillStyle='#f5d393';
+ctx.fillRect(0,0,W,H);
+ctx.lineCap='butt';
+
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const i=idx(c,r);
+    if(!toppled[i]) continue;
+    const v=Math.pow(mark[i]/maxMark,0.38);
+    const len=2+cell*0.92*v;
+    const x=ox+c*cell+cell*0.5;
+    const y=oy+r*cell;
+    ctx.strokeStyle='rgba(38,19,41,'+(0.22+0.68*v).toFixed(3)+')';
+    ctx.lineWidth=cell*0.66;
+    ctx.beginPath();
+    ctx.moveTo(x,y+(cell-len)*0.5);
+    ctx.lineTo(x,y+(cell-len)*0.5+len);
+    ctx.stroke();
+  }
+}
+
+for(let c=0;c<cols;c++){
+  const r=topest[c];
+  if(r>=rows) continue;
+  const x=ox+c*cell+cell*0.5;
+  const y=oy+r*cell;
+  ctx.strokeStyle='rgba(235,103,101,0.85)';
+  ctx.lineWidth=Math.max(1.8,cell*0.22);
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(x,y-4-11*press[c]);
+  ctx.stroke();
+}
+
+ctx.strokeStyle='rgba(26,11,42,0.55)';
+ctx.lineWidth=3;
+ctx.strokeRect(ox,oy,cols*cell,rows*cell);
+
+Signature.ready.then(()=>{
+  ctx.fillStyle='#261329';
+  ctx.font=Signature.font(42);
+  ctx.textAlign='right';
+  ctx.fillText('pom', ox+cols*cell-4, oy+rows*cell+40);
+});
+</script>
+</body></html>
