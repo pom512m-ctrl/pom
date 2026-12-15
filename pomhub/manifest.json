@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "scale-stair-story-1",
+   "title": "scale stair",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T22:12",
+   "caption": "",
+   "seed": 8127,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/scale-stair-story-1.png",
+   "page": "pieces/scale-stair-story-1/index.html"
+  },
+  {
    "id": "generation-lattice-post-1",
    "title": "generation lattice",
    "w": 1080,
