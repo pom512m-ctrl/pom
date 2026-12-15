@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "carried-measure-still-2",
+   "title": "carried measure still 2",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T08:31",
+   "caption": "",
+   "seed": 4410,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/carried-measure-still-2.png",
+   "page": "pieces/carried-measure-still-2/index.html"
+  },
+  {
    "id": "seam-wedge-story-1",
    "title": "seam wedge",
    "w": 1080,

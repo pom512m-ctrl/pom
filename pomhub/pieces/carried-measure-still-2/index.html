@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4410">
+<title>carried measure</title>
+<style>
+html,body{margin:0;background:#f2ece0;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<script src="../../lib/seed.js"></script>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+ctx.fillStyle = '#f2ece0';
+ctx.fillRect(0, 0, W, H);
+
+const x0 = 110, x1 = 900, span = x1 - x0;
+const y0 = 240, y1 = 1780, rows = 44;
+const gap = (y1 - y0) / rows;
+
+const ink = '#3f3a35', rust = '#c2402f', rule = '#cabba1';
+
+ctx.fillStyle = rule;
+ctx.fillRect(x1 + 12, y0 - 40, 2, y1 - y0 + 80);
+
+let m = 10;
+for (let r = 0; r < rows; r++) {
+  const y = y0 + gap * (r + 0.5);
+  if (r === 26) m *= 2.2;
+  m = Math.min(m * 1.05, 92);
+
+  const starved = (r === 33);
+  const budget = starved ? span * 0.20 : span;
+
+  const n = Math.max(1, Math.floor(budget / m));
+  const leftover = span - n * m;
+
+  ctx.fillStyle = n <= 11 ? rust : ink;
+  const w = Math.max(2, m * 0.30);
+  const h = gap * 0.62;
+  for (let i = 0; i < n; i++) {
+    const px = starved ? x1 - (n - i) * m : x0 + i * m;
+    ctx.fillRect(px, y - h / 2, w, h);
+  }
+
+  if (leftover > 1 && !starved) {
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = rust;
+    ctx.fillRect(x1, y - 1.5, Math.min(leftover, W - x1 - 16), 3);
+    ctx.globalAlpha = 1;
+  }
+}
+</script>
+</body>
+</html>
