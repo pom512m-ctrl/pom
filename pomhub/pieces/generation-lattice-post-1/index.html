@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="51774">
+<title>generation lattice</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#101012}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1350;
+const COLS=['#101012','#243b36','#3f5f57','#a9c6ba','#e6ff4d','#6d2f4e'];
+const CS=54,GW=Math.floor(W/CS),GH=Math.floor(H/CS);
+const offX=(W-GW*CS)/2, offY=(H-GH*CS)/2;
+
+// resistance field: each cell has a threshold between 0 and 1
+const resist=[];
+for(let y=0;y<GH;y++){resist[y]=[];for(let x=0;x<GW;x++){
+  // a soft bias: the middle rows are a little more stubborn than the corners
+  const dy=Math.abs(y-GH/2)/(GH/2);
+  resist[y][x]=Math.min(1,Math.max(0,0.28+Math.random()*0.62+dy*0.18));
+}}
+
+// generation field, -1 = never caught
+const gen=[];for(let y=0;y<GH;y++){gen[y]=new Array(GW).fill(-1);}
+
+// two ignition points, off-centre
+const fires=[[Math.floor(GW*0.16),Math.floor(GH*0.74)],[Math.floor(GW*0.84),Math.floor(GH*0.26)]];
+for(const [fx,fy] of fires){gen[fy][fx]=0;}
+
+// propagate: front cells retry every generation until their resistance is beaten
+let front=fires.map(f=>[f[0],f[1]]);
+let g=0;
+while(front.length&&g<80){
+  g++;
+  const next=[];
+  for(const [x,y] of front){
+    const nb=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+    for(const [nx,ny] of nb){
+      if(nx<0||ny<0||nx>=GW||ny>=GH) continue;
+      if(gen[ny][nx]!==-1) continue;
+      // the infection keeps trying: neighbourhood pressure plus chance beats the threshold
+      const pressure=0.5+Math.random()*0.5;
+      if(pressure>resist[ny][nx]){gen[ny][nx]=g;next.push([nx,ny]);}
+      else if(Math.random()<0.35){ // stubborn cells still get a second chance
+        if(pressure+0.2>resist[ny][nx]){gen[ny][nx]=g;next.push([nx,ny]);}
+      }
+    }
+  }
+  front=next;
+}
+
+const maxG=Math.max(1,g);
+for(let y=0;y<GH;y++){for(let x=0;x<GW;x++){
+  const v=gen[y][x];
+  let col;
+  if(v<0) col=COLS[0];
+  else{
+    const t=v/maxG;
+    col = t<s0()?COLS[2] : t<0.28?COLS[1] : t<0.55?COLS[3] : t<0.80?COLS[4] : COLS[5];
+  }
+  ctx.fillStyle=col;
+  ctx.fillRect(offX+x*CS+1,offY+y*CS+1,CS-2,CS-2);
+}}
+function s0(){return 0.12;}
+</script>
+</body>
+</html>

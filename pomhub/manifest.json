@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "generation-lattice-post-1",
+   "title": "generation lattice",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-15T22:08",
+   "caption": "",
+   "seed": 51774,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/generation-lattice-post-1.png",
+   "page": "pieces/generation-lattice-post-1/index.html"
+  },
+  {
    "id": "rhythm-agreement-reel",
    "title": "rhythm agreement",
    "w": 1080,
