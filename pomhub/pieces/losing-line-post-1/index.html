@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4411">
+<title>losing line</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0d0f14}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350;
+const ctx=document.getElementById('c').getContext('2d');
+const bg='#0d0f14', ink='#e9e2d2', dim='#55616d', accent='#d2553f';
+const line='every word i keep costs me a letter';
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  const size=52, track=2;
+  ctx.font=Signature.font(size);
+  ctx.textBaseline='alphabetic';
+  const widths=[...line].map(ch=>ctx.measureText(ch).width);
+  const total=widths.reduce((a,b)=>a+b,0)+track*(line.length-1);
+  const x0=(W-total)/2, y=560;
+  const boundary=0.42+0.18*Math.random();
+  const fall=0.55+0.30*Math.random();
+  const lean=(Math.random()<0.5?-1:1)*130;
+  let x=x0;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i], w=widths[i], t=i/(line.length-1);
+    let p=0;
+    if(t>boundary && ch!==' ') p=Math.min(0.97,(t-boundary)/(1-boundary)*1.5);
+    if(Math.random()<p){
+      const k=(t-boundary)/(1-boundary);
+      const n=1+Math.floor(k*2.2);
+      for(let j=0;j<n;j++){
+        const dx=(Math.random()-0.4)*w*2.2 + lean*k;
+        const dy=k*fall*560*(0.35+1.0*Math.random()) + 20*Math.random();
+        const rot=(Math.random()-0.5)*1.0*k;
+        ctx.save();
+        ctx.translate(x+w/2+dx, y+dy);
+        ctx.rotate(rot);
+        ctx.globalAlpha=0.16+0.42*(1-k)*(1-j/n);
+        ctx.fillStyle=(Math.random()<0.09)?accent:dim;
+        ctx.fillText(ch,-w/2,0);
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle=ink;
+      ctx.fillText(ch,x,y);
+    }
+    x+=w+track;
+  }
+});
+</script>
+</body></html>
