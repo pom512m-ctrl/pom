@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="771903">
+<title>transfer wall</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#e6e1cd;display:flex;justify-content:center}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+(function(){
+const W=1000,H=1400;
+const ctx=document.getElementById('c').getContext('2d');
+const ground='#e6e1cd', ink='#231b42', soft='#c6d8c0', hot='#f97992';
+const pts=[];for(let i=0;i<64;i++)pts.push(Math.random());
+function nz(t){const i=Math.floor(t),f=t-i,s=f*f*(3-2*f);const a=pts[((i%64)+64)%64],b=pts[(((i+1)%64)+64)%64];return a*(1-s)+b*s;}
+ctx.fillStyle=ground;ctx.fillRect(0,0,W,H);
+for(let i=0;i<2600;i++){ctx.fillStyle=soft;ctx.globalAlpha=0.12+Math.random()*0.25;ctx.fillRect(Math.random()*W,140+Math.random()*(H-280),2,2);}
+ctx.globalAlpha=1;
+const R=42, top=150, bot=H-180, rowH=(bot-top)/R;
+const x0=140, pitch=15, tick=6, keep=22;
+const face=x0+keep*pitch;
+const pressures=[];
+for(let i=0;i<R;i++){
+  const raw=nz(i*0.47+2);
+  pressures.push(raw<0.32?1:(raw<0.55?3:Math.round(6+30*(raw-0.55))));
+}
+// kept field
+for(let i=0;i<R;i++){
+  const ry=top+i*rowH, th=rowH*0.6, ty=ry+rowH*0.2;
+  for(let k=0;k<keep;k++){
+    const px=x0+k*pitch;
+    ctx.fillStyle=ink;ctx.globalAlpha=(k%11===6)?0.4:1;
+    ctx.fillRect(px,ty,tick,th);
+  }
+  ctx.globalAlpha=1;
+}
+// the wall: its thickness is the record of the pressure at that row
+for(let i=0;i<R;i++){
+  const ry=top+i*rowH;
+  const w=1.5+pressures[i]*0.32;
+  ctx.fillStyle=ink;ctx.globalAlpha=0.72;
+  ctx.fillRect(face-1-w,ry,w,rowH+1);
+}
+ctx.globalAlpha=1;
+// the ink that got through: taller, tighter, uneven
+for(let i=0;i<R;i++){
+  const ry=top+i*rowH, th=rowH*0.6, ty=ry+rowH*0.2;
+  const spill=pressures[i];
+  for(let j=0;j<spill;j++){
+    const h=th*(0.45+0.5*nz(j*1.7+i*0.9));
+    ctx.fillStyle=hot;ctx.globalAlpha=0.92;
+    ctx.fillRect(face+30+j*7.5, ty+th*0.5-h/2, 3.4, h);
+  }
+  ctx.globalAlpha=1;
+}
+})();
+</script>
+</body>
+</html>
