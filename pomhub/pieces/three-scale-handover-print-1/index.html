@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7123">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#3f324d}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W=1000,H=1400;
+const S=+document.querySelector('meta[name=seed]').content;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+function rnd(i,j){let h=Math.sin(i*127.1+j*311.7+S*0.0173)*43758.5453;return h-Math.floor(h);}
+function noise(x,y){
+  const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;
+  const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  const a=rnd(i,j),b=rnd(i+1,j),c2=rnd(i,j+1),d=rnd(i+1,j+1);
+  return a*(1-u)*(1-v)+b*u*(1-v)+c2*(1-u)*v+d*u*v;
+}
+const COL={bg:'#3f324d',ink:'#ffeacc',mid:'#93c2b1',acc:'#ff995e'};
+ctx.fillStyle=COL.bg;ctx.fillRect(0,0,W,H);
+const CELL=20, COLS=W/CELL, ROWS=H/CELL;
+function handover(ci,rj){
+  const x=ci*CELL, y=rj*CELL;
+  return (x/W)*0.9 + (1-y/H)*0.1 + 0.22*(noise(x/150,y/150)-0.5);
+}
+for(let rj=0;rj<ROWS;rj++){
+  for(let ci=0;ci<COLS;ci++){
+    const t=handover(ci,rj);
+    const x=ci*CELL, y=rj*CELL;
+    let b, col;
+    if(t<0.28){ b=0; col=COL.mid; }
+    else if(t<0.66){ b=1; col=COL.mid; }
+    else { b=2; col=COL.ink; }
+    const stubborn = rnd(ci*11+3, rj*7+5) > 0.985 && t > 0.28;
+    if(stubborn) b = Math.max(0, b-1), col = COL.ink;
+    ctx.fillStyle = col;
+    if(b===0){
+      for(let k=0;k<4;k++){ctx.fillRect(x+4+k*3.6,y+5,1,CELL-10);}
+    } else if(b===1){
+      for(let k=0;k<2;k++){ctx.fillRect(x+5+k*7,y+5,2,CELL-10);}
+    } else {
+      ctx.fillRect(x+2,y+7,CELL-4,5);
+      ctx.fillRect(x+2,y+CELL-11,CELL-4,4);
+    }
+    let edge=false;
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const ni=ci+di, nj=rj+dj;
+      if(ni<0||nj<0||ni>=COLS||nj>=ROWS) continue;
+      const nt=handover(ni,nj);
+      if((t<0.28)!==(nt<0.28) || (t<0.66)!==(nt<0.66)) edge=true;
+    }
+    if(edge && rnd(ci*3+7,rj*5+11)>0.45){
+      ctx.fillStyle=COL.acc;
+      const s = b===0?3:(b===1?4:5);
+      ctx.fillRect(x+CELL/2-s/2, y+CELL/2-s/2, s, s);
+    }
+  }
+}
+</script>
+</body></html>
