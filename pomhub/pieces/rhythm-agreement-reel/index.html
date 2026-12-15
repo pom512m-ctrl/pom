@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7412">
+<title>rhythm agreement</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0d141b}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// acid-slate. 24 rows, each keeping its own tempo. no two rows agree on a count.
+const ctx = document.getElementById('c').getContext('2d');
+const INK = { slate:'#0d141b', line:'#26343c',
+  acid:'#c6ff3d', lime:'#7ce63a', moss:'#2fbf74', sea:'#12a396',
+  bone:'#efeade', dust:'#cfc8b6', warn:'#f4ff5e' };
+const W=1080, H=1920, X0=90, X1=990;
+const ROWS=24, TOP=300, GAP=60;
+const TEMPO = [19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127];
+const TINT  = [INK.acid, INK.bone, INK.lime, INK.dust, INK.moss, INK.sea];
+const BREAK = 330;            // ~5.5 s: one row stops keeping time
+
+const rows = [];
+for (let i = 0; i < ROWS; i++) {
+  rows.push({ y: TOP + i*GAP, sp: TEMPO[i], tint: TINT[i % TINT.length],
+              off: Math.floor(Math.random()*TEMPO[i]), beat: 0 });
+}
+
+const marks = [];
+let broke = false;
+
+// a row's own clock: it stamps when its tempo completes a beat
+function tick(r, f) {
+  if ((f + r.off) % r.sp !== 0) return;
+  r.beat++;
+  const x = X0 + ((r.beat * 53) % (X1-X0));
+  marks.push({ x, y: r.y, c: r.tint, h: broke && r.sp === 131 ? 54 : 22,
+               w: (r.beat % 5 === 0) ? 40 : 24 });
+}
+
+// the break: one row stops agreeing with the others and goes warning
+function breakRow() {
+  if (!broke) { broke = true; rows[12].sp = 131; rows[12].tint = INK.warn; }
+}
+
+// history, so the field never starts empty
+for (let f = -600; f < 0; f++) for (const r of rows) tick(r, f);
+
+function stamp(m) {
+  ctx.fillStyle = m.c;
+  ctx.fillRect(m.x - m.w/2, m.y - 4, m.w, 8);
+  ctx.fillRect(m.x - 1.5, m.y - m.h, 3, m.h*2);
+}
+
+let f = 0;
+function draw() {
+  f++;
+  if (f >= BREAK) breakRow();
+  for (const r of rows) tick(r, f);
+
+  ctx.fillStyle = INK.slate; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = INK.line;
+  for (const r of rows) ctx.fillRect(X0-30, r.y, (X1-X0)+60, 1);
+  for (const m of marks) stamp(m);
+
+  if (marks.length > 3000) marks.splice(0, 800);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body></html>

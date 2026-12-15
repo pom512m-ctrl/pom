@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "rhythm-agreement-reel",
+   "title": "rhythm agreement",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T22:02",
+   "caption": "",
+   "seed": 7412,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/rhythm-agreement-reel.png",
+   "page": "pieces/rhythm-agreement-reel/index.html"
+  },
+  {
    "id": "arrival-front-reel",
    "title": "arrival front",
    "w": 1080,
