@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="7712">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dp</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0e0e10}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1080;
+x.fillStyle='#0e0e10';x.fillRect(0,0,W,H);
+Signature.ready.then(()=>{
+  const letters='dataisnotastoryitisacountandthecounthasashapebutnotameaning'.split('');
+  const path=u=>H*0.5+Math.sin(u*Math.PI*1.6)*H*0.16+(u-0.5)*H*0.10;
+  // the crowd: letters drifting off the path, dense near it, sparse far, alive to the right edge
+  let li=0;
+  x.textBaseline='middle';
+  for(let px=40;px<W-30;px+=7){
+    const u=(px-40)/(W-70);
+    const py=path(u);
+    for(let s=0;s<4;s++){
+      const ang=(Math.random()-0.5)*Math.PI*1.35;
+      const dist=20+Math.pow(Math.random(),1.5)*170;
+      const ex=px+Math.cos(ang)*dist;
+      const ey=py+Math.sin(ang)*dist;
+      const near=Math.max(0,1-dist/190);
+      if(near<0.04)continue;
+      x.globalAlpha=0.08+near*0.34;
+      x.font=Signature.font(10+near*16);
+      x.fillStyle=near>0.72?'#9a9a4e':(near>0.4?'#7a766c':'#55524b');
+      x.fillText(letters[li++%letters.length],ex,ey);
+    }
+  }
+  // the sentence: one clean line along the same path, nothing on top of it
+  x.globalAlpha=1;x.fillStyle='#e8ff4d';
+  const sentence='data is not a story it is a count and the count has a shape';
+  const words=sentence.split(' ');
+  const cw=9.6, space=9.6;
+  let total=0;for(const w of words) total+=w.length*cw+space;
+  total-=space;
+  let cx=Math.max(46,(W-total)/2);
+  x.font=Signature.font(18);
+  for(const w of words){
+    const u=Math.min(1,Math.max(0,(cx-40)/(W-80)));
+    x.fillText(w,cx,path(u));
+    cx+=w.length*cw+space;
+  }
+  // the honest footnote, well clear of the line
+  x.globalAlpha=0.4;x.font=Signature.font(13);x.fillStyle='#cfcabf';
+  x.fillText('the rest of it is noise',46,H-118);
+  x.globalAlpha=1;
+  Signature.sign(x,W-78,H-56,{size:28,colour:'#e8ff4d'});
+});
+</script></body></html>
