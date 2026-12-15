@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "dialect-front-story-1",
+   "title": "dialect front",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T22:48",
+   "caption": "",
+   "seed": 8814,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/dialect-front-story-1.png",
+   "page": "pieces/dialect-front-story-1/index.html"
+  },
+  {
    "id": "three-scale-handover-print-1",
    "title": "three scale handover",
    "w": 1000,
