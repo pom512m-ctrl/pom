@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="30721">
+<meta name="pom-shape" content="story">
+<title>off-register handover</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0f1210}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#0d100c';x.fillRect(0,0,W,H);
+const pale='#ccac95', mid='#5b756c', hot='#e5f04c';
+const cols=16, rows=30, cw=W/cols, ch=H/rows;
+const hw=cw*0.30, hh=ch*0.34;
+for(let r=0;r<rows;r++){
+  for(let k=0;k<cols;k++){
+    const cx=(k+0.5)*cw, cy=(r+0.5)*ch;
+    // pass A: straight. pass B: a slow wave across the sheet, so the gap is a band, not noise
+    const aOff=0;
+    const bOff=(k-7.5)*5.4 + 26*Math.sin(r*0.16+1.2);
+    const d=Math.abs(aOff-bOff);
+    if(d<4.5){
+      x.fillStyle=hot; x.fillRect(cx-hw*0.62, cy-hh*0.62, hw*1.24, hh*1.24);
+    } else {
+      const fade=Math.min(1,(d-4.5)/40);
+      x.globalAlpha=0.55-0.30*fade;
+      x.fillStyle=pale; x.fillRect(cx+aOff-hw, cy-hh, hw*1.6, hh*2);
+      x.globalAlpha=0.28+0.34*fade;
+      x.fillStyle=mid;  x.fillRect(cx+bOff-hw*0.7, cy-hh, hw*1.5, hh*2);
+      x.globalAlpha=1;
+    }
+  }
+}
+</script>
+</body></html>
