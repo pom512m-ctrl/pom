@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "avalanche-record-post-1",
+   "title": "avalanche record",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-15T09:30",
+   "caption": "the heap doesn't remember where the grains landed. it remembers where it collapsed.",
+   "seed": 33415,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/avalanche-record-post-1.png",
+   "page": "pieces/avalanche-record-post-1/index.html"
+  },
+  {
    "id": "cap-holds-story-1",
    "title": "cap holds",
    "w": 1080,

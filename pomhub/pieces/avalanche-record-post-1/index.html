@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="33415">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#f0e9df}canvas{display:block;width:100vw;height:auto}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W=1080,H=1350,cols=60,rows=75;
+const cw=W/cols, ch=H/rows, N=cols*rows;
+const g=new Int32Array(N), rec=new Int32Array(N);
+const stack=[];
+function topple(start){
+  stack.length=0; stack.push(start);
+  while(stack.length){
+    const i=stack.pop();
+    if(g[i]<4) continue;
+    const t=g[i]>>2;
+    g[i]-=t*4; rec[i]+=t;
+    const x=i%cols, y=(i/cols)|0;
+    if(y>0){ const j=i-cols; g[j]+=t; if(g[j]>=4) stack.push(j); }
+    if(y<rows-1){ const j=i+cols; g[j]+=t; if(g[j]>=4) stack.push(j); }
+    if(x>0){ const j=i-1; g[j]+=t; if(g[j]>=4) stack.push(j); }
+    if(x<cols-1){ const j=i+1; g[j]+=t; if(g[j]>=4) stack.push(j); }
+  }
+}
+const mouths = 3 + Math.floor(Math.random()*5);
+const mx=[], mw=[];
+for(let m=0;m<mouths;m++){ mx.push(Math.floor(Math.random()*cols)); mw.push(0.4+Math.random()*1.8); }
+const totalDrops = 90000 + Math.floor(Math.random()*60000);
+for(let k=0;k<totalDrops;k++){
+  let m=Math.floor(Math.random()*mouths);
+  let x=mx[m] + Math.round((Math.random()-0.5)*2*mw[m]);
+  if(x<0)x=0; if(x>cols-1)x=cols-1;
+  const i=x;
+  g[i]++;
+  if(g[i]>=4) topple(i);
+}
+let maxRec=0; const nz=[];
+for(let i=0;i<N;i++){ if(rec[i]>0){ nz.push(rec[i]); if(rec[i]>maxRec)maxRec=rec[i]; } }
+nz.sort((a,b)=>a-b);
+const hotThresh = nz.length ? nz[Math.floor(nz.length*0.92)] : 1e9;
+const paper='#f0e9df', ink='#14121a', accent='#b8402c', pale='#d6c9b2';
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+const lm=Math.log(1+maxRec);
+for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+  const i=y*cols+x, t=rec[i];
+  const px=x*cw+cw/2, py=y*ch+ch/2;
+  if(t<=0){
+    ctx.fillStyle=pale; ctx.beginPath(); ctx.arc(px,py,1.0,0,7); ctx.fill();
+  } else {
+    const s=Math.log(1+t)/lm;
+    const r=1.4 + s*7.8;
+    ctx.fillStyle = t>=hotThresh ? accent : ink;
+    ctx.beginPath(); ctx.arc(px,py,r,0,7); ctx.fill();
+  }
+}
+</script>
+</body></html>
