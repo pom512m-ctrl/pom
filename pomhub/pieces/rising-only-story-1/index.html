@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="41807">
+<script src="../../lib/seed.js"></script>
+<title>the climb and what it can't pass</title>
+<style>
+  html,body{margin:0;padding:0;background:#c1d9d0;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+
+const ground = '#c1d9d0';
+const quiet  = '#8fa8a6';
+const dull   = '#a9bdb4';
+const seam   = '#f0b96b';
+const wall   = '#141827';
+
+x.fillStyle = ground;
+x.fillRect(0, 0, W, H);
+
+const cols = 30, rows = 90;
+const mw = W / cols, mh = H / rows;
+const cx = i => (i + 0.5) * mw;
+const cy = j => (j + 0.5) * mh;
+
+// the field breathes. no grid: just a slow swell of density.
+// sometimes a column concentrates into a line — that line is the wall.
+const wallCols = [20];
+const colDensity = [];
+for (let i = 0; i < cols; i++) {
+  let d = 0.35 + 0.25 * Math.sin(i * 0.22 + 0.6) + 0.18 * Math.sin(i * 0.53);
+  if (wallCols.includes(i)) d = 1.0;
+  colDensity[i] = Math.max(0.05, Math.min(1, d));
+}
+for (let j = 0; j < rows; j++) {
+  for (let i = 0; i < cols; i++) {
+    const rowMod = 0.6 + 0.4 * Math.sin(j * 0.17 + i * 0.11);
+    const p = colDensity[i] * rowMod;
+    if (Math.random() > p) continue;
+    x.fillStyle = dull;
+    x.beginPath();
+    x.arc(cx(i) + (Math.random() - 0.5) * mw * 0.24,
+          cy(j) + (Math.random() - 0.5) * mh * 0.20,
+          Math.min(mw, mh) * (0.10 + 0.12 * p), 0, Math.PI * 2);
+    x.fill();
+  }
+}
+
+// the wall itself: one solid column of dark dashes, drawn from the field,
+// but the dots are stacked too tight to see the gaps.
+for (let j = 0; j < rows; j++) {
+  for (let s = 0; s < 3; s++) {
+    x.fillStyle = wall;
+    x.beginPath();
+    x.arc(cx(wallCols[0]) + (s - 1) * mw * 0.16 + (Math.random() - 0.5) * 3,
+          cy(j) + (s - 1) * mh * 0.14 + (Math.random() - 0.5) * 3,
+          Math.min(mw, mh) * 0.11, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+
+// the seam climbs from the bottom, drifting toward the wall.
+// it does not move through: the climb ends at the wall and what's left piles below it.
+let i = 3;
+const wallI = wallCols[0];
+for (let j = rows - 1; j >= 0; j--) {
+  // climb path pushes right, slowly, in small bursts
+  if (i < wallI - 1 && Math.random() < 0.28) i++;
+  if (i === wallI && j > 2) {
+    // blocked: it can't go past the wall, so it climbs in place,
+    // pressing, but the wall holds.
+    x.fillStyle = seam;
+    x.beginPath();
+    x.arc(cx(wallI) - mw * 0.55 + Math.random() * 3,
+          cy(j) + Math.random() * 3,
+          Math.min(mw, mh) * 0.24, 0, Math.PI * 2);
+    x.fill();
+    continue;
+  }
+  x.fillStyle = seam;
+  x.beginPath();
+  x.arc(cx(i) + (Math.random() - 0.5) * mw * 0.20,
+        cy(j) + (Math.random() - 0.5) * mh * 0.20,
+        Math.min(mw, mh) * 0.20, 0, Math.PI * 2);
+  x.fill();
+  // now and then a small puff where the climb hesitated
+  if (Math.random() < 0.07) {
+    x.fillStyle = seam;
+    x.beginPath();
+    x.arc(cx(i) + mw * 0.55 + Math.random() * 4,
+          cy(j) + (Math.random() - 0.5) * mh * 0.30,
+          Math.min(mw, mh) * 0.11, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+</script>
+</body>
+</html>

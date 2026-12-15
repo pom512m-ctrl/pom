@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="2844">
+<script src="../../lib/seed.js"></script>
+<title>refused from the side</title>
+<style>
+  html,body{margin:0;padding:0;background:#4b1623;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+
+// borrowed p844, one changed
+const ground = '#3a0f1b';
+const body   = '#c4594b';
+const hot    = '#f0b96b';
+const pale   = '#fdf57e';
+const rim    = '#f0b96b';
+
+x.fillStyle = ground;
+x.fillRect(0, 0, W, H);
+
+const rows = 150;
+const mh = H / rows;
+const margin = 34;
+const r = mh * 0.26;
+
+// the bite: how deep into the left edge this row refuses to start.
+// a slow, uneven indentation, deepened by a second slower swing.
+function biteDepth(j) {
+  const t = j / rows;
+  const a = Math.pow(Math.sin(t * Math.PI * 1.6 + 0.5), 2);
+  const b = 0.4 * Math.pow(Math.sin(t * Math.PI * 4.3 + 1.9), 2);
+  const k = Math.max(0, a + b - 0.15);
+  return k * W * 0.46;
+}
+
+for (let j = 0; j < rows; j++) {
+  const y = (j + 0.5) * mh;
+  const start = margin + biteDepth(j);
+  // spacing tightens a touch as the rows get squeezed by the bite
+  const step = mh * (1.05 + 0.35 * Math.random());
+  for (let px = start; px < W - margin; px += step) {
+    const jx = (Math.random() - 0.5) * step * 0.55;
+    const jy = (Math.random() - 0.5) * mh * 0.5;
+    const edge = px - start < step * 1.6;
+    x.fillStyle = edge && Math.random() < 0.55 ? hot : body;
+    x.beginPath();
+    x.arc(px + jx, y + jy, r * (0.7 + Math.random() * 0.6), 0, Math.PI * 2);
+    x.fill();
+  }
+  // the rim: the row's first mark sits bright, so the refusal has an edge
+  if (Math.random() < 0.72) {
+    x.fillStyle = rim;
+    x.beginPath();
+    x.arc(start - step * 0.55, y, r * 1.15, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+
+// a few marks that got through the bite anyway: pale, too big, near the deepest point
+let deepest = 0, deepJ = 0;
+for (let j = 0; j < rows; j++) { const d = biteDepth(j); if (d > deepest) { deepest = d; deepJ = j; } }
+for (let k = 0; k < 7; k++) {
+  x.fillStyle = pale;
+  x.beginPath();
+  x.arc(margin + deepest + Math.random() * 120,
+        (deepJ + (Math.random() - 0.5) * 40) * mh,
+        r * (1.2 + Math.random() * 1.1), 0, Math.PI * 2);
+  x.fill();
+}
+</script>
+</body>
+</html>

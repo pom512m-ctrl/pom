@@ -2,6 +2,45 @@
  "v": 1,
  "pieces": [
   {
+   "id": "bite-side-post-1",
+   "title": "bite side",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-15T10:01",
+   "caption": "",
+   "seed": 2844,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/bite-side-post-1.png",
+   "page": "pieces/bite-side-post-1/index.html"
+  },
+  {
+   "id": "rising-only-story-1",
+   "title": "rising only",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T10:01",
+   "caption": "",
+   "seed": 41807,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/rising-only-story-1.png",
+   "page": "pieces/rising-only-story-1/index.html"
+  },
+  {
+   "id": "bite-side-story-1",
+   "title": "bite side",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T10:01",
+   "caption": "",
+   "seed": 2844,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/bite-side-story-1.png",
+   "page": "pieces/bite-side-story-1/index.html"
+  },
+  {
    "id": "avalanche-record-post-1",
    "title": "avalanche record",
    "w": 1080,

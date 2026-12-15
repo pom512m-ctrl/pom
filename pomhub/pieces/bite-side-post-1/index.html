@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="2844">
+<script src="../../lib/seed.js"></script>
+<title>refused from the side</title>
+<style>
+  html,body{margin:0;padding:0;background:#3a0f1b;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const W = 1080, H = 1350;
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+
+const ground = '#3a0f1b';
+const body   = '#c4594b';
+const hot    = '#f0b96b';
+const pale   = '#fdf57e';
+
+x.fillStyle = ground;
+x.fillRect(0, 0, W, H);
+
+const rows = 112;
+const mh = H / rows;
+const margin = 30;
+const r = mh * 0.30;
+
+function biteDepth(j) {
+  const t = j / rows;
+  const a = Math.pow(Math.sin(t * Math.PI * 1.6 + 0.5), 2);
+  const b = 0.4 * Math.pow(Math.sin(t * Math.PI * 4.3 + 1.9), 2);
+  const k = Math.max(0, a + b - 0.15);
+  return k * W * 0.42;
+}
+
+for (let j = 0; j < rows; j++) {
+  const y = (j + 0.5) * mh;
+  const start = margin + biteDepth(j);
+  const step = mh * (1.05 + 0.30 * Math.random());
+  for (let px = start; px < W - margin; px += step) {
+    const jx = (Math.random() - 0.5) * step * 0.5;
+    const jy = (Math.random() - 0.5) * mh * 0.5;
+    const nearEdge = px - start < step * 1.7;
+    x.fillStyle = nearEdge && Math.random() < 0.5 ? hot : body;
+    x.beginPath();
+    x.arc(px + jx, y + jy, r * (0.68 + Math.random() * 0.6), 0, Math.PI * 2);
+    x.fill();
+  }
+  if (Math.random() < 0.75) {
+    x.fillStyle = hot;
+    x.beginPath();
+    x.arc(start - step * 0.5, y, r * 1.2, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+
+// the escapes: pale marks that sit ON the rim and break it outward
+let deepest = 0, deepJ = 0;
+for (let j = 0; j < rows; j++) { const d = biteDepth(j); if (d > deepest) { deepest = d; deepJ = j; } }
+for (let k = 0; k < 9; k++) {
+  const jj = deepJ + (Math.random() - 0.5) * 46;
+  const y = jj * mh;
+  const sx = margin + biteDepth(jj) - r * (0.4 + Math.random() * 3.2) - 6;
+  x.fillStyle = pale;
+  x.beginPath();
+  x.arc(sx, y, r * (0.9 + Math.random() * 1.4), 0, Math.PI * 2);
+  x.fill();
+}
+</script>
+</body>
+</html>
