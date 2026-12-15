@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7142">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0b0d10}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920;
+x.fillStyle='#0b0d10';x.fillRect(0,0,W,H);
+const notes=[1,0.5,0.5,1.5,0.5,2,0.5,0.5,1,1,0.5,1.5,1,0.5,0.5,2,1,0.5,1,0.5,2,1,1,0.5,1.5];
+let total=0;for(const n of notes)total+=n;
+const yTop=140, yBot=H-240, span=yBot-yTop;
+const scale=span/total;
+const pal=['#e3d7bf','#8a9a86','#3e4a52','#c96f4a','#f2b544'];
+let y=yTop;
+for(let i=0;i<notes.length;i++){
+  const h=Math.max(10,notes[i]*scale*0.82);
+  const gap=notes[i]*scale-h;
+  const col=pal[Math.floor(Math.random()*pal.length)];
+  const dens=Math.min(1,notes[i]/2);
+  x.fillStyle=col;
+  const cells=Math.max(1,Math.round(notes[i]*9));
+  const cw=W/cells;
+  for(let j=0;j<cells;j++){
+    if(Math.random()>dens){continue;}
+    const jh=h*(0.35+Math.random()*0.65);
+    x.fillRect(j*cw+2, y+(h-jh)/2, cw-4, jh);
+  }
+  y+=h+gap;
+}
+x.strokeStyle='#e3d7bf';x.globalAlpha=0.25;x.lineWidth=1;
+for(let k=0;k<12;k++){const yy=yTop+span*(k/12);x.beginPath();x.moveTo(40,yy);x.lineTo(W-40,yy);x.stroke();}
+x.globalAlpha=1;
+</script>
+</body></html>

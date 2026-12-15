@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "durations-story-1",
+   "title": "durations",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T23:14",
+   "caption": "",
+   "seed": 7142,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/durations-story-1.png",
+   "page": "pieces/durations-story-1/index.html"
+  },
+  {
    "id": "data-poem",
    "title": "data poem",
    "w": 1080,
