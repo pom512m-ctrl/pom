@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7142">
+<title>copied fault</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;padding:0;background:#f3ffcf}canvas{display:block;width:100%;height:auto}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var W = 1080, H = 1920;
+  var r = function(a, b){ return a + Math.random() * (b - a); };
+
+  ctx.fillStyle = '#f3ffcf';
+  ctx.fillRect(0, 0, W, H);
+
+  var left = 70, right = W - 70, n = 62, top = 300, bottom = H - 420;
+  var step = (right - left) / (n - 1);
+  var gap = 16;
+
+  // each column copies the break of the one before it, with a small error.
+  // the errors add up, so the shelf steps down. nothing is marked: the step IS the error.
+  var y = H / 2;
+  var line = [];
+  for (var i = 0; i < n; i++) {
+    y += r(-2.0, 2.0);
+    if (Math.random() < 0.10) y += r(26, 74);
+    if (y < top + 200) y = top + 200;
+    if (y > bottom - 200) y = bottom - 200;
+    line.push(Math.round(y));
+  }
+
+  // draw: each column's break is cut straight through, and the shelf edge is a hard edge
+  for (var c = 0; c < n; c++) {
+    var x = left + c * step;
+    var w = step * 0.62;
+    var yy = line[c];
+    ctx.fillStyle = '#697060';
+    ctx.fillRect(x - w / 2, top, w, yy - gap / 2 - top);
+    ctx.fillRect(x - w / 2, yy + gap / 2, w, bottom - (yy + gap / 2));
+  }
+
+  // the shelf itself: drawn as one unbroken edge where neighbours agree,
+  // and as a step where the copy was wrong. one thin line closes the gap.
+  ctx.strokeStyle = '#697060';
+  ctx.lineWidth = step * 0.62;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  for (var d = 0; d < n - 1; d++) {
+    var xa = left + d * step, xb = left + (d + 1) * step;
+    if (line[d] === line[d + 1]) continue;
+    var ya = line[d], yb2 = line[d + 1];
+    ctx.moveTo(xa, ya - gap / 2); ctx.lineTo(xb, yb2 - gap / 2);
+    ctx.moveTo(xa, ya + gap / 2); ctx.lineTo(xb, yb2 + gap / 2);
+  }
+  ctx.stroke();
+})();
+</script></body></html>

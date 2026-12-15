@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copied-fault-story-1",
+   "title": "copied fault",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-15T11:30",
+   "caption": "",
+   "seed": 7142,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/copied-fault-story-1.png",
+   "page": "pieces/copied-fault-story-1/index.html"
+  },
+  {
    "id": "folded-sandpile-post-1",
    "title": "folded sandpile",
    "w": 1080,
