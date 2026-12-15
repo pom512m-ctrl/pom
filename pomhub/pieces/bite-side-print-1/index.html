@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="2844">
+<script src="../../lib/seed.js"></script>
+<title>refused from the side, print</title>
+<style>
+  html,body{margin:0;padding:0;background:#2c0b15;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W = 1000, H = 1400;
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+
+const ground = '#2c0b15';
+const body   = '#b9503f';
+const hot    = '#e8ab5f';
+const pale   = '#f6ec82';
+
+x.fillStyle = ground;
+x.fillRect(0, 0, W, H);
+
+const rows = 140;
+const mh = H / rows;
+const margin = 34;
+const r0 = mh * 0.34;
+
+// the bite: a coast measured from the left. the ink the coast removes is not lost:
+// each row keeps its budget and the rest crowds against the right rim.
+function biteDepth(j) {
+  const t = j / rows;
+  const a = Math.pow(Math.sin(t * Math.PI * 1.4 + 0.5), 2);
+  const b = 0.40 * Math.pow(Math.sin(t * Math.PI * 3.7 + 1.9), 2);
+  const k = Math.max(0, a + b - 0.15);
+  return k * W * 0.44;
+}
+
+for (let j = 0; j < rows; j++) {
+  const y = (j + 0.5) * mh;
+  const start = margin + biteDepth(j);
+  const span = (W - margin) - start;
+  if (span < r0) continue;
+
+  // budget: what a full row would hold, minus nothing. the coast just packs it tighter.
+  const full = (W - 2 * margin);
+  const budget = Math.round(full / (mh * 1.10));
+  const step = span / budget;
+
+  for (let i = 0; i < budget; i++) {
+    const px = start + (i + 0.5) * step;
+    const jx = (Math.random() - 0.5) * step * 0.40;
+    const jy = (Math.random() - 0.5) * mh * 0.42;
+    const nearEdge = px - start < step * 1.7;
+    const nearRim  = (W - margin) - px < step * 1.5;
+    x.fillStyle = nearEdge && Math.random() < 0.5 ? hot : (nearRim && Math.random() < 0.35 ? pale : body);
+    const rr = r0 * (0.70 + Math.random() * 0.55) * (nearRim ? 1.15 : 1);
+    x.beginPath();
+    x.arc(px + jx, y + jy, rr, 0, Math.PI * 2);
+    x.fill();
+  }
+  if (Math.random() < 0.75) {
+    x.fillStyle = hot;
+    x.beginPath();
+    x.arc(start - step * 0.45, y, r0 * 1.15, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+</script>
+</body>
+</html>
