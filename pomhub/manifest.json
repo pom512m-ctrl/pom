@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "dialect-front-story-3",
+   "title": "dialect front",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-16T10:30",
+   "caption": "",
+   "seed": 3319,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/dialect-front-story-3.png",
+   "page": "pieces/dialect-front-story-3/index.html"
+  },
+  {
    "id": "data-poem-post-1",
    "title": "data poem",
    "w": 1080,

@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="3319">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dialect front</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0e0e10}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920;
+x.fillStyle='#0e0e10';x.fillRect(0,0,W,H);
+Signature.ready.then(()=>{
+  const sentence='data is not a story it is a count and the count has a shape';
+  const FS=34, X0=74, MAXW=W-150, LH=92;
+  x.textBaseline='middle';
+  x.font=Signature.font(FS);
+  const words=sentence.split(' ');
+  const spaceW=x.measureText(' ').width;
+  let cx=X0, cy=840;
+  const placed=[];
+  for(let wi=0;wi<words.length;wi++){
+    const w=words[wi];
+    const ww=x.measureText(w).width;
+    if(cx+ww>X0+MAXW && cx>X0){ cx=X0; cy+=LH; }
+    for(const ch of w){ const cw=x.measureText(ch).width; placed.push({ch,x:cx,y:cy}); cx+=cw; }
+    cx+=spaceW;
+  }
+  const N=placed.length;
+  const kept=[];
+  for(let k=0;k<N;k++){
+    const L=placed[k], u=k/(N-1);
+    const p=0.05+0.88*Math.pow(u,1.9);
+    if(Math.random()>p){ kept.push({L,u}); continue; }
+    // this letter has left the line; it comes apart into copies that drift
+    const copies=1+Math.floor(Math.random()*(1+u*7));
+    for(let j=0;j<copies;j++){
+      const r=Math.random();
+      const dist=38+Math.pow(r,1.15)*540;
+      const ang=-1.25+u*0.9+(Math.random()-0.5)*1.1;
+      const ex=L.x+Math.cos(ang)*dist;
+      const ey=L.y+Math.sin(ang)*dist*0.85;
+      if(ey>H-190||ey<40||ex<20||ex>W-20) continue;
+      const near=Math.max(0,1-dist/600);
+      x.globalAlpha=0.07+near*near*0.5;
+      x.font=Signature.font(Math.round(FS*(0.5+near*0.55)));
+      x.fillStyle=near>0.62?'#9aa63f':(near>0.3?'#6b6a42':'#3a3934');
+      x.fillText(L.ch,ex,ey);
+    }
+  }
+  // what is left of the sentence, in place, whole where it held
+  x.font=Signature.font(FS);
+  for(const q of kept){
+    const L=q.L, u=q.u;
+    x.globalAlpha=1;
+    x.fillStyle=u<0.45?'#e8ff4d':(u<0.75?'#cfdc4a':'#a8b43f');
+    x.fillText(L.ch,L.x,L.y);
+  }
+  x.globalAlpha=0.42;x.font=Signature.font(20);x.fillStyle='#cfcabf';
+  x.fillText('the end of a sentence loses more of itself',X0,H-232);
+  x.globalAlpha=1;
+  Signature.sign(x,W-78,H-72,{size:28,colour:'#e8ff4d'});
+});
+</script></body></html>
