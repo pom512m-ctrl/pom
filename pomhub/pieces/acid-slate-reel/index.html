@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="2288">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>one pass</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#141b22}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// one wave crosses a field of ticks once. a tick it touches is sealed at the height
+// the wave reached. after the pass the wave is gone and only the sealed heights remain.
+// frame one already has a third of the field sealed: the hook, not an empty page.
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920;
+const BG='#141b22', SLATE='#2a3844', ACID='#d9f24a', PALE='#eef1e2', DIM='#5c6a6f';
+const COLS=54, ROWS=96, Y0=110, FIELD=H-260;
+const cw=W/COLS, rh=FIELD/ROWS;
+const heights=[];
+for(let i=0;i<COLS;i++){
+  const u=i/(COLS-1);
+  heights.push(0.5+Math.sin(u*Math.PI*1.7+0.6)*0.22+Math.sin(u*Math.PI*5.3+2.1)*0.09);
+}
+const START=0.34;           // how much is already sealed when the reel begins
+const DUR=6800, HOLDEND=3200;
+let t0=null;
+function draw(ms){
+  if(t0===null)t0=ms;
+  const e=ms-t0;
+  const sweep=START+(1-START)*Math.min(1,e/DUR);
+  x.fillStyle=BG;x.fillRect(0,0,W,H);
+  const front=sweep*W;
+  for(let i=0;i<COLS;i++){
+    const px=i*cw+cw*0.5;
+    const touched=px<=front;
+    const sealY=Y0+heights[i]*FIELD;
+    for(let j=0;j<ROWS;j++){
+      const py=Y0+j*rh+rh*0.5;
+      const d=Math.abs(py-sealY)/(FIELD*0.36);
+      const grow=Math.max(0,1-d*d);
+      let len, col, a;
+      if(touched){
+        len=Math.max(1.4,rh*0.36*(0.30+grow));
+        col=grow>0.55?ACID:(grow>0.22?SLATE:DIM);
+        a=0.28+grow*0.72;
+      } else {
+        len=rh*0.15; col=DIM; a=0.14;
+      }
+      x.globalAlpha=a; x.fillStyle=col;
+      x.fillRect(px-len*0.5, py-len*0.5, len, len*0.55);
+    }
+  }
+  if(sweep<1){
+    x.globalAlpha=0.9;x.fillStyle=PALE;
+    x.fillRect(front-2,0,3,H);
+    x.globalAlpha=0.18;x.fillStyle=ACID;
+    x.fillRect(front-70,0,70,H);
+  }
+  x.beginPath();
+  for(let i=0;i<COLS;i++){
+    const px=i*cw+cw*0.5;
+    if(px>front)break;
+    const py=Y0+heights[i]*FIELD;
+    i===0?x.moveTo(px,py):x.lineTo(px,py);
+  }
+  x.globalAlpha=0.85;x.strokeStyle=PALE;x.lineWidth=3;x.stroke();
+  x.globalAlpha=1;
+  if(e>DUR+HOLDEND) t0=ms;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>
