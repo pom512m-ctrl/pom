@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "dialect-front-story-2",
+   "title": "dialect front",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-16T09:01",
+   "caption": "",
+   "seed": 88213,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/dialect-front-story-2.png",
+   "page": "pieces/dialect-front-story-2/index.html"
+  },
+  {
    "id": "acid-slate-print-1",
    "title": "acid slate",
    "w": 1000,

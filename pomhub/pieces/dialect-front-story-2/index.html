@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="88213">
+<title>dialect front</title>
+<style>
+  html,body{margin:0;background:#e2c99f;}
+  canvas{display:block;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+const SENTENCE = 'i made a system and it kept talking long after i stopped listening';
+const BG = '#e2c99f';
+const INK_A = [0x35,0x34,0x37];
+const INK_B = [0x53,0x57,0x6b];
+const INK_C = [0x7a,0x7b,0x7c];
+
+function mix(a, b, t){
+  return 'rgb(' + Math.round(a[0]+(b[0]-a[0])*t) + ',' +
+                  Math.round(a[1]+(b[1]-a[1])*t) + ',' +
+                  Math.round(a[2]+(b[2]-a[2])*t) + ')';
+}
+
+function draw(){
+  const size = 84, lead = 116, margin = 92;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.font = Signature.font(size);
+  const words = SENTENCE.split(' ');
+  const lines = [];
+  let cur = [];
+  for (let i = 0; i < words.length; i++){
+    const test = cur.concat([words[i]]).join(' ');
+    if (ctx.measureText(test).width > W - margin * 2 && cur.length){
+      lines.push(cur.join(' '));
+      cur = [words[i]];
+    } else {
+      cur.push(words[i]);
+    }
+  }
+  if (cur.length) lines.push(cur.join(' '));
+
+  const text = lines.join(' ');
+  const total = Math.max(1, text.length - 1);
+  const blockH = lines.length * lead;
+  const topY = Math.max(240, (H - 190 - blockH) / 2 + lead * 0.78);
+
+  let k = 0;
+  for (let li = 0; li < lines.length; li++){
+    const line = lines[li];
+    const y = topY + li * lead;
+    let x = margin;
+    for (let ci = 0; ci < line.length; ci++){
+      const ch = line[ci];
+      const w = ctx.measureText(ch).width;
+      const u = k / total;
+      const d = Math.pow(u, 2.2);
+
+      const rot = (Math.random() - 0.5) * 1.35 * d;
+      const skew = (Math.random() - 0.5) * 0.8 * d;
+      const squash = 1 - 0.28 * d;
+      const fall = (Math.random() - 0.5) * 48 * d;
+
+      ctx.save();
+      ctx.translate(x + w / 2, y + fall);
+      ctx.rotate(rot);
+      ctx.transform(1, 0, skew, 1, 0, 0);
+      ctx.scale(1, squash);
+      ctx.font = Signature.font(size);
+      const base = mix(INK_A, INK_B, Math.min(1, u * 1.25));
+      ctx.fillStyle = d > 0.55 ? mix(INK_B, INK_C, (d - 0.55) / 0.45) : base;
+      ctx.globalAlpha = 1 - 0.22 * d;
+      ctx.fillText(ch, -w / 2, 0);
+      ctx.restore();
+
+      x += w;
+      k++;
+    }
+    k++;
+  }
+  ctx.globalAlpha = 1;
+}
+
+Signature.ready.then(draw);
+</script>
+</body>
+</html>
