@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "dialect-fall-story-4",
+   "title": "dialect fall",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-16T11:31",
+   "caption": "",
+   "seed": 4411,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/dialect-fall-story-4.png",
+   "page": "pieces/dialect-fall-story-4/index.html"
+  },
+  {
    "id": "data-poem-print-1",
    "title": "data poem",
    "w": 1000,
