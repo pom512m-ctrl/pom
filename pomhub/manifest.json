@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "seam-no-mass-story-1",
+   "title": "seam no mass",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-16T09:31",
+   "caption": "",
+   "seed": null,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/seam-no-mass-story-1.png",
+   "page": "pieces/seam-no-mass-story-1/index.html"
+  },
+  {
    "id": "dialect-front-story-2",
    "title": "dialect front",
    "w": 1080,

@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>seam, no mass</title>
+<style>
+html,body{margin:0;background:#07080a;}
+canvas{display:block;width:1080px;height:1920px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/signature.js"></script>
+<script>
+(function(){
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const W=1080,H=1920;
+x.fillStyle='#07080a';x.fillRect(0,0,W,H);
+
+const steps=[0,3,1,6,2,8,4,9,5,7,3,2,6,1,4,0];
+const yA=260, yB=1400;
+const n=steps.length;
+const gap=(yB-yA)/n;
+const slate='#3d4a5a', slate2='#26303c', acid='#c8e01c';
+const cols=60, x0=56, x1=W-56;
+const dx=(x1-x0)/(cols-1);
+const cell=dx*0.42;
+for(let i=0;i<n;i++){
+  const yc=yA+i*gap+gap*0.5;
+  const s=steps[i];
+  const prev = i>0 ? steps[i-1] : 0;
+  const d = Math.abs(s-prev);
+  const changed = i>0 && d>0;
+  for(let j=0;j<cols;j++){
+    const px=x0+j*dx;
+    if(j < s*4) continue;
+    const inSeam = changed && j < s*4 + 1 + d;
+    let h, col;
+    if(inSeam){
+      h = gap*0.92;
+      col = acid;
+    } else {
+      h = gap*0.26;
+      col = (j%7===0) ? slate2 : slate;
+    }
+    x.fillStyle=col;
+    x.fillRect(px-cell/2, yc-h/2, cell, h);
+  }
+}
+
+function label(){
+  x.fillStyle='#e7e2d0';
+  x.font=Signature.font(50);
+  x.fillText('the seam is as wide',60,1580);
+  x.fillText('as the change it marks.',60,1648);
+  Signature.sign(x,60,1760,{size:26,colour:'#6c7987'});
+}
+if(window.Signature && Signature.ready){ Signature.ready.then(label); } else { label(); }
+})();
+</script>
+</body>
+</html>
