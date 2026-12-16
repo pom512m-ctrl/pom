@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="2288">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sealed band</title>
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#141b22}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+// the band spans the plate and thickens in five hard steps. almost no drift:
+// it is a band, not a creature. acid marks only the columns where the step changed.
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1000,H=1400;
+const BG='#141b22', SLATE='#2f3d49', ACID='#d9f24a', PALE='#b9c2b6', DIM='#38454b';
+const COLS=44, ROWS=76, Y0=40, FIELD=H-80, X0=24, FIELX=W-48;
+const cw=FIELX/COLS, rh=FIELD/ROWS;
+const STEPS=5;
+const lev=[], mid=[];
+for(let i=0;i<COLS;i++){
+  const u=i/(COLS-1);
+  const v=0.5+Math.sin(u*Math.PI*1.55+0.4)*0.32+Math.sin(u*Math.PI*4.0+1.9)*0.09;
+  const s=Math.round((v-0.04)/0.92*(STEPS-1));
+  lev.push(Math.min(STEPS-1,Math.max(0,s)));
+  mid.push(Y0+FIELD*0.5+Math.sin(u*Math.PI*0.9+1.4)*FIELD*0.035);
+}
+x.fillStyle=BG;x.fillRect(0,0,W,H);
+for(let i=0;i<COLS;i++){
+  const s=lev[i];
+  const prev=i>0?lev[i-1]:s, next=i<COLS-1?lev[i+1]:s;
+  const upStep=(s>prev)||(s>next);
+  const thick=rh*(2.2+s*7.4);
+  const cx=X0+i*cw+cw*0.5;
+  for(let j=0;j<ROWS;j++){
+    const py=Y0+j*rh+rh*0.5;
+    const d=Math.abs(py-mid[i]);
+    let len,col,a;
+    if(d<=thick){
+      const edge=thick-d;
+      len=rh*0.55;
+      if(upStep && edge>thick*0.20){col=ACID;a=0.95;}
+      else if(edge<thick*0.22){col=PALE;a=0.88;}
+      else {col=SLATE;a=0.94;}
+    } else {
+      len=rh*0.13; col=DIM; a=0.20;
+    }
+    x.globalAlpha=a; x.fillStyle=col;
+    x.fillRect(cx-len*0.5, py-len*0.52, len, len*0.52);
+  }
+}
+x.globalAlpha=1;
+</script></body></html>

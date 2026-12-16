@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "acid-slate-print-1",
+   "title": "acid slate",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-16T08:30",
+   "caption": "",
+   "seed": 2288,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/acid-slate-print-1.png",
+   "page": "pieces/acid-slate-print-1/index.html"
+  },
+  {
    "id": "data-poem-story",
    "title": "data poem",
    "w": 1080,
