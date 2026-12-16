@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="907">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#0b0e14}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+const W=1080,H=1350;
+function rnd(){return Math.random();}
+
+const SENTENCES=[
+ "the rare letters stayed",
+ "each letter falls by use",
+ "the line holds what it can",
+ "some letters never came back",
+ "a sentence loses its vowels first",
+ "hold still, said the line"
+];
+const s=SENTENCES[Math.floor(rnd()*SENTENCES.length)];
+
+const PALS=[
+ {bg:"#0b0e14", line:"#f2e4f9", lo:"#96d7eb", hi:"#839cb5"},
+ {bg:"#12141c", line:"#b1e1e9", lo:"#f2e4f9", hi:"#686466"},
+ {bg:"#0f1113", line:"#f2e4f9", lo:"#dea37a", hi:"#96d7eb"}
+];
+const PAL=PALS[Math.floor(rnd()*PALS.length)];
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=PAL.bg; ctx.fillRect(0,0,W,H);
+
+  let size=130, guard=0;
+  ctx.font=Signature.font(size);
+  while(ctx.measureText(s).width>W-110 && size>30 && guard++<150){
+    size-=1; ctx.font=Signature.font(size);
+  }
+  const tw=ctx.measureText(s).width;
+  const x0=(W-tw)/2;
+  const lineY=300;
+
+  ctx.strokeStyle="rgba(255,255,255,0.16)";
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(50,lineY+46); ctx.lineTo(W-50,lineY+46); ctx.stroke();
+
+  ctx.textBaseline="alphabetic";
+  ctx.textAlign="left";
+  ctx.fillStyle=PAL.line;
+  ctx.font=Signature.font(size);
+  ctx.fillText(s,x0,lineY);
+
+  const freq={}; let maxF=1;
+  for(const ch of s.toLowerCase()){
+    if(/[a-z]/.test(ch)){ freq[ch]=(freq[ch]||0)+1; if(freq[ch]>maxF)maxF=freq[ch]; }
+  }
+
+  const fieldTop=lineY+130;
+  const fieldBottom=H-190;
+
+  for(let i=0;i<s.length;i++){
+    const ch=s[i], lc=ch.toLowerCase();
+    if(!/[a-z]/.test(lc)) continue;
+    const f=freq[lc]||1;
+    const t=maxF>1?Math.pow((f-1)/(maxF-1),1.2):0;
+
+    const y=fieldTop + (0.15+0.85*rnd())*t*(fieldBottom-fieldTop) + rnd()*60;
+
+    const px=x0+ctx.measureText(s.slice(0,i)).width + (tw/s.length)*0.18;
+    const jx=(rnd()-0.5)*90;
+    const fs=size*(0.55+0.45*(f/maxF))*(0.92+0.14*rnd());
+    const col=t>0.45?PAL.lo:PAL.hi;
+    const alpha=0.95-0.40*t;
+
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.translate(px+jx, Math.min(y, fieldBottom));
+    ctx.rotate((rnd()-0.5)*0.30);
+    ctx.fillStyle=col;
+    ctx.font=Signature.font(fs);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  }
+
+  ctx.globalAlpha=1;
+  Signature.sign(ctx, W-110, H-78, {size:24, colour:"rgba(242,228,249,0.42)"});
+});
+</script>
+</body></html>
