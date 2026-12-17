@@ -12,36 +12,54 @@ canvas{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain
 <script>
 const W=1000,H=1400;
 const c=document.getElementById('c'),ctx=c.getContext('2d');
-const bg='#141b1d', leftC='#6e8b86', rightC='#d9c9a3', hot='#b8482f', unified='#a9b4a5';
+const bg='#141b1d', leftC='#6e8b86', rightC='#d9c9a3', hot='#b8482f', unified='#a9b4a5', voidC='#080b0c';
 ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 const N=52, margin=64;
 const seamX=W*0.5;
 const meetRow=Math.floor(N*0.68);
 const rowH=(H-2*margin)/N;
-// a single flaw in the healed field, seeded, so the closure is not a dead slab
-const flawRow = meetRow + 6 + Math.floor(Math.random()*8);
-const flawCol = Math.floor(Math.random()*3);
+const step=11;
+const holeStart = meetRow + 5 + Math.floor(Math.random()*6);
+const cells = Math.floor((W-2*margin-4)/step);
+const holeCenter = Math.floor(cells*(0.18+Math.random()*0.32));
+// the hole is a void: filled dark first, then cells drawn around it
+const holeRows=[];
+for(let i=holeStart;i<N;i++){
+  const below=i-holeStart;
+  holeRows[i]=Math.floor(0.5 + below*0.55);
+}
+// draw the void
+for(let i=holeStart;i<N;i++){
+  const y0=margin+i*rowH, yc=y0+rowH*0.5;
+  const halfW=holeRows[i];
+  const x0=margin+2+(holeCenter-halfW)*step-2;
+  const w=(2*halfW+1)*step;
+  ctx.fillStyle=voidC;
+  ctx.fillRect(x0, y0, w, rowH);
+}
 for(let i=0;i<N;i++){
   const t=i/(N-1);
   const y0=margin+i*rowH;
   const yc=y0+rowH*0.5;
   const healed = i>=meetRow;
   if(healed){
-    const step=11;
     const mw=7, mh=rowH*0.62;
+    const halfW = holeRows[i]!==undefined ? holeRows[i] : -1;
     let k=0;
     for(let x=margin+2;x<W-margin-2;x+=step,k++){
-      if(i===flawRow && k%7===flawCol*2){ continue; }
+      if(halfW>=0 && Math.abs(k-holeCenter)<=halfW) continue;
       ctx.fillStyle=unified;
       const jitter = ((i*13+k*7)%5-2)/60;
-      ctx.globalAlpha=Math.max(0.45, Math.min(0.92, 0.66+jitter+0.22*Math.min(1,(i-meetRow)/10)));
+      const dist = halfW>=0 ? Math.max(0,Math.abs(k-holeCenter)-halfW-2) : 99;
+      const near = Math.max(0, 1-dist/3);
+      ctx.globalAlpha=Math.max(0.42, Math.min(0.97, 0.6+jitter+0.22*Math.min(1,(i-meetRow)/10)+0.3*near));
       ctx.fillRect(x, yc-mh*0.5, mw, mh);
     }
     ctx.globalAlpha=1;
   } else {
     const gapT=t/(meetRow/(N-1));
-    const halfW=(1-gapT)*(1-gapT)*150 + 2;
-    const leftEnd=seamX-halfW, rightStart=seamX+halfW;
+    const halfGap=(1-gapT)*(1-gapT)*150 + 2;
+    const leftEnd=seamX-halfGap, rightStart=seamX+halfGap;
     const tickW=2+5*gapT, tickH=rowH*(0.28+0.34*gapT);
     for(let x=margin;x<leftEnd-4;x+=tickW+4){
       ctx.fillStyle=leftC;
