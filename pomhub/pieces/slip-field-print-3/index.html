@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="70214">
+<title>slip field</title>
+<style>
+html,body{margin:0;background:#141110;}
+canvas{display:block;width:100%;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 1000, H = 1400;
+
+const ground = '#141110';
+const bone   = '#c4b48a';
+const held   = '#3a4a49';
+
+ctx.fillStyle = ground;
+ctx.fillRect(0, 0, W, H);
+
+// one plate, sliding as it descends. the drift accumulates until it runs out of room,
+// then a fault resets it: the plate steps back and carries on. now and then a band holds.
+const yStart = 60, yStop = 1320;
+const n = 36;
+const xLeft = 70, xRight = 930;
+const maxRun = 560;
+
+let slip = 0;
+let y = yStart;
+
+for (let i = 0; i < n; i++) {
+  const bandH = 24 + Math.random() * 16;
+  let seam  = 3 + Math.random() * 5;
+
+  const holds = (i > 3 && i < n - 3) && Math.random() < 0.2;
+  const step  = 14 + Math.random() * 24;
+
+  if (!holds) {
+    if (slip + step > maxRun) {
+      slip = 0;
+      seam += 10;            // the fault: a wider seam where the plate starts over
+    } else {
+      slip += step;
+    }
+  }
+
+  const x1 = xRight - Math.random() * 25;
+  let x0 = xLeft + slip * 0.9;
+
+  // ragged: a moving band loses a variable amount off its left end, sometimes a chip
+  // off the right. held bands keep their place and lose a chunk to the side instead.
+  if (!holds) {
+    x0 += Math.random() * 60;
+    if (Math.random() < 0.35) x1 -= 20 + Math.random() * 130;
+  }
+
+  const w = x1 - x0;
+
+  if (w < 40) { y += bandH + seam; continue; }
+
+  ctx.fillStyle = holds ? held : bone;
+  ctx.fillRect(x0, y, w, bandH);
+
+  if (holds && Math.random() < 0.6) {
+    ctx.fillStyle = ground;
+    const bw = 40 + Math.random() * 110;
+    ctx.fillRect(x1 - bw, y, bw, bandH);
+  }
+
+  if (!holds && Math.random() < 0.5) {
+    ctx.fillStyle = 'rgba(196,180,138,0.14)';
+    ctx.fillRect(x0, y + bandH + seam - 1, w, 1);
+  }
+
+  y += bandH + seam;
+  if (y > yStop) break;
+}
+
+Signature.ready.then(() => {
+  ctx.fillStyle = bone;
+  ctx.font = Signature.font(26);
+  ctx.textAlign = 'left';
+  ctx.fillText('slip and hold', 70, 1372);
+});
+</script>
+</body>
+</html>
