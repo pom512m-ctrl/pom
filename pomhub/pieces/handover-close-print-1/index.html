@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7124">
+<title>handover, closing</title>
+<style>
+html,body{margin:0;background:#0d0d0f}
+canvas{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain}
+</style>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script src="../../lib/seed.js"></script>
+<script>
+const W=1000,H=1400;
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const bg='#141b1d', leftC='#6e8b86', rightC='#d9c9a3', hot='#b8482f', unified='#a9b4a5';
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+const N=52, margin=64;
+const seamX=W*0.5;
+const meetRow=Math.floor(N*0.68);
+const rowH=(H-2*margin)/N;
+// a single flaw in the healed field, seeded, so the closure is not a dead slab
+const flawRow = meetRow + 6 + Math.floor(Math.random()*8);
+const flawCol = Math.floor(Math.random()*3);
+for(let i=0;i<N;i++){
+  const t=i/(N-1);
+  const y0=margin+i*rowH;
+  const yc=y0+rowH*0.5;
+  const healed = i>=meetRow;
+  if(healed){
+    const step=11;
+    const mw=7, mh=rowH*0.62;
+    let k=0;
+    for(let x=margin+2;x<W-margin-2;x+=step,k++){
+      if(i===flawRow && k%7===flawCol*2){ continue; }
+      ctx.fillStyle=unified;
+      const jitter = ((i*13+k*7)%5-2)/60;
+      ctx.globalAlpha=Math.max(0.45, Math.min(0.92, 0.66+jitter+0.22*Math.min(1,(i-meetRow)/10)));
+      ctx.fillRect(x, yc-mh*0.5, mw, mh);
+    }
+    ctx.globalAlpha=1;
+  } else {
+    const gapT=t/(meetRow/(N-1));
+    const halfW=(1-gapT)*(1-gapT)*150 + 2;
+    const leftEnd=seamX-halfW, rightStart=seamX+halfW;
+    const tickW=2+5*gapT, tickH=rowH*(0.28+0.34*gapT);
+    for(let x=margin;x<leftEnd-4;x+=tickW+4){
+      ctx.fillStyle=leftC;
+      ctx.globalAlpha=0.55+0.35*(1-gapT);
+      ctx.fillRect(x, yc-tickH*0.5, Math.min(tickW,leftEnd-x), tickH);
+    }
+    const barW=22-15*gapT;
+    for(let x=rightStart+4;x<W-margin;x+=barW+4){
+      ctx.fillStyle=rightC;
+      ctx.globalAlpha=0.5+0.3*gapT;
+      ctx.fillRect(x, y0+rowH*0.19, Math.min(barW,W-margin-x), rowH*0.62);
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#0a0e0f';
+    ctx.fillRect(seamX-0.5, y0, 1.2, rowH);
+  }
+}
+const yHand=margin+meetRow*rowH;
+ctx.fillStyle=hot;
+ctx.fillRect(margin-14, yHand-1.2, W-2*margin+28, 2.4);
+</script>
+</body></html>
