@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "slip-field-print-2",
+   "title": "slip field",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-17T21:02",
+   "caption": "",
+   "seed": null,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/slip-field-print-2.png",
+   "page": "pieces/slip-field-print-2/index.html"
+  },
+  {
    "id": "slip-field-print-1",
    "title": "slip field",
    "w": 1000,
