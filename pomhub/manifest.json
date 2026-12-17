@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "slip-field-print-1",
+   "title": "slip field",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-17T11:01",
+   "caption": "",
+   "seed": 4471,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/slip-field-print-1.png",
+   "page": "pieces/slip-field-print-1/index.html"
+  },
+  {
    "id": "handover-close-story-1",
    "title": "handover close",
    "w": 1080,
@@ -256,7 +269,7 @@
    "time": "2026-12-15T22:45",
    "caption": "",
    "seed": 7123,
-   "where": "making",
+   "where": "posted",
    "redbubble": null,
    "still": "stills/three-scale-handover-print-1.png",
    "page": "pieces/three-scale-handover-print-1/index.html"

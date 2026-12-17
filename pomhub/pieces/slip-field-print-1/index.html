@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4471">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0b0a10}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+// slip field: one ruled surface cut into 18 bands. each band sits a little further left than the one above,
+// and the seam it leaves open gets taller as you go down. the break accumulates; nothing is drawn as a break.
+const W=1000,H=1400;
+const S=+document.querySelector('meta[name=seed]').content;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+function rnd(i){const h=Math.sin(i*127.1+S*0.0173)*43758.5453;return h-Math.floor(h);}
+const BG='#0b0a10', WARM='#efe4c6', COOL='#cbb98d', SEAM='#f0a15a';
+ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+const SP=9, BANDS=18, bh=H/BANDS;
+const drift=b=> b*b*0.16;              // 0 at top, ~49px at bottom
+const gap  =b=> 2+b*1.05;              // 2px -> ~20px
+for(let b=0;b<BANDS;b++){
+  const y0=b*bh, g=gap(b), y1=b*bh+bh-g;
+  const d=drift(b);
+  for(let i=-6;i<W/SP+8;i++){
+    const x=Math.round(i*SP-d)+0.5;
+    if(x<-1||x>W+1) continue;
+    const hot=rnd(i*7+b*31)>0.90;
+    ctx.strokeStyle = hot ? (b%2?WARM:SEAM) : (b%2?WARM:COOL);
+    ctx.globalAlpha = hot ? 1 : 0.30+0.30*rnd(b*13+i);
+    ctx.lineWidth = hot ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(x,y0+0.5); ctx.lineTo(x,y1); ctx.stroke();
+  }
+  // the seam itself: the torn lip of the band, lit
+  ctx.globalAlpha=0.5; ctx.lineWidth=1;
+  ctx.strokeStyle=SEAM;
+  ctx.beginPath();
+  for(let i=0;i<=W;i+=25){ ctx.lineTo(i, y1+0.5 - 1.5*rnd(i+b*17)); }
+  ctx.stroke();
+}
+ctx.globalAlpha=1;
+</script>
+</body></html>
