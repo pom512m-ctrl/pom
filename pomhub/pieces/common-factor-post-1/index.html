@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<title>common factor</title>
+<style>html,body{margin:0;padding:0;background:#0e0d0b}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const W = 1080, H = 1350;
+  const COLS = 30, ROWS = 39;
+  const M = 90;
+  const cw = (W - 2*M) / COLS;
+  const ch = (H - 2*M) / ROWS;
+  const COL = {2:'#4a2018', 3:'#eb214e', 5:'#f68b36', 7:'#f2cd4f', big:'#88eed0'};
+
+  ctx.fillStyle = '#0e0d0b';
+  ctx.fillRect(0, 0, W, H);
+
+  function gcd(a, b){ while(b){ const t = a % b; a = b; b = t; } return a; }
+  function spf(n){ for(let p = 2; p*p <= n; p++){ if(n % p === 0) return p; } return n; }
+
+  function rr(x, y, s, r, col){
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + s - r, y);
+    ctx.quadraticCurveTo(x + s, y, x + s, y + r);
+    ctx.lineTo(x + s, y + s - r);
+    ctx.quadraticCurveTo(x + s, y + s, x + s - r, y + s);
+    ctx.lineTo(x + r, y + s);
+    ctx.quadraticCurveTo(x, y + s, x, y + s - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = '#26231f';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(M - 26, M - 26, W - 2*M + 52, H - 2*M + 52);
+
+  for(let j = 0; j < ROWS; j++){
+    for(let i = 0; i < COLS; i++){
+      const a = i + 2, b = j + 2;
+      const g = gcd(a, b);
+      if(g < 2) continue;
+      let col;
+      if(g >= 20) col = COL.big;
+      else { const p = spf(g); col = COL[p] || COL[7]; }
+      const d = Math.min(4, Math.floor(Math.log(g) / Math.LN2));
+      const s = Math.min(cw, ch) * (0.26 + 0.10 * d);
+      const x = M + i*cw + (cw - s)/2;
+      const y = M + j*ch + (ch - s)/2;
+      rr(x, y, s, s*0.2, col);
+    }
+  }
+})();
+</script>
+</body>
+</html>

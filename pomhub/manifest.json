@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "common-factor-story-1",
+   "title": "common factor",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-17T09:01",
+   "caption": "",
+   "seed": null,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/common-factor-story-1.png",
+   "page": "pieces/common-factor-story-1/index.html"
+  },
+  {
+   "id": "common-factor-post-1",
+   "title": "common factor",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-17T09:01",
+   "caption": "a mark exists only where two numbers share a factor. bigger means they agree more. the diagonal is the one place everything agrees with itself.",
+   "seed": null,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/common-factor-post-1.png",
+   "page": "pieces/common-factor-post-1/index.html"
+  },
+  {
    "id": "crack-fault-print-1",
    "title": "crack fault",
    "w": 1000,
