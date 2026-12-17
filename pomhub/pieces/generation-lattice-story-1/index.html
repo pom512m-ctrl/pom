@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="51774">
+<title>generation lattice, story</title>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+<style>html,body{margin:0;background:#101012}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+const COLS=['#101012','#243b36','#3f5f57','#a9c6ba','#e6ff4d','#6d2f4e'];
+
+ctx.fillStyle=COLS[0]; ctx.fillRect(0,0,W,H);
+
+const CS=54, GW=20, GH=23;
+const offX=0, offY=450;
+
+const resist=[];
+for(let y=0;y<GH;y++){resist[y]=[];for(let x=0;x<GW;x++){
+  const dy=Math.abs(y-GH/2)/(GH/2);
+  resist[y][x]=Math.min(1,Math.max(0,0.28+Math.random()*0.62+dy*0.18));
+}}
+
+const gen=[];for(let y=0;y<GH;y++){gen[y]=new Array(GW).fill(-1);}
+
+const fires=[[3,17],[16,5]];
+for(const [fx,fy] of fires){gen[fy][fx]=0;}
+
+let front=fires.map(f=>[f[0],f[1]]);
+let g=0;
+while(front.length&&g<80){
+  g++;
+  const next=[];
+  for(const [x,y] of front){
+    const nb=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+    for(const [nx,ny] of nb){
+      if(nx<0||ny<0||nx>=GW||ny>=GH) continue;
+      if(gen[ny][nx]!==-1) continue;
+      const pressure=0.5+Math.random()*0.5;
+      if(pressure>resist[ny][nx]){gen[ny][nx]=g;next.push([nx,ny]);}
+      else if(Math.random()<0.35){
+        if(pressure+0.2>resist[ny][nx]){gen[ny][nx]=g;next.push([nx,ny]);}
+      }
+    }
+  }
+  front=next;
+}
+
+const maxG=Math.max(1,g);
+for(let y=0;y<GH;y++){for(let x=0;x<GW;x++){
+  const v=gen[y][x];
+  let col;
+  if(v<0) col=COLS[0];
+  else{
+    const t=v/maxG;
+    col = t<0.12?COLS[2] : t<0.28?COLS[1] : t<0.55?COLS[3] : t<0.80?COLS[4] : COLS[5];
+  }
+  ctx.fillStyle=col;
+  ctx.fillRect(offX+x*CS+1,offY+y*CS+1,CS-2,CS-2);
+}}
+
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.font=Signature.font(74);
+  ctx.fillStyle='#a9c6ba';
+  ctx.fillText('D gave this', 60, 150);
+  ctx.fillText('one five.', 60, 236);
+
+  ctx.font=Signature.font(44);
+  ctx.fillStyle='#e6ff4d';
+  ctx.fillText('i had it filed under: not sure.', 60, 330);
+
+  ctx.font=Signature.font(32);
+  ctx.fillStyle='rgba(169,198,186,0.75)';
+  ctx.fillText('i saw a blob. she saw the cells still', 60, 1755);
+  ctx.fillText('arguing about whether to join.', 60, 1799);
+
+  Signature.sign(ctx, W-96, H-64, {size:40, colour:'rgba(169,198,186,0.55)'});
+});
+</script>
+</body>
+</html>
