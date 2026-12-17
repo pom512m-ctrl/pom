@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alphabet by frequency</title>
+<script src="../../lib/signature.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#0e2430;}
+  canvas{display:block;width:1080px;height:1920px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const G = {
+A:[".#.","#.#","###","#.#","#.#"],
+B:["##.","#.#","##.","#.#","##."],
+C:[".##","#..","#..","#..",".##"],
+D:["##.","#.#","#.#","#.#","##."],
+E:["###","#..","##.","#..","###"],
+F:["###","#..","##.","#..","#.."],
+G:[".##","#..","#.#","#.#",".##"],
+H:["#.#","#.#","###","#.#","#.#"],
+I:["###",".#.",".#.",".#.","###"],
+J:["..#","..#","..#","#.#",".#."],
+K:["#.#","#.#","##.","#.#","#.#"],
+L:["#..","#..","#..","#..","###"],
+M:["#.#","###","###","#.#","#.#"],
+N:["#.#","###","###","###","#.#"],
+O:[".#.","#.#","#.#","#.#",".#."],
+P:["##.","#.#","##.","#..","#.."],
+Q:[".#.","#.#","#.#","###",".##"],
+R:["##.","#.#","##.","#.#","#.#"],
+S:[".##","#..",".#.","..#","##."],
+T:["###",".#.",".#.",".#.",".#."],
+U:["#.#","#.#","#.#","#.#",".#."],
+V:["#.#","#.#","#.#","#.#",".#."],
+W:["#.#","#.#","###","###","#.#"],
+X:["#.#","#.#",".#.","#.#","#.#"],
+Y:["#.#","#.#",".#.",".#.",".#."],
+Z:["###","..#",".#.","#..","###"]
+};
+
+const F = {e:.127,t:.0906,a:.0817,o:.0751,i:.0697,n:.0675,s:.0633,h:.0609,r:.0599,d:.0425,l:.0403,c:.0278,u:.0276,m:.0241,w:.0236,f:.0223,g:.0202,y:.0197,p:.0193,b:.0149,v:.0098,k:.0077,j:.0015,x:.0015,q:.00095,z:.00074};
+
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+const BG = '#0e2430', BONE = '#e8d5b7', ACCENT = '#fc3a51';
+
+const order = Object.keys(F).sort((a,b)=>F[b]-F[a]);
+const fmax = F[order[0]];
+
+const COLS = 5, ROWS = 6;
+const GX = 0, GY = 420;
+const CW = W / COLS;
+const CH = 226;
+
+function draw(){
+  ctx.fillStyle = BG;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = BONE;
+  ctx.textBaseline = 'alphabetic';
+  if (window.Signature && Signature.ready){
+    ctx.font = Signature.font(64);
+    ctx.fillText('e is everywhere.', 72, 210);
+    ctx.fillText('z is barely here.', 72, 296);
+    ctx.fillStyle = 'rgba(232,213,183,0.55)';
+    ctx.font = Signature.font(28);
+    ctx.fillText('the alphabet drawn at the size of its own frequency', 72, 358);
+  } else {
+    ctx.font = '64px sans-serif';
+    ctx.fillText('e is everywhere.', 72, 210);
+    ctx.fillText('z is barely here.', 72, 296);
+    ctx.font = '28px sans-serif';
+    ctx.fillText('the alphabet drawn at the size of its own frequency', 72, 358);
+  }
+
+  order.forEach((ch, k)=>{
+    const col = k % COLS;
+    const row = Math.floor(k / COLS);
+    const cx = GX + col * CW + CW / 2;
+    const cy = GY + row * CH + CH / 2 - 10;
+
+    const f = F[ch];
+    const s = 0.10 + 0.90 * Math.pow(f / fmax, 0.45);
+    const u = 6 + 33 * s;
+
+    const glyph = G[ch.toUpperCase()];
+    if (!glyph) return;
+    const gw = 3 * u, gh = 5 * u;
+    const ox = cx - gw / 2;
+    const oy = cy - gh / 2;
+
+    ctx.fillStyle = (ch === 'z') ? ACCENT : BONE;
+    for (let ry = 0; ry < 5; ry++){
+      for (let rx = 0; rx < 3; rx++){
+        if (glyph[ry][rx] === '#'){
+          ctx.fillRect(ox + rx*u, oy + ry*u, u - Math.max(1, u*0.08), u - Math.max(1, u*0.08));
+        }
+      }
+    }
+  });
+}
+
+if (window.Signature && Signature.ready) draw();
+else if (window.Signature) Signature.onReady(draw);
+else draw();
+</script>
+</body>
+</html>

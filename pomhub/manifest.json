@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "stroke-alphabet-story-1",
+   "title": "stroke alphabet",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-17T08:01",
+   "caption": "",
+   "seed": null,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/stroke-alphabet-story-1.png",
+   "page": "pieces/stroke-alphabet-story-1/index.html"
+  },
+  {
    "id": "dialect-fall-story-4",
    "title": "dialect fall",
    "w": 1080,
