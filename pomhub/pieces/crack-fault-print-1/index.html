@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="4410">
+<title>crack-fault-print-1</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script src="../../lib/seed.js"></script>
+</head><body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W = 1000, H = 1400;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const rnd = Math.random;
+
+const GROUND = '#e3e1b1';
+const LEFT   = '#3b5274';
+const RIGHT  = '#9c667d';
+const SEAM   = '#2f2d28';
+
+const STEP = 8, baseX = W * 0.53, pts = [];
+for (let y = -60; y <= H + 60; y += STEP) {
+  pts.push({ x: baseX + 26 * Math.sin(y * 0.0024 + 1.1) + 4.5 * Math.sin(y * 0.011 + 2.2), y });
+}
+function at(y) { const i = Math.max(0, Math.min(pts.length - 2, Math.floor((y + 60) / STEP))); const a = pts[i], b = pts[i + 1]; const t = (y - a.y) / (b.y - a.y || 1); return { x: a.x + (b.x - a.x) * t, ang: Math.atan2(b.y - a.y, b.x - a.x) }; }
+const fX = y => at(y).x, fA = y => at(y).ang;
+
+ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
+
+function slip(y) {
+  const k = Math.max(0, (y - 100) / (H - 180));
+  const raw = k * 3.8;
+  return (Math.floor(raw) + Math.pow(raw - Math.floor(raw), 2.6)) * 30;
+}
+
+const sx = 25, sy = 22, DRAG = 90;
+for (let gy = 0; gy * sy < H + 24; gy++) {
+  const baseY = 12 + gy * sy;
+  for (let gx = 0; gx * sx < W + 24; gx++) {
+    const x0 = 14 + gx * sx + (rnd() - 0.5) * 5;
+    const y0 = baseY + (rnd() - 0.5) * 5;
+    if (x0 > W + 20 || x0 < -20) continue;
+
+    const fx = fX(y0), ta = fA(y0), side = x0 > fx ? 1 : -1, d = Math.abs(x0 - fx);
+    const s = Math.exp(-d / DRAG);
+    const sl = slip(y0) * 0.5;
+    let x1 = x0 + Math.cos(ta) * sl * side;
+    let y1 = y0 + Math.sin(ta) * sl * side;
+    const sh = 14 * s * side;
+    x1 += Math.cos(ta) * sh; y1 += Math.sin(ta) * sh;
+
+    // the trace rotates only a narrow band of ticks; nothing else leaves the grid
+    const rot = (rnd() - 0.5) * 0.10 + side * s * s * (ta + (side > 0 ? 0 : Math.PI));
+    const len = 11 + rnd() * 4 + 3 * s;
+    const ca = Math.cos(rot), sa = Math.sin(rot);
+
+    ctx.strokeStyle = side > 0 ? RIGHT : LEFT;
+    ctx.globalAlpha = 0.8 + 0.2 * rnd();
+    ctx.lineWidth = 1.25 + 0.7 * s;
+    ctx.beginPath();
+    ctx.moveTo(x1 - ca * len / 2, y1 - sa * len / 2);
+    ctx.lineTo(x1 + ca * len / 2, y1 + sa * len / 2);
+    ctx.stroke();
+  }
+}
+
+// the seam: one dark hairline, one whisper of shadow, no double-drawn wobble
+ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+ctx.strokeStyle = SEAM; ctx.globalAlpha = 0.30; ctx.lineWidth = 4.5;
+ctx.beginPath(); ctx.moveTo(pts[0].x + 1.5, pts[0].y);
+for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + 1.5, pts[i].y);
+ctx.stroke();
+ctx.strokeStyle = SEAM; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+ctx.stroke();
+
+ctx.globalAlpha = 0.4; ctx.lineWidth = 1.0; ctx.strokeStyle = SEAM;
+for (let b = 0; b < 3; b++) {
+  const by = 260 + rnd() * (H - 520);
+  const bx = fX(by);
+  const ang = (rnd() < 0.5 ? -1 : 1) * (1.0 + rnd() * 0.6);
+  const l = 30 + rnd() * 70;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.quadraticCurveTo(bx + Math.cos(ang) * l * 0.55 + (rnd() - 0.5) * 12, by + Math.sin(ang) * l * 0.55,
+                       bx + Math.cos(ang) * l, by + Math.sin(ang) * l);
+  ctx.stroke();
+}
+</script>
+</body></html>
