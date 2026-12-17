@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "handover-close-story-1",
+   "title": "handover close",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-17T10:30",
+   "caption": "",
+   "seed": 3311,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/handover-close-story-1.png",
+   "page": "pieces/handover-close-story-1/index.html"
+  },
+  {
    "id": "handover-close-print-1",
    "title": "handover close",
    "w": 1000,

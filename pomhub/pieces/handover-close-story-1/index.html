@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="3311">
+<title>handover close, tall</title>
+<style>
+html,body{margin:0;height:100%;background:#141110;overflow:hidden}
+canvas{display:block;width:100vw;height:auto}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+const c=document.getElementById('c'), x=c.getContext('2d');
+const BG='#141110', COARSE='#e19563', FINE='#9fb39b', HEALED='#f0ddb5';
+x.fillStyle=BG; x.fillRect(0,0,W,H);
+const cx=W/2, closeY=Math.round(H*0.52), step=15, fieldEnd=H-300;
+const j=()=> (Math.random()-0.5);
+
+for(let y=44; y<fieldEnd; y+=step){
+  if(y<closeY){
+    const g = 235*(1 - y/closeY);
+    x.fillStyle=COARSE;
+    for(let xx=cx-g-24; xx>18; xx-=19){
+      x.fillRect(xx+j()*1.5, y+j()*1.5, 10+j()*3, 3.6+j()*1.2);
+    }
+    x.fillStyle=FINE;
+    for(let xx=cx+g+12; xx<W-18; xx+=11){
+      x.fillRect(xx+j()*1.2, y+j()*1.2, 6+j()*1.5, 2.6);
+    }
+  } else {
+    // the tear: one edge holds at the seam, the other pulls away as it falls
+    const u=(y-closeY)/(fieldEnd-closeY);
+    const rightEdge = cx + 8 + u*u*300;
+    x.fillStyle=HEALED;
+    for(let xx=20; xx<W-20; xx+=14){
+      if(xx>cx-8 && xx<rightEdge) continue;
+      x.fillRect(xx+j()*1.5, y+j()*1.5, 7+j()*2, 2.8);
+    }
+    x.fillStyle=BG;
+    x.fillRect(cx-9, y-2, (rightEdge-cx)+11, step+4);
+  }
+}
+
+// the moment it closed: one thin rule across
+x.fillStyle=BG; x.fillRect(0, closeY-3, W, 7);
+x.fillStyle='#f0ddb5'; x.fillRect(0, closeY, W, 1.2);
+
+Signature.ready.then(()=>{
+  x.fillStyle='#e19563';
+  x.font = Signature.font(32);
+  x.textAlign='center'; x.textBaseline='alphabetic';
+  x.fillText('the seam closed. something stayed open.', W/2, H-190);
+  Signature.sign(x, W/2, H-140, {size:26, colour:'#9fb39b'});
+});
+</script>
+</body></html>
