@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7714">
+<title>single cut</title>
+<style>
+html,body{margin:0;background:#21000f;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920,FIELD_H=1800;
+const bg='#21000f', bone='#c5b89f', cream='#feffd4', wine='#9e2d4a';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+const r=Math.random;
+const ph=[r()*6.283,r()*6.283,r()*6.283];
+
+// density: two soft blobs of mass, one wide empty band
+function dens(x,y){
+  const u=x/W, v=y/H;
+  let d=0.5+0.30*Math.sin(u*5.3+ph[0])+0.26*Math.cos(v*3.7+ph[1])+0.14*Math.sin((u*2.1-v*1.4)*7.3+ph[2]);
+  return Math.max(0,Math.min(1,d));
+}
+// the cut wanders, it does not sit on a horizon
+const cutY = x => 900 + 70*Math.sin(x/W*4.1+ph[0]) + 40*Math.sin(x/W*9.7+ph[2]);
+
+const STEP=18;
+const cols=[];
+for(let x=-STEP;x<=W+STEP;x+=STEP){
+  let s=0,n=0;
+  for(let y=cutY(x)-150;y<=cutY(x)+150;y+=STEP){ s+=dens(x,y); n++; }
+  cols.push(s/n);
+}
+const gap=[];
+for(let i=0;i<cols.length;i++){
+  let s=0,n=0;
+  for(let k=-4;k<=4;k++){ const j=i+k; if(j>=0&&j<cols.length){ s+=cols[j]; n++; } }
+  gap.push(26+250*(1-s/n));
+}
+const gapAt=x=>gap[Math.max(0,Math.min(cols.length-1,Math.round((x+STEP)/STEP)))];
+
+// the field, torn at the cut
+for(let y=-STEP;y<FIELD_H+STEP;y+=STEP){
+  for(let x=-STEP;x<W+STEP;x+=STEP){
+    const jx=x+(r()-0.5)*9, jy=y+(r()-0.5)*9;
+    const d=dens(jx,jy);
+    if(r()>0.10+d*0.90) continue;
+    const s=jy-cutY(jx), g=gapAt(jx), edge=Math.abs(s)-g/2;
+    if(edge<0) continue;
+    let col=bone, a=0.14+d*0.62, sz=3;
+    if(d>0.80){ col=cream; sz=4; a=0.9; }
+    if(edge<30){ col=wine; a=0.95; sz=3; }
+    ctx.globalAlpha=a; ctx.fillStyle=col;
+    ctx.fillRect(jx-sz/2, jy-sz/2, sz, sz);
+  }
+}
+ctx.globalAlpha=1;
+
+// the tear edges: broken, not a ruled line
+ctx.strokeStyle=wine; ctx.lineWidth=2;
+for(const side of [-1,1]){
+  ctx.globalAlpha=0.9;
+  ctx.beginPath();
+  let drawing=false;
+  for(let x=0;x<=W;x+=8){
+    if(r()<0.06){ drawing=false; continue; }
+    const y=cutY(x)+side*gapAt(x)/2;
+    if(!drawing){ ctx.moveTo(x,y); drawing=true; } else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+ctx.globalAlpha=1;
+
+// three measurements of the opening
+const marks=[150,540,930];
+ctx.strokeStyle=cream; ctx.lineWidth=1.6; ctx.globalAlpha=0.85;
+for(const mx of marks){
+  const cy=cutY(mx), g=gapAt(mx);
+  ctx.beginPath();
+  ctx.moveTo(mx, cy-g/2-6); ctx.lineTo(mx, cy+g/2+6);
+  ctx.moveTo(mx-16, cy-g/2-6); ctx.lineTo(mx+16, cy-g/2-6);
+  ctx.moveTo(mx-16, cy+g/2+6); ctx.lineTo(mx+16, cy+g/2+6);
+  ctx.stroke();
+}
+ctx.globalAlpha=1;
+
+Signature.ready.then(()=>{
+  ctx.font=Signature.font(46);
+  ctx.textAlign='left';
+  ctx.lineWidth=9; ctx.strokeStyle=bg; ctx.fillStyle=cream;
+  const lines=['the emptier the field,','the wider the cut opens.'];
+  lines.forEach((t,i)=>{
+    const y=1640+i*62;
+    ctx.strokeText(t,90,y); ctx.fillText(t,90,y);
+  });
+  Signature.sign(ctx, W-120, 1780, {size:46, colour:bone});
+});
+</script>
+</body>
+</html>
