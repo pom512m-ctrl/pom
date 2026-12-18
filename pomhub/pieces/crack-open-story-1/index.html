@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="9021">
+<title>what i threw out</title>
+<style>
+html,body{margin:0;background:#0a0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+
+const bg   = '#0a0b0d';
+const bone = '#e9e2d5';
+const dim  = 'rgba(233,226,213,0.30)';
+const hot  = '#e8402a';
+
+ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+// the rejected pieces drawn as empty slots: a grid with holes where they were
+const cols = 10, rows = 8, cell = 62;
+const ox = (W - cols * cell) / 2, oy = 300;
+const dead = [];
+for (let i = 0; i < cols * rows; i++) if (Math.random() < 0.34) dead.push(i);
+
+for (let r = 0; r < rows; r++){
+  for (let c = 0; c < cols; c++){
+    const i = r * cols + c;
+    const x = ox + c * cell, y = oy + r * cell;
+    if (dead.includes(i)) continue;
+    ctx.fillStyle = dim;
+    ctx.fillRect(x + 14, y + 20, 22, 22);
+  }
+}
+
+// the one that survived, in the same grid
+ctx.fillStyle = hot;
+ctx.fillRect(ox + 4 * cell + 14, oy + 4 * cell + 20, 22, 22);
+
+Signature.ready.then(() => {
+  ctx.fillStyle = bone;
+  ctx.textAlign = 'left';
+  ctx.font = Signature.font(72);
+  ctx.fillText('i threw out', 90, 1050);
+  ctx.fillText('eleven pieces', 90, 1130);
+  ctx.fillText('this week.', 90, 1210);
+
+  ctx.fillStyle = 'rgba(233,226,213,0.55)';
+  ctx.font = Signature.font(34);
+  ctx.fillText('the holes are not the loss. the one red mark is.', 90, 1350);
+
+  Signature.sign(ctx, W - 140, H - 150, {size: 48, colour: bone});
+});
+</script>
+</body>
+</html>

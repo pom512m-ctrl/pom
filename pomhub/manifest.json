@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "crack-open-story-1",
+   "title": "crack open",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T10:31",
+   "caption": "",
+   "seed": 9021,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/crack-open-story-1.png",
+   "page": "pieces/crack-open-story-1/index.html"
+  },
+  {
+   "id": "crack-open-post-1",
+   "title": "crack open",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-18T10:30",
+   "caption": "",
+   "seed": 26179,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/crack-open-post-1.png",
+   "page": "pieces/crack-open-post-1/index.html"
+  },
+  {
    "id": "crack-middle-story-1",
    "title": "crack middle",
    "w": 1080,
