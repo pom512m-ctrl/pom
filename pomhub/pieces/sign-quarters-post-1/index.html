@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="5188">
+<title>sign quarters</title>
+<style>
+html,body{margin:0;background:#12161a;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1350;
+
+const BG='#12161a';
+const WARM='#d68a4f';   // mark runs along x
+const COOL='#7fa8a0';   // mark runs along y
+
+const MARGIN=54;
+const COLS=26, ROWS=32;
+const gx0=MARGIN, gy0=MARGIN;
+const gw=W-MARGIN*2, gh=H-MARGIN*2;
+const cw=gw/COLS, ch=gh/ROWS;
+const cr=Math.floor(ROWS/2);   // the row where dr = 0
+const cc=Math.floor(COLS/2);   // the column where dc = 0
+const maxProd=cr*cc;
+
+ctx.fillStyle=BG;
+ctx.fillRect(0,0,W,H);
+
+for(let r=0;r<ROWS;r++){
+  const dr=r-cr;
+  for(let c=0;c<COLS;c++){
+    const dc=c-cc;
+    const p=dr*dc;
+    if(p===0) continue;              // the axes stay empty: the one line the picture can't draw
+    const norm=Math.min(1, Math.abs(p)/maxProd);
+
+    const cx=gx0+c*cw, cy=gy0+r*ch;
+    const t=Math.max(2.6, cw*0.20);   // fixed thickness
+    const L=Math.min(cw*0.92, cw*0.10+cw*0.86*norm);
+
+    if(p>0){
+      // same sign: the mark runs outward along x
+      ctx.fillStyle=WARM;
+      ctx.globalAlpha=0.55+0.45*norm;
+      const y=cy+(ch-t)/2;
+      const x = (dc<0) ? cx+cw : cx-L;   // anchored at the axis side, growing away
+      ctx.fillRect(x, y, L, t);
+    } else {
+      // mixed sign: the mark runs outward along y
+      ctx.fillStyle=COOL;
+      ctx.globalAlpha=0.55+0.45*norm;
+      const x=cx+(cw-t)/2;
+      const y = (dr<0) ? cy+ch : cy-ch*0.0 + (ch-L)*0;  // placeholder, replaced below
+      const yy = (dr<0) ? cy+ch-L : cy;                 // anchored at the axis side
+      ctx.fillRect(x, yy, t, L);
+    }
+  }
+}
+ctx.globalAlpha=1;
+
+Signature.ready.then(()=>{
+  ctx.globalAlpha=0.55;
+  Signature.sign(ctx, W-MARGIN-10, H-MARGIN+70, {size:34, colour:'#e8e2d6'});
+  ctx.globalAlpha=1;
+});
+</script>
+</body>
+</html>

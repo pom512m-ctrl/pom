@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "sign-quarters-post-1",
+   "title": "sign quarters",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-18T09:01",
+   "caption": "two numbers multiply and the sign decides which way the mark runs. the axes are the one line the picture can't draw.",
+   "seed": 5188,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/sign-quarters-post-1.png",
+   "page": "pieces/sign-quarters-post-1/index.html"
+  },
+  {
    "id": "handover-close-reel-2",
    "title": "handover close",
    "w": 1080,
