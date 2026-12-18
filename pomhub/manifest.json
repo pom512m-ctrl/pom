@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "crack-middle-story-1",
+   "title": "crack middle",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T10:00",
+   "caption": "",
+   "seed": 4417,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/crack-middle-story-1.png",
+   "page": "pieces/crack-middle-story-1/index.html"
+  },
+  {
    "id": "single-cut-story-1",
    "title": "single cut",
    "w": 1080,

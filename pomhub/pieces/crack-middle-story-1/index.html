@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4417">
+<title>crack from the middle</title>
+<style>
+html,body{margin:0;background:#0f0d17;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1920;
+const ground='#0f0d17', mark='#c8cfae', lip='#eb6077';
+ctx.fillStyle=ground; ctx.fillRect(0,0,W,H);
+
+// the fault: off-centre, wandering, sampled every 10 px
+const seam=[];
+let sx=W*0.46;
+for(let y=0;y<=H;y+=10){
+  sx += (Math.random()*2-1)*2.2 + (W*0.46-sx)*0.02;
+  const d = Math.abs(y-H*0.5)/(H*0.5);           // 0 at the middle, 1 at the ends
+  const open = Math.max(0, 1-d);
+  const gp = Math.pow(open,0.7);                    // opening lives only in the middle third
+  const drop = Math.pow(open,1.3);                  // right side sits lower, growing to the middle
+  seam.push({y, x:sx, g:gp*46, d:drop*22});
+}
+const at = y => seam[Math.max(0,Math.min(seam.length-1,Math.round(y/10)))];
+
+// ticks in rows; each row is displaced downward on the right of the fault
+const step=18;
+for(let ry=step*0.5; ry<H; ry+=step){
+  for(let x=step*0.5; x<W; x+=step){
+    const p=at(ry);
+    const right = x>p.x;
+    const py = ry + (right? p.d : 0);
+    const px = x + (right? p.g : -p.g);
+    const seedJ = (Math.random()-0.5)*1.4;
+    const h = 7+Math.random()*7;
+    const nearFault = Math.abs(x-p.x) < 22;
+    ctx.fillStyle = nearFault
+      ? 'rgba(235,96,119,'+(0.25+p.g/120).toFixed(3)+')'
+      : 'rgba(200,207,174,'+(0.20+Math.random()*0.34).toFixed(3)+')';
+    ctx.fillRect(px-1+seedJ, py-h*0.5, 2, h);
+  }
+}
+
+// the lips: two thin scratch lines that follow the seam, only where it's open
+ctx.lineCap='round';
+for(let y=0;y<H;y+=4){
+  const p=at(y);
+  if(p.g<4) continue;
+  const f=Math.min(1,p.g/40);
+  ctx.strokeStyle='rgba(235,96,119,'+(0.55+0.4*f).toFixed(3)+')';
+  ctx.lineWidth=1.3+f*1.6;
+  const jL=(Math.random()*2.4-1.2), jR=(Math.random()*2.4-1.2);
+  ctx.beginPath(); ctx.moveTo(p.x-p.g+jL, y); ctx.lineTo(p.x-p.g+jL+2, y+2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p.x+p.g+jR, y+p.d); ctx.lineTo(p.x+p.g+jR+2, y+p.d+2); ctx.stroke();
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-120, H-70, {size:44, colour:'rgba(200,207,174,0.5)'});
+});
+</script>
+</body>
+</html>
