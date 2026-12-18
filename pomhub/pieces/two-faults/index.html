@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="13428">
+<title>two faults</title>
+<style>
+html,body{margin:0;background:#0a0c0f;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1350;
+const bg='#0a0c0f';
+const bone=[233,226,212], warm=[210,72,50];
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const S1={base:302+Math.random()*24, amp:16+Math.random()*10, ph:Math.random()*6.28};
+const S2={base:742+Math.random()*24, amp:14+Math.random()*9, ph:Math.random()*6.28};
+const G1=13+Math.random()*6, G2=5+Math.random()*4;
+const SLIDE=10+Math.random()*4;
+const SQ=0.05+Math.random()*0.03;
+
+function sx(y,s){ return s.base + Math.sin(y*0.0031+s.ph)*s.amp + Math.sin(y*0.0093+s.ph*1.7)*s.amp*0.35; }
+function gap(y,G){ const t=Math.max(0,1-y/H); return 1.4 + G*Math.pow(t,1.4); }
+function vgrad(y){ return 0.20 + 0.80*Math.pow(Math.max(0,1-y/H),0.62); }
+function mix(a,b,t){ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')'; }
+
+const stepX=23, stepY=23;
+for(let y=-46; y<H+46; y+=stepY){
+  const x1=sx(y,S1), x2=sx(y,S2);
+  const g1=gap(y,G1), g2=gap(y,G2);
+  const vg=vgrad(y);
+  const cx=(x1+x2)/2;
+  for(let x=-46; x<W+46; x+=stepX){
+    let px=x, py=y, mid=false;
+    if(x<x1){
+      py = y - SLIDE*vg;
+    } else if(x>x2){
+      py = y + SLIDE*vg;
+    } else {
+      px = cx + (x-cx)*(1-SQ*vg);
+      py = y; mid=true;
+    }
+    if(Math.abs(px-x1)<g1*0.5 || Math.abs(px-x2)<g2*0.5) continue;
+    const prox=Math.max(Math.exp(-Math.pow((px-x1)/60,2)),Math.exp(-Math.pow((px-x2)/60,2)));
+    const strain=Math.min(1, vg*(0.42+0.58*prox));
+    // the squeezed plate keeps its ink: same budget, less room, so the mark is compressed not erased
+    const len=(3+strain*19)*(mid?0.62:1);
+    ctx.fillStyle=mix(bone,warm,Math.pow(strain,2.4));
+    ctx.globalAlpha=(0.20+0.72*Math.pow(strain,1.3))*(mid?0.72:1);
+    ctx.fillRect(px-len*0.5, py, len, 1.9);
+  }
+}
+ctx.globalAlpha=1;
+</script>
+</body>
+</html>
