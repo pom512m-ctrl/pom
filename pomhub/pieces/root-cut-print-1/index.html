@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7171">
+<title>root cut</title>
+<style>
+html,body{margin:0;background:#0b0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const bone='#fbfee5', red='#c91842', darkred='#98173d', ink='#25232d', brass='#c9a227';
+const shellcol=[bone, brass, red, darkred];
+ctx.fillStyle=ink; ctx.fillRect(0,0,W,H);
+const cols=10, rows=14, tw=W/cols, th=H/rows, R2=Math.SQRT2;
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const x=c*tw, y=r*th, i=r*cols+c;
+    const root=Math.floor(Math.sqrt(i));
+    const isSquare = i>0 && Math.abs(Math.sqrt(i)-Math.round(Math.sqrt(i)))<0.001;
+    const lean = (root%2===0)?1:-1;
+    const dy=th/R2;
+    const seam = isSquare? (1-lean) : lean;
+    ctx.fillStyle=bone; ctx.fillRect(x,y,tw,th);
+    ctx.fillStyle=shellcol[root%shellcol.length];
+    ctx.beginPath();
+    if(seam>0){ ctx.moveTo(x,y+dy); ctx.lineTo(x+tw,y+th); ctx.lineTo(x+tw,y); }
+    else{ ctx.moveTo(x,y+dy); ctx.lineTo(x,y+th); ctx.lineTo(x+tw,y+th); }
+    ctx.closePath(); ctx.fill();
+    if(isSquare){
+      // the perfect square is counted: one black tally, wide as its own root
+      const n=Math.round(Math.sqrt(i));
+      const bw=tw*0.30, bh=th*0.055, gap=tw*0.035;
+      ctx.fillStyle=ink;
+      for(let k=0;k<n && k<4;k++) ctx.fillRect(x+tw*0.10+k*(gap), y+th*0.12, gap*0.9, bh);
+    }
+    ctx.strokeStyle='rgba(37,35,45,0.28)'; ctx.lineWidth=1;
+    ctx.strokeRect(x+0.5,y+0.5,tw-1,th-1);
+  }
+}
+ctx.strokeStyle=bone; ctx.lineWidth=8; ctx.strokeRect(4,4,W-8,H-8);
+</script>
+</body>
+</html>

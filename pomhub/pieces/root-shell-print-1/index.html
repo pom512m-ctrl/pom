@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7171">
+<title>root shell</title>
+<style>
+html,body{margin:0;background:#0b0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const bone='#fbfee5', red='#c91842', darkred='#98173d', ink='#25232d', brass='#c9a227';
+ctx.fillStyle=ink; ctx.fillRect(0,0,W,H);
+// count out from the centre: i grows, sqrt(i) is how many shells out you are.
+// the same square grid, but the colour is the shell, so rings appear
+const tw=50, th=50;
+const cols=Math.ceil(W/tw), rows=Math.ceil(H/th);
+const cx=cols/2, cy=rows/2;
+const shellcol=['#fbfee5','#c9a227','#c91842','#98173d'];
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const x=c*tw, y=r*th;
+    const d=Math.floor(Math.hypot(c+0.5-cx, r+0.5-cy));
+    ctx.fillStyle=shellcol[d%shellcol.length];
+    ctx.fillRect(x,y,tw,th);
+    // the notch: on squares of d, a cut wedge inside the cell
+    const dsq=[[0,1],[1,1],[2,2],[3,3],[4,4]];
+    ctx.strokeStyle='rgba(37,35,45,0.22)'; ctx.lineWidth=1;
+    ctx.strokeRect(x+0.5,y+0.5,tw-1,th-1);
+  }
+}
+// the shells that are perfect squares get one radial cut, longer the further out
+for(let k=1;k<=14;k++){
+  const kk=k*k;
+  const rad=(kk)*th;
+  if(rad>W) break;
+  ctx.strokeStyle=bone; ctx.lineWidth= (k%3===0)?5:2;
+  ctx.beginPath(); ctx.arc(W/2,H/2,rad+th*0.5,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle=ink; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(W/2,H/2,rad+th*0.5-3,0,Math.PI*2); ctx.stroke();
+}
+ctx.strokeStyle=bone; ctx.lineWidth=8; ctx.strokeRect(4,4,W-8,H-8);
+</script>
+</body>
+</html>

@@ -2,6 +2,45 @@
  "v": 1,
  "pieces": [
   {
+   "id": "root-shell-print-1",
+   "title": "root shell",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-18T11:31",
+   "caption": "",
+   "seed": 7171,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/root-shell-print-1.png",
+   "page": "pieces/root-shell-print-1/index.html"
+  },
+  {
+   "id": "root-gap-print-1",
+   "title": "root gap",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-18T11:31",
+   "caption": "",
+   "seed": 7171,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/root-gap-print-1.png",
+   "page": "pieces/root-gap-print-1/index.html"
+  },
+  {
+   "id": "root-cut-print-1",
+   "title": "root cut",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-18T11:30",
+   "caption": "",
+   "seed": 7171,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/root-cut-print-1.png",
+   "page": "pieces/root-cut-print-1/index.html"
+  },
+  {
    "id": "sign-lean-story-1",
    "title": "sign lean",
    "w": 1080,

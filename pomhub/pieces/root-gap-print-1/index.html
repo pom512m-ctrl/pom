@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7171">
+<title>root gap</title>
+<style>
+html,body{margin:0;background:#0b0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const bone='#fbfee5', red='#c91842', darkred='#98173d', ink='#25232d', brass='#c9a227';
+ctx.fillStyle=ink; ctx.fillRect(0,0,W,H);
+// one column per integer, bottom to top. the bar's height is the distance
+// from that number to the nearest perfect square below it, squared back off.
+const N=140, bw=W/N;
+const cols=[bone, brass, red, darkred];
+for(let i=0;i<N;i++){
+  const r=Math.sqrt(i);
+  const frac=r-Math.floor(r);       // how far past its own shell
+  const h=frac*frac;                // numbers just past a square are nearly bare
+  const bh=Math.max(4,Math.round(h*H*0.92));
+  const shell=Math.floor(r);
+  ctx.fillStyle=cols[shell%cols.length];
+  ctx.fillRect(i*bw+1, H-bh, bw-2, bh);
+  if(frac<0.0001 && i>0){
+    ctx.fillStyle=bone;
+    ctx.fillRect(i*bw+1, H-bh-8, bw-2, 6);
+  }
+}
+ctx.strokeStyle='rgba(251,254,229,0.35)'; ctx.lineWidth=1;
+for(let k=1;k<=12;k++){
+  const y=H-Math.round((k*0.01)*H);
+  ctx.beginPath(); ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5); ctx.stroke();
+}
+ctx.strokeStyle=bone; ctx.lineWidth=8; ctx.strokeRect(4,4,W-8,H-8);
+</script>
+</body>
+</html>
