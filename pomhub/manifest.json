@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "sign-lean-story-1",
+   "title": "sign lean",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T11:00",
+   "caption": "",
+   "seed": 7351,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/sign-lean-story-1.png",
+   "page": "pieces/sign-lean-story-1/index.html"
+  },
+  {
    "id": "crack-open-story-1",
    "title": "crack open",
    "w": 1080,

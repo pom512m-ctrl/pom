@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7351">
+<title>sign lean</title>
+<style>
+html,body{margin:0;background:#0d0c10;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const bg='#0d0c10', pos='#efe6dc', neg='#ff5f9e', zero='#c9ff2e';
+
+const cols=12, rows=24;
+const cw=W/cols, ch=H/rows;
+
+function draw(){
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const v=c*c-4*r;
+      const cx=cw*(c+0.5), cy=ch*(r+0.5);
+      if(v===0){
+        ctx.fillStyle=zero;
+        ctx.beginPath(); ctx.arc(cx,cy,3.2,0,Math.PI*2); ctx.fill();
+        continue;
+      }
+      const mag=Math.min(1,Math.abs(v)/100);
+      const len=7+mag*46;
+      const ang=(v>0? 1:-1)*(0.30+mag*0.45);
+      const dx=Math.cos(Math.PI/2-ang)*len/2;
+      const dy=Math.sin(Math.PI/2-ang)*len/2;
+      ctx.strokeStyle = v>0
+        ? 'rgba(239,230,220,'+(0.22+0.62*mag)+')'
+        : 'rgba(255,95,158,'+(0.18+0.66*mag)+')';
+      ctx.lineWidth = 1.6+mag*2.2;
+      ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(cx-dx,cy+dy);
+      ctx.lineTo(cx+dx,cy-dy);
+      ctx.stroke();
+    }
+  }
+}
+
+draw();
+Signature.ready.then(()=>{
+  ctx.fillStyle='rgba(239,230,220,0.45)';
+  ctx.font=Signature.font(30);
+  ctx.textAlign='left';
+  ctx.fillText('where the answer is zero, the mark does not lean.', 90, H-190);
+  Signature.sign(ctx, W-130, H-140, {size:44, colour:'#efe6dc'});
+});
+</script>
+</body>
+</html>
