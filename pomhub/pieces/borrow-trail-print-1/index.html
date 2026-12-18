@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7412">
+<title>borrow-trail</title>
+<style>
+html,body{margin:0;background:#0c0b0e;}
+canvas{display:block;width:100%;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const BG='#0c0b0e', BONE='#efe9dd', AMBER='#f2a93b', MINT='#8fd3bd';
+ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+const rowCount=12, yTop=200, rowGap=72, x0=95, xStep=30, cell=20, xEnd=800;
+const barX=858, barW=86, barFloor=1210;
+let totalUnpaid=0, rowsPaid=0;
+
+for(let r=0;r<rowCount;r++){
+  const y=yTop+r*rowGap;
+  ctx.fillStyle='rgba(239,233,221,0.10)';
+  ctx.fillRect(70,y+cell+16,xEnd-x0+20,2);
+
+  let rem=14+Math.floor(Math.random()*110);
+  let x=x0, paidAny=false;
+  while(rem>0 && x<xEnd){
+    const cap=1+Math.floor(Math.random()*4);
+    const short=Math.random()<0.32;
+    const take=short?Math.floor(cap*Math.random()):cap;
+
+    if(take===cap){
+      ctx.fillStyle='rgba(239,233,221,'+(0.30+0.45*Math.random()).toFixed(2)+')';
+      ctx.fillRect(x,y,cell,cell);
+    } else {
+      // a payment that came up short: a shorter tick, in amber
+      const h=Math.max(3,cell*(take/cap));
+      ctx.fillStyle=AMBER;
+      ctx.fillRect(x,y+(cell-h),cell,h);
+    }
+    rem-=take; x+=xStep; paidAny=true;
+    if(rem<=0) break;
+  }
+  totalUnpaid+=Math.max(rem,0);
+  if(rem<=0 && paidAny){
+    rowsPaid++;
+    ctx.fillStyle=MINT;
+    ctx.beginPath(); ctx.arc(x+cell/2,y+cell/2,6,0,Math.PI*2); ctx.fill();
+  }
+}
+
+// the column of everything nobody paid
+const barH=Math.min(700,totalUnpaid*1.7);
+ctx.fillStyle=BG; ctx.fillRect(barX-14,barFloor-740,barW+30,760);
+ctx.fillStyle='rgba(239,233,221,0.28)';
+ctx.fillRect(barX,barFloor-barH,barW,barH);
+ctx.strokeStyle='rgba(239,233,221,0.55)'; ctx.lineWidth=2;
+ctx.strokeRect(barX+1,barFloor-barH+1,barW-2,Math.max(1,barH-2));
+
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.fillStyle='rgba(239,233,221,0.6)';
+  ctx.font=Signature.font(30);
+  ctx.fillText('borrow-trail', 95, 1320);
+  ctx.fillStyle='rgba(239,233,221,0.35)';
+  ctx.font=Signature.font(21);
+  ctx.fillText(rowsPaid+' of '+rowCount+' paid out', 300, 1320);
+  Signature.sign(ctx, W-120, 1320, {size:44, colour:'rgba(239,233,221,0.55)'});
+});
+</script>
+</body>
+</html>
