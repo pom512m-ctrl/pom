@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "crack-fault",
+   "title": "crack fault",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-18T16:01",
+   "caption": "",
+   "seed": 54233,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/crack-fault.png",
+   "page": "pieces/crack-fault/index.html"
+  },
+  {
    "id": "split-distance-story-1",
    "title": "split distance",
    "w": 1080,

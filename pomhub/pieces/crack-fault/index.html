@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="54233">
+<title>crack fault</title>
+<style>
+html,body{margin:0;background:#091c1a;}
+canvas{display:block;width:100vw;height:auto;max-width:1080px;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1350;
+const BG='#091c1a', BONE='#f0debb', GREEN='#59a87d', PLUM='#541734';
+
+ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+// strain is never zero: baseline 0.18 everywhere, rising to 1 at the top.
+// the seam is always open a little, widens upward, leaves the frame.
+const cxBase=W*0.46;
+const dxMax=W*0.11, dyMax=-H*0.045;
+const colStep=24, rowStep=19;
+const baseline=0.18;
+
+function strain(y){
+  const t=Math.min(1,Math.max(0,1-y/H));
+  return baseline + (1-baseline)*Math.pow(t,1.5);
+}
+
+const rows=Math.ceil(H/rowStep)+2;
+const seamJit=[];
+for(let i=0;i<rows;i++) seamJit.push((Math.random()-0.5)*colStep*2.2);
+
+let row=0;
+for(let y=rowStep*0.5; y<H+rowStep; y+=rowStep, row++){
+  const s=strain(y);
+  const cx=cxBase + seamJit[row%rows]*(0.6+s);
+  const dy=dyMax*s;
+  const fade = s > 0.7 ? (s-0.7)/0.3 : 0;
+  for(let x0=colStep*0.5; x0<W; x0+=colStep){
+    const right = x0>cx;
+    const x = right ? x0 + dxMax*s : x0;
+    const yy = right ? y + dy : y;
+    if(x>W+8 || yy<-8) continue;
+    if(right && Math.random() < fade*0.6) continue;
+    const h=(8+20*s)*(0.65+Math.random()*0.7);
+    const r=Math.random();
+    let colour, alpha;
+    if(right){
+      colour = r<0.04 ? BONE : GREEN;
+      alpha = 0.3+Math.random()*0.4+0.25*s;
+    } else {
+      colour = r<0.02 ? PLUM : (r<0.05 ? GREEN : BONE);
+      alpha = 0.28+Math.random()*0.5+0.2*s;
+    }
+    ctx.globalAlpha=Math.min(0.96,alpha);
+    ctx.strokeStyle=colour;
+    const nearSeam = Math.abs(x0-cx) < colStep*2.2;
+    ctx.lineWidth = nearSeam && s>0.4 ? 2.1 : (s>0.45 ? 1.3 : 0.9);
+    const lean = right ? s * (nearSeam?8:-2.5) : s * (nearSeam?-7:2);
+    ctx.beginPath();
+    ctx.moveTo(x, yy-h/2);
+    ctx.lineTo(x+lean, yy+h/2);
+    ctx.stroke();
+  }
+}
+ctx.globalAlpha=1;
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-60, H-42, {size:28, colour:BONE});
+});
+</script>
+</body>
+</html>
