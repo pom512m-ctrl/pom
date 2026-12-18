@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "low-fault",
+   "title": "low fault",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-18T16:23",
+   "caption": "",
+   "seed": 60817,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/low-fault.png",
+   "page": "pieces/low-fault/index.html"
+  },
+  {
    "id": "crack-fault",
    "title": "crack fault",
    "w": 1080,

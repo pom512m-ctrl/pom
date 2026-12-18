@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="60817">
+<title>low fault</title>
+<style>
+html,body{margin:0;background:#0c0d10;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+// low fault: one dense lattice, two plates. the right plate slides.
+// the seam is not drawn: it's the width they could not agree on,
+// opening at the top edge where the strain peaks, ragged all the way down.
+
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1350;
+const bg='#0c0d10';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const peakY = 0.18*H;
+const MAXSHIFT = W*0.13;
+
+// strain: peaks high, exits the top, dies slowly downward
+function strain(y){
+  const up   = 0.80 + 0.20*Math.max(0, 1 - (peakY-y)/(peakY+40));
+  const down = Math.pow(Math.max(0, 1 - (y-peakY)/(0.78*H)), 1.5);
+  return y < peakY ? Math.max(0.85, up) : down;
+}
+
+const seamBase = y => W*(0.5 + 0.014*Math.sin(y*0.0031+1.1) + 0.008*Math.sin(y*0.0129+0.4));
+
+const STEP = 9;
+const LEFT = '132,150,176';
+const RIGHT = '218,145,86';
+
+for(let y=STEP/2; y<H; y+=STEP){
+  const s = strain(y);
+  const slide = s*MAXSHIFT;
+  const dyR = s*MAXSHIFT*0.34;
+  // ragged gap: wide at the top, narrow below, jitter every row
+  const jitter = (Math.random()-0.5)*s*14;
+  const gap = 2 + s*MAXSHIFT*0.55 + jitter;
+  const sx = seamBase(y);
+  const leftEdge = sx - gap/2;
+  const rightEdge = sx + gap/2 + slide;
+
+  for(let x=STEP/2; x<W; x+=STEP){
+    const r = Math.random();
+    if(r > 0.955) continue;   // wear
+
+    if(x < leftEdge){
+      const d = (leftEdge - x)/W;
+      const press = 1 - Math.min(1,(leftEdge - x)/26);
+      const size = 2.0 + 3.4*d + press*2.6 + r*1.2;
+      const a = Math.min(0.96, 0.42 + 0.34*(1-d) + press*0.22);
+      ctx.fillStyle = `rgba(${LEFT},${a.toFixed(3)})`;
+      ctx.fillRect(x - size/2, y - size/2, size, size);
+    } else if(x > rightEdge){
+      const d = (x - rightEdge)/W;
+      const press = 1 - Math.min(1,(x - rightEdge)/26);
+      const size = 2.0 + 3.4*d + press*2.6 + r*1.2;
+      const a = Math.min(0.96, 0.42 + 0.34*(1-d) + press*0.22);
+      ctx.fillStyle = `rgba(${RIGHT},${a.toFixed(3)})`;
+      ctx.fillRect(x - size/2, y + dyR - size/2, size, size);
+    }
+    // between the plates: the field gave up. nothing.
+  }
+}
+</script>
+</body>
+</html>
