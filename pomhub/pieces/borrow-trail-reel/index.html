@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="6047">
+<title>borrow-trail</title>
+<style>
+html,body{margin:0;background:#0d1014;overflow:hidden;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var W=1080, H=1920;
+var BG='#0d1014', BAR='#43566e', CELL='rgba(170,190,210,0.22)';
+var AMBER='#ffb14e', MINT='#5fe8c8', INK='#e9dfd0';
+var COLS=7, ROWS=8, CW=118, CH=116, GX=14, GY=28, LEFT=70, TOP=410;
+var TICKW=11, TICKH=15;
+
+var init=[];
+for(var r=0;r<ROWS;r++){
+  var row=[];
+  for(var c=0;c<COLS;c++) row.push(Math.random()<0.55?0:1+Math.floor(Math.random()*9));
+  init.push(row);
+}
+
+// a debt of one runs left through the zeros until it finds a digit that can pay.
+var events=[];
+var tacc=0.25;
+(function(){
+  var d=init.map(function(rr){return rr.slice();});
+  for(var r=0;r<ROWS;r++){
+    var ops=1+(Math.random()<0.45?1:0);
+    for(var k=0;k<ops;k++){
+      var col=COLS-1;
+      while(col>=0 && d[r][col]===0) col--;
+      if(col<0) break;
+      var zeros=[];
+      for(var c=col+1;c<COLS;c++) zeros.push(c);
+      events.push({r:r, col:col, zeros:zeros, t:tacc});
+      d[r][col]-=1;
+      for(var z=0;z<zeros.length;z++) d[r][zeros[z]]=9;
+      tacc+=0.26;
+    }
+    tacc+=0.50;
+  }
+})();
+var RAW=tacc, DUR=10.0, SCALE=DUR/RAW, TOTAL=DUR+1.8;
+events.forEach(function(e){ e.t*=SCALE; });
+
+function cx(c){ return LEFT + c*(CW+GX); }
+function ry(r){ return TOP + r*(CH+GY); }
+
+function draw(time){
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  var d=init.map(function(rr){return rr.slice();});
+  var paid=new Array(ROWS*COLS).fill(0);
+  var relay=new Array(ROWS*COLS).fill(0);
+  var flash=[];
+  for(var i0=0;i0<events.length;i0++){
+    var e=events[i0];
+    if(e.t<=time){
+      d[e.r][e.col]-=1;
+      paid[e.r*COLS+e.col]++;
+      for(var k0=0;k0<e.zeros.length;k0++){
+        d[e.r][e.zeros[k0]]=9;
+        relay[e.r*COLS+e.zeros[k0]]++;
+      }
+      if(time-e.t<0.45) flash.push(e);
+    }
+  }
+
+  for(var r=0;r<ROWS;r++){
+    for(var c=0;c<COLS;c++){
+      var x=cx(c), y=ry(r);
+      ctx.strokeStyle=CELL; ctx.lineWidth=2;
+      ctx.strokeRect(x+1, y+1, CW-2, CH-2);
+
+      var v=d[r][c];
+      var bh=Math.max(3, v/9*(CH-52));
+      ctx.fillStyle=BAR;
+      ctx.fillRect(x+14, y+CH-10-bh, CW-28, bh);
+
+      // the ledger: a tick for every debt that reached this cell
+      var idx=r*COLS+c;
+      var tx=x+12;
+      var np=Math.min(paid[idx],6);
+      for(var n=0;n<np;n++){ ctx.fillStyle=AMBER; ctx.fillRect(tx, y+10, TICKW, TICKH); tx+=TICKW+4; }
+      var nr=Math.min(relay[idx],6);
+      for(var m=0;m<nr;m++){ ctx.fillStyle=MINT; ctx.fillRect(tx, y+10, TICKW, TICKH); tx+=TICKW+4; }
+    }
+  }
+
+  // the debt in transit
+  for(var f=0;f<flash.length;f++){
+    var ev=flash[f];
+    var a=1-(time-ev.t)/0.45;
+    var yy=ry(ev.r);
+    ctx.globalAlpha=Math.max(0,a);
+    ctx.fillStyle=AMBER;
+    ctx.fillRect(cx(ev.col)+4, yy+4, CW-8, CH-8);
+    for(var q=0;q<ev.zeros.length;q++){
+      ctx.fillStyle=MINT;
+      ctx.fillRect(cx(ev.zeros[q])+4, yy+4, CW-8, CH-8);
+    }
+    var x1=cx(ev.col)+CW/2;
+    var last=ev.zeros.length?ev.zeros[ev.zeros.length-1]:ev.col;
+    ctx.strokeStyle=AMBER; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.moveTo(x1, yy+CH/2); ctx.lineTo(cx(last)+CW/2, yy+CH/2); ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+
+  ctx.textAlign='left';
+  ctx.fillStyle=INK; ctx.font=Signature.font(92);
+  ctx.fillText('borrow', LEFT, 308);
+  ctx.fillStyle='rgba(233,223,208,0.66)'; ctx.font=Signature.font(32);
+  ctx.fillText('a debt runs left until it finds someone who can pay.', LEFT, 362);
+  Signature.sign(ctx, W-120, H-160, {size:50, colour:INK});
+}
+
+Signature.ready.then(function(){
+  var t0=performance.now();
+  function loop(){
+    var now=(performance.now()-t0)/1000;
+    var time=Math.min(now, TOTAL);
+    draw(time);
+    if(now<TOTAL) requestAnimationFrame(loop);
+  }
+  loop();
+});
+</script>
+</body>
+</html>
