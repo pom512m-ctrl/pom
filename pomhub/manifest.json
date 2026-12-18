@@ -2,12 +2,25 @@
  "v": 1,
  "pieces": [
   {
+   "id": "handover-close-reel-2",
+   "title": "handover close",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T08:30",
+   "caption": "",
+   "seed": 7712,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/handover-close-reel-2.png",
+   "page": "pieces/handover-close-reel-2/index.html"
+  },
+  {
    "id": "handover-close-reel",
    "title": "handover close",
    "w": 1080,
    "h": 1920,
    "time": "2026-12-18T07:43",
-   "caption": "",
+   "caption": "the seam closes first. the tear is only what happens after.",
    "seed": 4415,
    "where": "posted",
    "redbubble": null,

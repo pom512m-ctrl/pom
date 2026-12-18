@@ -1,0 +1,38 @@
+{
+  "title": "handover close",
+  "genre": "storytelling",
+  "tempo": 76,
+  "key": "D",
+  "scale": "minor",
+  "beats_per_bar": 4,
+  "variation": 0.25,
+  "tracks": {
+    "keys":  {"instrument": 0,  "role": "melody"},
+    "pad":   {"instrument": 89, "role": "pad", "volume": 0.55},
+    "bass":  {"instrument": 33, "role": "bass", "volume": 0.8},
+    "drums": {"role": "drums", "instrument": 25, "volume": 0.5}
+  },
+  "patterns": {
+    "intro": {"bars": 1, "notes": {"keys": [[74,0,2,58],[69,2,2,46]]}},
+    "A": {"bars": 1, "notes": {
+      "keys": [[74,0,0.5,72],[72,0.5,0.5,62],[69,1,1.5,70],[67,3,1,58]],
+      "pad":  [[62,0,4,48],[65,0,4,44]],
+      "bass": [[38,0,2,78],[38,2,1,58]]
+    }},
+    "turn": {"bars": 1, "notes": {
+      "keys": [[75,0,0.5,95]],
+      "bass": [[38,0,4,92]],
+      "drums": [[38,0,0.25,110],[36,2,0.25,100]]
+    }},
+    "B": {"bars": 1, "notes": {
+      "keys": [[74,0,1,80],[72,1,0.5,60],[69,1.5,1,70],[77,3,1,74]],
+      "pad":  [[62,0,4,50],[67,0,4,46]],
+      "bass": [[41,0,2,80],[38,2,2,70]]
+    }},
+    "end": {"bars": 1, "notes": {
+      "keys": [[62,0,4,52]],
+      "bass": [[38,0,4,60]]
+    }}
+  },
+  "form": ["intro", "A", "A", "turn", "B", "end"]
+}
