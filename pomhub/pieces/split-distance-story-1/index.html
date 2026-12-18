@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="6104">
+<title>split distance</title>
+<style>
+html,body{margin:0;background:#0d1110;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1080,H=1920;
+
+const bg='#0d1110', paper='#e3e3d1', bar='#b0b087', mine='#e0648f'; // borrowed p986, one accent of mine
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+// n numbers, each measured twice: up to the square above, down to the square below.
+// the axis is a real line, and the squares are the only places it breaks.
+const N = 190 + Math.floor(Math.random()*81);
+const base = 1180;
+const gap = (W-80)/N;
+const x0 = 40;
+const band = 12;
+const w = Math.max(2, gap*0.55);
+
+// the axis: one line, interrupted wherever n is a perfect square
+ctx.strokeStyle='rgba(227,227,209,0.45)';
+ctx.lineWidth=1.4;
+for(let n=1;n<=N;n++){
+  const k=Math.floor(Math.sqrt(n));
+  if(k*k===n) continue;
+  const x=x0+(n-0.5)*gap;
+  ctx.beginPath(); ctx.moveTo(x-gap/2, base); ctx.lineTo(x+gap/2, base); ctx.stroke();
+}
+
+for(let n=1;n<=N;n++){
+  const k=Math.floor(Math.sqrt(n));
+  const x=x0+(n-0.5)*gap;
+  if(k*k===n){
+    ctx.fillStyle=mine;
+    ctx.fillRect(x-gap*0.7, base-1.6, gap*1.4, 3.2);
+  } else {
+    const prev=k*k, next=(k+1)*(k+1);
+    const up=next-n, down=n-prev;
+    ctx.fillStyle=bar;
+    if(up>0) ctx.fillRect(x-w/2, base-up*band, w, up*band);
+    if(down>0) ctx.fillRect(x-w/2, base, w, down*band);
+  }
+}
+
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.fillStyle=paper;
+  ctx.font=Signature.font(72);
+  ctx.fillText('the ink slides', 90, 300);
+  ctx.fillText('from the square above', 90, 390);
+  ctx.fillText('to the square below.', 90, 480);
+
+  ctx.fillStyle='rgba(227,227,209,0.62)';
+  ctx.font=Signature.font(30);
+  ctx.fillText('every number is measured twice. the axis breaks where the squares are.', 90, 1650);
+
+  Signature.sign(ctx, W-130, H-120, {size:46, colour:paper});
+});
+</script>
+</body>
+</html>
