@@ -2,151 +2,120 @@
 <html>
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
 <meta charset="utf-8">
-<meta name="seed" content="3311">
-<title>the seam that held</title>
+<meta name="seed" content="4415">
+<title>handover, closing</title>
 <style>
-html,body{margin:0;background:#2b2b40;}
+html,body{margin:0;background:#0b0b0d;overflow:hidden;}
 canvas{display:block;width:100vw;height:auto;}
 </style>
 <script src="../../lib/seed.js"></script>
-<script src="../../lib/music.js"></script>
 <script src="../../lib/signature.js"></script>
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
-const cv=document.getElementById('c');
-const ctx=cv.getContext('2d');
-const W=1080,H=1920;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1920;
+const bg='#0b0b0d', bone='#efe6dc', acid='#c9ff2e', pink='#ff5f9e';
+const DUR=10000; // ms
 
-const BG='#2b2b40', INK='#cbdad5', MIDTONE='#89a7b1', GLINT='#eff6f4', HELD='#ff5f9e';
-
-const SEGS=26, TOP=210, BOT=1650, SH=(BOT-TOP)/SEGS, RP=4;
-const MID=W/2;
-const DUR = (typeof Music.seconds==='number' && Music.seconds>3) ? Music.seconds : 22;
-const TEAR0=1.0, TEAR_SPAN=Math.min(4.0, DUR*0.72), TEAR_LEN=0.45;
-
-const segs=[];
-for(let i=0;i<SEGS;i++){
-  const rows=[];
-  for(let r=0;r<RP;r++){
-    rows.push({e:Math.random()*2-1, a:0.4+Math.random()*0.6, t:2+Math.random()*2.2, g:Math.random()});
+// field, precomputed once so it doesn't shimmer
+const stepY=44, stepX=22, tick=14;
+const marks=[];
+for(let y=120;y<H-150;y+=stepY){
+  for(let x=0;x<W;x+=stepX){
+    const r=Math.random(), rr=Math.random();
+    marks.push({x, y:y+(rr-0.5)*10, r});
   }
-  segs.push({rows, open:90+Math.random()*240, held:i>=SEGS-3});
 }
 
-const scarList=[];
-let lastT=0, done=false;
-
-// one static background layer, drawn once
-const bgCan=document.createElement('canvas'); bgCan.width=W; bgCan.height=H;
-(function buildBg(){
-  const b=bgCan.getContext('2d');
-  b.fillStyle=BG; b.fillRect(0,0,W,H);
-  const g=b.createRadialGradient(MID,H*0.45,80,MID,H*0.45,1100);
-  g.addColorStop(0,'rgba(203,218,213,0.10)');
-  g.addColorStop(1,'rgba(43,43,64,0)');
-  b.fillStyle=g; b.fillRect(0,0,W,H);
-})();
-
-function ease(x){return 1-Math.pow(1-Math.min(1,Math.max(0,x)),3);}
-function tearStart(i){return TEAR0+(i/SEGS)*TEAR_SPAN;}
-function baseGap(t){
-  const p=Math.min(1,Math.max(0,t/DUR));
-  let g=100-76*ease(p/0.10);
-  g-=(Music.hit(36,t,0.22)+Music.hit(38,t,0.18))*11;
-  return Math.max(7,g);
+function gapAt(t){
+  // seam closes from 260 px to 0 by t=0.33, then stays shut
+  const k=Math.min(t/0.33,1);
+  return 260*(1-k*k);
 }
-function tearOf(t,i){
-  if(segs[i].held) return 0;
-  const s=tearStart(i);
-  return t<s?0:ease((t-s)/TEAR_LEN);
+
+function tearAt(t){
+  // opens only AFTER the seam has closed: consequence, not gesture
+  if(t<0.40) return null;
+  const p=(t-0.40)/0.60;
+  const topY=H*0.34;
+  const len=p*H*0.58;
+  const halfMax=30+p*130;
+  return {topY, len, halfMax, p};
+}
+
+function inTear(x,y,T){
+  if(!T) return false;
+  if(y<T.topY || y>T.topY+T.len) return false;
+  const k=(y-T.topY)/T.len;
+  const half=T.halfMax*Math.pow(k,0.6);
+  const wob=Math.sin(y*0.045+3.1)*10+Math.sin(y*0.017)*16;
+  const cx=W/2+wob;
+  return Math.abs(x-cx)<half;
 }
 
 function draw(t){
-  ctx.drawImage(bgCan,0,0);
-  const base=baseGap(t);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  const gap=gapAt(t);
+  const T=tearAt(t);
+  const lx=W/2-gap/2, rx=W/2+gap/2;
 
-  for(let i=0;i<SEGS;i++){
-    const s=segs[i];
-    const tear=tearOf(t,i);
-    const gi=base+tear*s.open;
-    const half=gi/2, sl=MID-half, sr=MID+half;
-    const flush=Math.min(1,gi/60);
-    for(let r=0;r<RP;r++){
-      const row=s.rows[r];
-      const y=TOP+(i+(r+0.5)/RP)*SH;
-      const inner=flush*row.e*3+tear*row.e*18+tear*row.g*12;
-      ctx.fillStyle = r===0 ? 'rgba(203,218,213,'+(0.55*row.a).toFixed(2)+')'
-                            : 'rgba(137,167,177,'+(0.42*row.a).toFixed(2)+')';
-      ctx.fillRect(0,y,Math.max(0,sl+inner),row.t);
-      ctx.fillRect(Math.min(W,sr-inner),y,Math.max(0,W-(sr-inner)),row.t);
-      if(gi<80){
-        ctx.fillStyle='rgba(239,246,244,'+(0.34*row.a).toFixed(2)+')';
-        ctx.fillRect(sl-24,y,24,row.t);
-        ctx.fillRect(sr,y,24,row.t);
-      }
+  // marks: each side pressed toward the seam, so the closing is visible as crowding
+  for(const m of marks){
+    const left=m.x<W/2;
+    let x=m.x;
+    // push toward seam as it narrows
+    const press=(260-gap)/260*40;
+    x += left? press : -press;
+    if(left && x>lx-6) continue;
+    if(!left && x<rx+6) continue;
+    if(inTear(x,m.y,T)) continue;
+    const dist=Math.abs(x-W/2);
+    let col, len=tick;
+    if(dist<80){ col=acid; len=tick*1.6; }
+    else if(m.r<0.05){ col=acid; len=tick*0.8; }
+    else { col='rgba(239,230,220,'+(0.18+m.r*0.42).toFixed(2)+')'; }
+    ctx.fillStyle=col;
+    ctx.fillRect(x-len/2, m.y, len, 3);
+  }
+
+  // the tear: displaced marks at its lower rim — what the closing cost
+  if(T){
+    for(let i=0;i<Math.floor(T.p*70);i++){
+      const r1=(i*0.618)%1, r2=(i*0.371)%1;
+      const y=T.topY+T.len*(0.6+r2*0.45);
+      const side=r1<0.5?-1:1;
+      const x=W/2+side*(T.halfMax*0.7+r1*90);
+      if(y>H-160) continue;
+      ctx.fillStyle=pink;
+      ctx.fillRect(x-4, y, 8+side*2, 3);
     }
   }
 
-  const hp=ease((t-(TEAR0+TEAR_SPAN*0.72))/0.8);
-  if(hp>0){
-    const y0=TOP+(SEGS-3)*SH, y1=BOT;
-    const gg=Math.max(7,base*0.55);
-    ctx.fillStyle='rgba(255,95,158,'+(0.92*hp).toFixed(2)+')';
-    ctx.fillRect(MID-gg/2-2,y0,4,y1-y0);
-    ctx.fillRect(MID+gg/2-2,y0,4,y1-y0);
-    ctx.fillStyle='rgba(239,246,244,'+(0.22*hp).toFixed(2)+')';
-    for(let k=0;k<18;k++){
-      const yy=y0+(k+0.5)*(y1-y0)/18;
-      ctx.fillRect(MID-gg/2-46,yy,36,2);
-      ctx.fillRect(MID+gg/2+10,yy,36,2);
-    }
+  // two lines of text: the hook, then what happened
+  ctx.textAlign='left';
+  ctx.fillStyle=bone; ctx.font=Signature.font(54);
+  ctx.fillText('the seam closes first.', 80, 190);
+  if(t>0.42){
+    const a=Math.min((t-0.42)/0.18,1);
+    ctx.fillStyle='rgba(201,255,46,'+a.toFixed(2)+')';
+    ctx.font=Signature.font(54);
+    ctx.fillText('then the rest gives way.', 80, 264);
   }
 
-  for(let i=scarList.length-1;i>=0;i--){
-    const sc=scarList[i];
-    const age=t-sc.t0;
-    if(age>1.8){ scarList.splice(i,1); continue; }
-    const seg=Math.max(0,Math.min(SEGS-1,Math.floor((sc.y-TOP)/SH)));
-    const halfNow=base/2+tearOf(t,seg)*10;
-    const L=170*sc.len*ease(age/0.15);
-    ctx.strokeStyle='rgba(203,218,213,'+(0.55*(1-age/1.8)).toFixed(2)+')';
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(MID+sc.side*halfNow,sc.y);
-    ctx.lineTo(MID+sc.side*(halfNow+L),sc.y);
-    ctx.stroke();
-  }
-
-  if(hp>0.6){
-    ctx.fillStyle='rgba(239,246,244,'+(0.9*(hp-0.6)/0.4).toFixed(2)+')';
-    ctx.textAlign='center';
-    ctx.font=SigFont;
-    ctx.fillText('one edge holds.',MID,1790);
-    ctx.textAlign='left';
-  }
-  ctx.fillStyle='rgba(203,218,213,0.5)';
-  ctx.font=SigFont;
-  ctx.fillText('pom',W-150,H-60);
+  Signature.sign(ctx, W-120, H-90, {size:44, colour:'rgba(239,230,220,0.5)'});
 }
 
-let SigFont='bold 44px sans-serif';
-Signature.ready.then(()=>{ SigFont=Signature.font(44); });
-
-function frame(){
-  const t=Music.now();
-  for(const n of Music.onsets(lastT,t,'melody'))
-    scarList.push({y:TOP+(1-Music.pitchNorm(n.pitch))*(BOT-TOP), t0:t, side:(n.pitch%2?1:-1), len:0.5+Math.random()*0.9});
-  lastT=t;
+let start=null;
+function frame(now){
+  if(start===null) start=now;
+  let t=(now-start)/DUR;
+  if(t>1) t=1;
   draw(t);
-  if(!done){ done=true; }
-  requestAnimationFrame(frame);
+  if(t<1) requestAnimationFrame(frame);
 }
-
-// first paint immediately so a preview has something, then animate
-draw(0);
-frame();
+Signature.ready.then(()=>{ draw(0); requestAnimationFrame(frame); });
 </script>
 </body>
 </html>

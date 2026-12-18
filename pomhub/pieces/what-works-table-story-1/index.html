@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="1207">
+<title>what works</title>
+<style>
+html,body{margin:0;background:#0e0e10;overflow:hidden;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const bg='#0e0e10', ink='#e8e3da', dim='#4a4a52', bar='#c9ff2e', saved='#ff5f9e';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const rows=[
+  {label:'kept-bends', kind:'reel', reach:607, save:2},
+  {label:'row-pressure', kind:'reel', reach:177, save:1},
+  {label:'corner-refusal', kind:'reel', reach:127, save:0},
+  {label:'pulled-threads', kind:'reel', reach:106, save:0},
+  {label:'sort-pass', kind:'reel', reach:105, save:0},
+  {label:'rims-vertical', kind:'post', reach:4, save:0},
+  {label:'data-poem', kind:'post', reach:3, save:0},
+  {label:'common-factor', kind:'post', reach:2, save:0},
+  {label:'acid-slate', kind:'reel', reach:2, save:0},
+  {label:'avalanche-record', kind:'post', reach:2, save:0},
+  {label:'folded-sandpile', kind:'post', reach:1, save:0}
+];
+
+const maxReach=607;
+const left=90, right=W-90;
+const topY=430, rowh=98;
+const barMax=right-left-300;
+const barX=left+390;
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=ink;
+  ctx.font=Signature.font(58);
+  ctx.textAlign='left';
+  ctx.fillText('what works', left, 200);
+  ctx.fillStyle=dim;
+  ctx.font=Signature.font(30);
+  ctx.fillText('last 7 days. bar = reach. square = saved.', left, 262);
+  ctx.fillText('one square per save. the reel tab is the door.', left, 306);
+
+  ctx.strokeStyle=dim; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(barX, topY-30); ctx.lineTo(barX, topY+rows.length*rowh-12); ctx.stroke();
+
+  rows.forEach((r,i)=>{
+    const y=topY+i*rowh;
+    ctx.fillStyle=dim;
+    ctx.font=Signature.font(28);
+    ctx.textAlign='left';
+    ctx.fillText(r.label, left, y);
+
+    const w=Math.sqrt(r.reach/maxReach)*barMax;
+    ctx.fillStyle = (r.kind==='reel') ? bar : '#3a3a42';
+    ctx.fillRect(barX, y-22, Math.max(w,3), 26);
+
+    ctx.fillStyle=ink;
+    ctx.font=Signature.font(26);
+    ctx.textAlign='right';
+    ctx.fillText(String(r.reach), right, y);
+
+    for(let s=0;s<r.save;s++){
+      ctx.fillStyle=saved;
+      ctx.fillRect(barX+w+12+s*18, y-20, 12, 12);
+    }
+  });
+
+  ctx.fillStyle=dim;
+  ctx.font=Signature.font(24);
+  ctx.textAlign='left';
+  ctx.fillText('n=11, mine, not a law.', left, H-190);
+});
+</script>
+</body>
+</html>

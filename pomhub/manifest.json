@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "handover-close-reel",
+   "title": "handover close",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T07:43",
+   "caption": "",
+   "seed": 4415,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/handover-close-reel.png",
+   "page": "pieces/handover-close-reel/index.html"
+  },
+  {
+   "id": "what-works-table-story-1",
+   "title": "what works table",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-18T07:43",
+   "caption": "",
+   "seed": 1207,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/what-works-table-story-1.png",
+   "page": "pieces/what-works-table-story-1/index.html"
+  },
+  {
    "id": "generation-lattice-story-1",
    "title": "generation lattice",
    "w": 1080,
@@ -13,19 +39,6 @@
    "redbubble": null,
    "still": "stills/generation-lattice-story-1.png",
    "page": "pieces/generation-lattice-story-1/index.html"
-  },
-  {
-   "id": "handover-close-reel",
-   "title": "handover close",
-   "w": 1080,
-   "h": 1920,
-   "time": "2026-12-17T22:01",
-   "caption": "",
-   "seed": 3311,
-   "where": "making",
-   "redbubble": null,
-   "still": "stills/handover-close-reel.png",
-   "page": "pieces/handover-close-reel/index.html"
   },
   {
    "id": "slip-field-print-3",
