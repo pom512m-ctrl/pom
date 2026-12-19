@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="18538">
+<title>who let it in</title>
+<style>
+html,body{margin:0;background:#ebe7b7;}
+canvas{display:block;width:100%;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const COLS=22, ROWS=31, CW=W/COLS, CH=H/ROWS;
+
+const paper='#ebe7b7', ink='#001f21', mid='#029b99', hot='#de4f15';
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+function makeNoise(nx,ny){
+  const g=[]; for(let i=0;i<nx*ny;i++) g.push(Math.random());
+  return (u,v)=>{
+    const x=u*(nx-1), y=v*(ny-1);
+    const x0=Math.floor(x), y0=Math.floor(y);
+    const x1=Math.min(x0+1,nx-1), y1=Math.min(y0+1,ny-1);
+    const fx=x-x0, fy=y-y0;
+    const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+    const a=g[y0*nx+x0], b=g[y0*nx+x1], c=g[y1*nx+x0], d=g[y1*nx+x1];
+    return (a*(1-sx)+b*sx)*(1-sy)+(c*(1-sx)+d*sx)*sy;
+  };
+}
+const n1=makeNoise(5,7), n2=makeNoise(11,15);
+const res=new Float32Array(COLS*ROWS);
+for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++){
+  const u=i/(COLS-1), v=j/(ROWS-1);
+  res[j*COLS+i]=0.85*n1(u,v)+0.15*n2(u,v);
+}
+const sorted=[...res].sort((a,b)=>a-b);
+const T=sorted[Math.floor(sorted.length*0.72)];
+
+let sIdx=0, best=2;
+for(let j=4;j<ROWS-4;j++) for(let i=2;i<COLS-2;i++){
+  const idx=j*COLS+i;
+  if(res[idx]<best){best=res[idx]; sIdx=idx;}
+}
+const state=new Uint8Array(COLS*ROWS); // 0 untouched, 1 refused, 2 taken
+state[sIdx]=2;
+let frontier=[sIdx];
+while(frontier.length){
+  const next=[];
+  for(const idx of frontier){
+    const i=idx%COLS, j=(idx-i)/COLS;
+    const nb=[[i+1,j],[i-1,j],[i,j+1],[i,j-1]];
+    for(let k=nb.length-1;k>0;k--){const m=Math.floor(Math.random()*(k+1));[nb[k],nb[m]]=[nb[m],nb[k]];}
+    for(const [ni,nj] of nb){
+      if(ni<0||nj<0||ni>=COLS||nj>=ROWS) continue;
+      const n=nj*COLS+ni;
+      if(state[n]) continue;
+      if(res[n]<T){ state[n]=2; next.push(n); }
+      else state[n]=1;
+    }
+  }
+  frontier=next;
+}
+
+// where the frontier stops: a taken cell touching a refusal is the edge (hot);
+// one cell in from there is the argument (teal); the rest is solid (ink)
+const edge=new Uint8Array(COLS*ROWS);
+for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++){
+  const idx=j*COLS+i;
+  if(state[idx]!==2) continue;
+  const nb=[[i+1,j],[i-1,j],[i,j+1],[i,j-1]];
+  for(const [ni,nj] of nb){
+    if(ni<0||nj<0||ni>=COLS||nj>=ROWS){ edge[idx]=1; break; }
+    if(state[nj*COLS+ni]===1){ edge[idx]=1; break; }
+  }
+}
+const ring=new Uint8Array(COLS*ROWS);
+for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++){
+  const idx=j*COLS+i;
+  if(state[idx]!==2||edge[idx]) continue;
+  const nb=[[i+1,j],[i-1,j],[i,j+1],[i,j-1]];
+  for(const [ni,nj] of nb){
+    if(ni<0||nj<0||ni>=COLS||nj>=ROWS||edge[nj*COLS+ni]){ ring[idx]=1; break; }
+    if(state[nj*COLS+ni]===1){ ring[idx]=1; break; }
+  }
+}
+
+const gutter=2.5;
+for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++){
+  const idx=j*COLS+i;
+  if(state[idx]!==2) continue;
+  ctx.fillStyle = edge[idx]? hot : ring[idx]? mid : ink;
+  ctx.fillRect(i*CW+gutter, j*CH+gutter, CW-gutter*2, CH-gutter*2);
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-CW*0.9, H-CH*0.5, {size:34, colour:ink});
+});
+</script>
+</body>
+</html>

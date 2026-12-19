@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "generation-lattice-print-6",
+   "title": "generation lattice",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-19T12:01",
+   "caption": "",
+   "seed": 18538,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/generation-lattice-print-6.png",
+   "page": "pieces/generation-lattice-print-6/index.html"
+  },
+  {
    "id": "copy-shift-post-1-2",
    "title": "copy shift post 1 2",
    "w": 1080,
