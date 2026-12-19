@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="40917">
+<title>generation lattice — print 7</title>
+<style>
+html,body{margin:0;background:#13141a;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+
+// borrowed p981, one change: the mint is the refusal, not a colour in the field
+const bg='#13141a', ink='#fda543', hot='#fb3640', refuse='#17c69b', bone='#efe6dc';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const TOP=190, BOT=1180, LEFT=90, RIGHT=W-90;
+const rows=56;
+const rh=(BOT-TOP)/rows;
+function noise(a){ return Math.abs(Math.sin(a*12.9898)*43758.5453)%1; }
+
+// a row spends a budget of ink; what it can't spend piles at a vertical frontier
+const cols=40, cw=(RIGHT-LEFT)/cols;
+const fronts=[];
+for(let r=0;r<rows;r++){
+  if(r===34){ fronts.push(null); continue; } // one row refuses entirely
+  const quota=cols*(0.30+noise(r+1)*0.62);
+  let spent=0, c=0;
+  for(; c<cols; c++){
+    const res=0.55+noise(r*57+c*3.7)*1.4;
+    if(spent+res>quota) break;
+    spent+=res;
+  }
+  fronts.push(c);
+  // the left wall is not free: its own resistance eats the first cells
+  const wall=1+Math.floor(noise(r*11+7)*2.4);
+  for(let x=0;x<c;x++){
+    const px=LEFT+x*cw, py=TOP+r*rh;
+    const near=1-(x/Math.max(c,1));
+    const pad=(1-near)*(1-near)*rh*0.22;
+    const eaten = x<wall ? (wall-x)/wall : 0;
+    ctx.fillStyle=ink;
+    ctx.globalAlpha=(0.30+0.70*(0.45+near*0.55))*(1-eaten*0.55);
+    ctx.fillRect(px+0.5, py+pad*0.5+0.5, cw-1, rh-pad-1);
+  }
+}
+
+// the frontier: a hard step per row, drawn by rule
+ctx.globalAlpha=1;
+ctx.strokeStyle=hot; ctx.lineWidth=4; ctx.lineJoin='miter';
+ctx.beginPath();
+let started=false;
+for(let r=0;r<rows;r++){
+  const f=fronts[r];
+  if(f===null || f===0){ started=false; continue; }
+  const y0=TOP+r*rh, y1=y0+rh, xx=LEFT+f*cw;
+  if(!started){ ctx.moveTo(xx,y0); started=true; } else { ctx.lineTo(xx,y0); }
+  ctx.lineTo(xx,y1);
+}
+ctx.stroke();
+
+// the row that refused: an empty slot through the whole width
+const r=34, y0=TOP+r*rh;
+ctx.strokeStyle=refuse; ctx.lineWidth=2.5;
+ctx.strokeRect(LEFT+1, y0+1, RIGHT-LEFT-2, rh-2);
+ctx.fillStyle='rgba(23,198,155,0.08)';
+ctx.fillRect(LEFT+1, y0+1, RIGHT-LEFT-2, rh-2);
+
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.fillStyle=bone;
+  ctx.font=Signature.font(46);
+  ctx.fillText('generation lattice', LEFT, 96);
+  ctx.fillStyle='rgba(253,165,67,0.75)';
+  ctx.font=Signature.font(24);
+  ctx.fillText('every row spends what it has. one spends nothing.', LEFT, 140);
+
+  ctx.fillStyle='rgba(239,230,220,0.45)';
+  ctx.font=Signature.font(20);
+  ctx.fillText('the step is the frontier. the empty bar is the refusal.', LEFT, 1290);
+  Signature.sign(ctx, RIGHT-70, 1350, {size:34, colour:bone});
+});
+</script>
+</body>
+</html>

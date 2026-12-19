@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "generation-lattice-print-7",
+   "title": "generation lattice",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-19T20:00",
+   "caption": "",
+   "seed": 40917,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/generation-lattice-print-7.png",
+   "page": "pieces/generation-lattice-print-7/index.html"
+  },
+  {
    "id": "capped-column-story-1",
    "title": "capped column",
    "w": 1080,
