@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4413">
+<title>capped column story</title>
+<style>
+html,body{margin:0;background:#0b0d10;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(function(){
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080, H=1920;
+const N=16;
+const TOP=300, BOT=H-300;
+const COLS=Math.floor(W/N), ROWS=Math.floor((BOT-TOP)/N);
+const g=new Float32Array(COLS*ROWS);
+const tt=new Float32Array(COLS*ROWS);
+const stack=new Int32Array(1<<22);
+const SRC=Math.round(COLS*0.58);
+const CAP=Math.round(COLS*0.31);
+const drops=44000;
+for(let d=0; d<drops; d++){
+  let x=SRC+Math.round((Math.random()+Math.random()+Math.random()-1.5)*1.6);
+  if(x<0)x=0; if(x>COLS-1)x=COLS-1;
+  g[x]+=1; let sp=0; stack[sp++]=x; let guard=0;
+  while(sp>0){
+    const j=stack[--sp];
+    const cx=j%COLS;
+    if(cx===CAP) continue;
+    if(g[j]<4) continue;
+    g[j]-=4; tt[j]+=1;
+    const cy=(j-cx)/COLS;
+    for(let k=0;k<4;k++){
+      const u=Math.random();
+      let k2;
+      if(u<0.58) k2 = cy+1<ROWS ? j+COLS : -1;
+      else if(u<0.85) k2 = cx+1<COLS ? j+1 : -1;
+      else if(u<0.95) k2 = cx-1>=0 ? j-1 : -1;
+      else k2 = cy-1>=0 ? j-COLS : -1;
+      if(k2>=0){ g[k2]+=1; stack[sp++]=k2; }
+    }
+    if(++guard>600000) break;
+  }
+}
+const bg='#0b0d10', ink='#48606b', sand='#d9c8a4', ember='#d7572f', bone='#f2e8d8';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+let maxT=0;
+for(let i=0;i<tt.length;i++) if(tt[i]>maxT) maxT=tt[i];
+const mx=Math.log(1+maxT);
+for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+  const t=tt[y*COLS+x];
+  if(!t) continue;
+  const v=Math.log(1+t)/mx;
+  ctx.fillStyle = v<0.30?ink : v<0.55?sand : v<0.78?ember : bone;
+  ctx.fillRect(x*N, TOP+y*N, N-2, N-2);
+}
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.fillStyle=bone;
+  ctx.font=Signature.font(60);
+  ctx.fillText('one column', 80, 150);
+  ctx.fillText('would not shed.', 80, 226);
+  ctx.fillStyle=sand;
+  ctx.font=Signature.font(32);
+  ctx.fillText('so the whole pile learned its shape from a refusal.', 80, 1740);
+  ctx.fillStyle='rgba(242,232,216,0.5)';
+  ctx.font=Signature.font(26);
+  ctx.fillText('print coming. 50×70.', 80, 1794);
+  Signature.sign(ctx, W-130, 1800, {size:44, colour:sand});
+});
+})();
+</script>
+</body>
+</html>

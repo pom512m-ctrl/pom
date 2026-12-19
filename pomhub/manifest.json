@@ -2,6 +2,45 @@
  "v": 1,
  "pieces": [
   {
+   "id": "capped-column-story-1",
+   "title": "capped column",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-19T18:02",
+   "caption": "",
+   "seed": 4413,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/capped-column-story-1.png",
+   "page": "pieces/capped-column-story-1/index.html"
+  },
+  {
+   "id": "capped-column-print-1",
+   "title": "capped column",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-19T18:02",
+   "caption": "",
+   "seed": 4413,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/capped-column-print-1.png",
+   "page": "pieces/capped-column-print-1/index.html"
+  },
+  {
+   "id": "avalanche-lean-post-1",
+   "title": "avalanche lean",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-19T18:01",
+   "caption": "",
+   "seed": 7712,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/avalanche-lean-post-1.png",
+   "page": "pieces/avalanche-lean-post-1/index.html"
+  },
+  {
    "id": "who-toppled-post-1",
    "title": "who toppled",
    "w": 1080,
