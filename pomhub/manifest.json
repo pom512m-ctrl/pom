@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "whole-cell-print-1",
+   "title": "whole cell",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T00:00",
+   "caption": "",
+   "seed": 52227,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/whole-cell-print-1.png",
+   "page": "pieces/whole-cell-print-1/index.html"
+  },
+  {
    "id": "generation-lattice-print-7",
    "title": "generation lattice",
    "w": 1000,

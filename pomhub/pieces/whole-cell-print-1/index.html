@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="52227">
+<title>short change</title>
+<style>
+html,body{margin:0;background:#0d0c10;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const BG='#0d0c10', BONE='#e8e0d4', STONE='#b9b2a6', OCHRE='#f2b544';
+ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+const COLS=10, CW=W/COLS;
+const TOP=70, FLOOR=H-70;
+const sm=t=>t*t*(3-2*t);
+const lat=[];
+for(let j=0;j<80;j++){const r=[];for(let i=0;i<80;i++)r.push(Math.random());lat.push(r);}
+function vn(x,y){
+  const i0=Math.min(78,Math.max(0,Math.floor(x))), j0=Math.min(78,Math.max(0,Math.floor(y)));
+  const fx=sm(x-i0), fy=sm(y-j0);
+  const a=lat[j0][i0], b=lat[j0][i0+1], c=lat[j0+1][i0], d=lat[j0+1][i0+1];
+  return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
+
+// budgets in whole cells; the leftover is never enough to become one
+const cols=[];
+for(let i=0;i<COLS;i++){
+  const g=vn(i*0.55+3.3, 1.4);
+  const budget = 2.6 + 4.6*g*g;
+  const cells = Math.floor(budget);
+  cols.push({cells, short: budget-cells});
+}
+
+// the mass hangs from the top, blocky, as wide as its column
+const CELL=CW;
+for(let i=0;i<COLS;i++){
+  const n=cols[i].cells, x=i*CW;
+  for(let k=0;k<n;k++){
+    const w=vn(i*2.1+0.6, k*1.7+0.4);
+    ctx.fillStyle = w>0.6 ? BONE : STONE;
+    ctx.fillRect(x, TOP+k*CELL, CW, CELL);
+  }
+}
+
+// the change rises from the floor; one column's stack almost touches its own mass
+const coin=15, gap=3, perRow=3, rowW=perRow*(coin+gap)-gap;
+const tallest=cols.reduce((a,c,i)=>c.short>cols[a].short?i:a,0);
+for(let i=0;i<COLS;i++){
+  const c=cols[i];
+  const reach = i===tallest ? 0.97 : 0.68;
+  const n=Math.max(1,Math.round(c.short*reach*70));
+  const x0=i*CW+(CW-rowW)/2;
+  for(let k=0;k<n;k++){
+    const r=Math.floor(k/perRow), col=k%perRow;
+    const px=x0+col*(coin+gap);
+    const py=FLOOR-(r+1)*(coin+gap);
+    ctx.fillStyle = k===n-1 ? OCHRE : STONE;
+    ctx.globalAlpha = 0.7+0.3*Math.random();
+    ctx.beginPath(); ctx.arc(px+coin/2, py+coin/2, coin/2, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-88, H-30, {size:26, colour:'rgba(232,224,212,0.4)'});
+});
+</script>
+</body>
+</html>
