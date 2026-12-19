@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7314">
+<title>t</title>
+<style>html,body{margin:0;background:#14110f;}canvas{display:block;width:100vw;height:auto;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+ctx.fillStyle='#14110f'; ctx.fillRect(0,0,1080,1920);
+ctx.fillStyle='#f9f0b7';
+for(var i=0;i<26;i++){ ctx.fillRect(100, 300+i*55, 700, 30); }
+ctx.fillStyle='#92bf9f'; ctx.fillRect(100, 300, 60, 60);
+if(window.Signature){ console.log('sig ok'); } else { console.log('no sig'); }
+</script>
+</body></html>
