@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7314">
+<title>borrow trail still</title>
+<style>
+html,body{margin:0;background:#14110f;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var W=1080,H=1920;
+var BG='#14110f', PALE='#f9f0b7', GREEN='#92bf9f', GREY='#766862';
+
+var rows=26, yTop=300, yBot=1680;
+var gapY=(yBot-yTop)/(rows-1);
+var x0=100, x1=860, span=x1-x0;
+var colX=930, colW=60;
+var unpaid=[];
+for(var i=0;i<rows;i++) unpaid.push(Math.pow(Math.random(),2.1)*0.88);
+
+function draw(){ 
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(249,240,183,0.07)';
+  ctx.fillRect(x0, yTop-gapY/2, span, 1);
+  ctx.fillRect(x0, yBot+gapY/2, span, 1);
+
+  var cum=0, cell=16;
+  for(var i=0;i<rows;i++){
+    var y=yTop+i*gapY;
+    var xPay=x0+(1-unpaid[i])*span;
+    for(var x=x0;x<x1;x+=cell){
+      var cx=x+cell/2;
+      if(cx<=xPay){
+        ctx.fillStyle=PALE; ctx.fillRect(cx-3, y-15, 6, 30);
+      } else if(cx<=xPay+cell*1.5){
+        ctx.fillStyle=GREEN; ctx.fillRect(cx-3, y-7, 6, 14);
+      }
+    }
+    cum+=unpaid[i];
+  }
+
+  var hh=Math.min(1380, 1380*(cum/rows/0.55));
+  ctx.fillStyle=GREY; ctx.fillRect(colX, yTop-gapY/2, colW, hh);
+  ctx.fillStyle=BG;
+  for(var yy=yTop-gapY/2; yy<yTop-gapY/2+hh; yy+=18) ctx.fillRect(colX, yy, colW, 7);
+}
+
+draw();
+</script>
+</body>
+</html>

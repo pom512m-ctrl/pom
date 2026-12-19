@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="4127">
+<title>borrow trail: where it stops</title>
+<style>html,body{margin:0;background:#101010;}canvas{display:block;width:100vw;height:auto;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var W=1000,H=1400;
+var BG='#101010', BONE='#e8ddc4', RUST='#b7553a', MINT='#8fbf9a', FAINT='#211d19';
+
+var rows=34, yTop=320, yBot=1250;
+var gapY=(yBot-yTop)/(rows-1);
+var x0=88, x1=912, span=x1-x0;
+
+var wealth=[];
+for(var i=0;i<rows;i++) wealth.push(Math.pow(Math.random(),2.7)*0.07);
+var rich=Math.floor(rows*0.55+Math.random()*rows*0.3);
+
+var owed=[], paidArr=[];
+var d=1.0, stopped=-1;
+for(var i=0;i<rows;i++){
+  if(d<=0.0004){ owed.push(0); paidArr.push(0); continue; }
+  var p=(i===rich)? d : Math.min(d, wealth[i]);
+  owed.push(d); paidArr.push(p);
+  d-=p;
+  if(d<=0.0004) stopped=i;
+}
+
+function draw(){
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<rows;i++){
+    var y=yTop+i*gapY;
+    ctx.fillStyle=FAINT; ctx.fillRect(x0, y, span, 1);
+    if(owed[i]<=0.0004) continue;
+    var L=owed[i]*span, P=paidArr[i]*span;
+    ctx.fillStyle=RUST; ctx.fillRect(x0, y-5, L, 10);
+    if(P>2){ ctx.fillStyle=BG; ctx.fillRect(x0+L-P+1, y-5, P-2, 10); }
+    ctx.fillStyle=MINT; ctx.fillRect(x0+L-P, y-9, 2, 18);
+  }
+  if(stopped>=0){ ctx.fillStyle=BONE; ctx.fillRect(x0, yTop+stopped*gapY+gapY, span, 1); }
+  if(window.Sig){
+    ctx.fillStyle=BONE; ctx.textAlign='left'; ctx.font=window.Sig;
+    ctx.fillText('the debt is what', x0, 180);
+    ctx.fillText('nobody could pay.', x0, 250);
+  }
+}
+
+try{
+  if(window.Signature && Signature.ready){
+    Signature.ready.then(function(){ window.Sig=Signature.font(44); draw(); Signature.sign(ctx, W-100, H-90, {size:40, colour:BONE}); });
+  }
+}catch(e){}
+draw();
+</script>
+</body>
+</html>
