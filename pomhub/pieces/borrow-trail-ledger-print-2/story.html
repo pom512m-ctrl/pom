@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="5560">
+<title>ledger</title>
+<style>html,body{margin:0;background:#101013;overflow:hidden;}canvas{display:block;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const BG='#101013', BONE='#e8e3d6', RUST='#c4562c', DIM='#3d4a58';
+ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+const rows=26, cells=13;
+const x0=96, x1=690, y0=540, y1=1560;
+const cw=(x1-x0)/cells, rh=(y1-y0)/rows;
+const budget=(t)=>0.20+0.74*Math.exp(-Math.pow((t-0.44)/0.34,2));
+const outRows=new Set();
+while(outRows.size<4){ outRows.add(15+Math.floor(Math.random()*9)); }
+const colX=x1+76, colW=190;
+
+for(let r=0;r<rows;r++){
+  const t=r/(rows-1);
+  let b=Math.round(cells*budget(t))+(Math.floor(Math.random()*3)-1);
+  const gotOut=outRows.has(r);
+  if(gotOut) b=Math.min(cells,b+3);
+  b=Math.max(1,Math.min(cells,b));
+  const y=y0+r*rh;
+  const shortAt=(!gotOut && Math.random()<0.26)? Math.floor(Math.random()*b) : -1;
+  for(let i=0;i<b;i++){
+    const cx=x0+i*cw+cw*0.5;
+    const h=(i===shortAt)? rh*0.26 : rh*0.62;
+    ctx.fillStyle=(i===shortAt)? RUST : BONE;
+    ctx.fillRect(cx-4, y+rh*0.5-h*0.5, 8, h);
+  }
+  const u=cells-b, barW=Math.max(3,(u/cells)*colW);
+  ctx.fillStyle=DIM; ctx.fillRect(colX, y+rh*0.26, barW, rh*0.48);
+  if(gotOut){ ctx.fillStyle=RUST; ctx.fillRect(colX+barW+10, y+rh*0.26, 4, rh*0.48); }
+}
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=BONE; ctx.textAlign='left';
+  ctx.font=Signature.font(64);
+  ctx.fillText('a ledger', 96, 300);
+  ctx.fillStyle='rgba(232,227,214,0.6)';
+  ctx.font=Signature.font(38);
+  ctx.fillText('rows with a belly. the column on the right', 96, 380);
+  ctx.fillText('is what nobody ever covered.', 96, 432);
+  Signature.sign(ctx, W-160, 1840, {size:44, colour:'rgba(232,227,214,0.7)'});
+});
+</script>
+</body>
+</html>

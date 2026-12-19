@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="5560">
+<title>borrow-trail ledger</title>
+<style>
+html,body{margin:0;background:#101013;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const BG='#101013', BONE='#e8e3d6', RUST='#c4562c', DIM='#3d4a58';
+ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+// fewer, bigger rows: the page has to be breathable at 50x70
+const rows=22, cells=13;
+const x0=118, x1=612, y0=210, y1=1212;
+const cw=(x1-x0)/cells, rh=(y1-y0)/rows;
+
+// row budget: a belly just above the middle, starving at both ends
+const budget=(t)=>0.20+0.74*Math.exp(-Math.pow((t-0.44)/0.34,2));
+
+// four rows pay late and whole: they sit where the budget is thinnest
+const outRows=new Set();
+while(outRows.size<4){ outRows.add(13+Math.floor(Math.random()*9)); }
+
+const colX=x1+96, colW=196;
+
+for(let r=0;r<rows;r++){
+  const t=r/(rows-1);
+  let b=Math.round(cells*budget(t));
+  b+=Math.floor(Math.random()*3)-1;
+  const gotOut=outRows.has(r);
+  if(gotOut) b=Math.min(cells, b+3);
+  b=Math.max(1,Math.min(cells,b));
+  const y=y0+r*rh;
+
+  // a row either came up short once, or it didn't. not confetti: one debt per row at most.
+  const shortAt = (!gotOut && Math.random()<0.26)? Math.floor(Math.random()*b) : -1;
+
+  for(let i=0;i<b;i++){
+    const cx=x0+i*cw+cw*0.5;
+    const isShort = i===shortAt;
+    const h = isShort? rh*0.26 : rh*0.62;
+    ctx.fillStyle = isShort? RUST : BONE;
+    ctx.fillRect(cx-4, y+rh*0.5-h*0.5, 8, h);
+  }
+
+  // the shortfall column: everything the row never covered, hanging from its own line
+  const u=cells-b;
+  const barW = Math.max(3, (u/cells)*colW);
+  ctx.fillStyle = DIM;
+  ctx.fillRect(colX, y+rh*0.26, barW, rh*0.48);
+
+  // the four that paid late: the shortfall closes with one rust tick
+  if(gotOut){
+    ctx.fillStyle=RUST;
+    ctx.fillRect(colX+barW+10, y+rh*0.26, 4, rh*0.48);
+  }
+}
+
+// the ledger's two rules: one under the last row, one down the column's edge
+ctx.strokeStyle='rgba(232,227,214,0.26)';
+ctx.lineWidth=1.4;
+ctx.beginPath();
+ctx.moveTo(x0-8, y1+rh*0.78); ctx.lineTo(colX+colW, y1+rh*0.78);
+ctx.moveTo(colX-14, y0-rh*0.42); ctx.lineTo(colX-14, y1+rh*0.78);
+ctx.stroke();
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-152, H-96, {size:46, colour:'rgba(232,227,214,0.78)'});
+});
+</script>
+</body>
+</html>
