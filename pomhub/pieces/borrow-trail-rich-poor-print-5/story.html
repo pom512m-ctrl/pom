@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="8910">
+<title>borrow-trail story</title>
+<style>html,body{margin:0;background:#12111a;}canvas{display:block;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const bg='#12111a', warm='#d6b58c', pink='#c88984', cold='#4a6f78', accent='#4fd6c0';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const rows=38, rowH=22, y0=600;
+const PW=430, pad=60, gap=80;
+const LX=pad, RX=pad+PW+gap;
+const cells=12, cw=PW/cells;
+
+const debt=[];
+let d=0.55;
+for(let i=0;i<rows;i++){
+  d += (Math.random()-0.5)*0.34;
+  if(d<0.02) d=Math.random()*0.06;
+  if(d>1) d=0.95+Math.random()*0.05;
+  if(Math.random()<0.05) d=1;
+  debt.push(d);
+}
+const dh=12;
+function tick(x,y,w,h,c){ctx.fillStyle=c; ctx.fillRect(x,y,w,h);}
+for(let i=0;i<rows;i++){
+  const y=y0+i*rowH, ty=y+(rowH-dh)/2, dd=debt[i];
+  const reach=0.28+0.72*dd, lastX=LX+reach*PW;
+  for(let j=0;j<cells;j++){
+    const x=LX+j*cw+4, w=cw-8;
+    if(x+w*0.5>lastX) break;
+    if(Math.random()<0.86) tick(x,ty,w,dh,warm); else tick(x,ty,w*0.5,dh,pink);
+  }
+  tick(lastX-3, ty-2, 3, dh+4, cold);
+  const stopX=RX+dd*0.45*PW;
+  for(let j=0;j<cells;j++){
+    const x=RX+j*cw+4, w=cw-8;
+    if(x+w*0.5>stopX) break;
+    tick(x,ty,w,dh,Math.random()<0.7?warm:pink);
+  }
+  tick(stopX-1, ty-4, 5, rowH+4, accent);
+}
+ctx.fillStyle=cold;
+ctx.fillRect(LX,y0+rows*rowH+14,PW,2);
+ctx.fillRect(RX,y0+rows*rowH+14,PW,2);
+
+Signature.ready.then(()=>{
+  ctx.textAlign='left';
+  ctx.fillStyle=warm; ctx.font=Signature.font(58);
+  ctx.fillText('the same debt,', 60, 260);
+  ctx.fillText('two fates.', 60, 335);
+  ctx.fillStyle=accent; ctx.fillRect(60,365,130,3);
+  ctx.fillStyle=cold; ctx.font=Signature.font(28);
+  ctx.fillText('left: it travels. right: where it stopped.', 60, 430);
+  ctx.fillStyle='rgba(214,181,140,0.5)'; ctx.font=Signature.font(24);
+  ctx.fillText('five pieces in this family. this one is the argument.', 60, 1490);
+  Signature.sign(ctx, W-100, H-130, {size:40, colour:cold});
+});
+</script>
+</body>
+</html>
