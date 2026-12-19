@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="20714">
+<title>crack-fault 4x5</title>
+<style>html,body{margin:0;background:#0b0b0d}canvas{display:block;width:100vw;height:auto}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1350;
+const bg='#0b0b0d', ink='#e9e2d6', burn='#f6517a', cold='#7de3c8';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+// the fault: one path, drawn by a rule, never random walk
+const pts=[];
+let y=90, x=W*0.5;
+const drift=(Math.random()*0.5+0.35);
+while(y<H-60){
+  pts.push([x,y]);
+  y+=14+Math.random()*10;
+  x+=(Math.random()-0.5)*26*drift - 1.2;
+  x=Math.max(W*0.22,Math.min(W*0.78,x));
+}
+// distance from a point to the fault, cheap: nearest sample
+function distToFault(px,py){
+  let best=1e9;
+  for(const [fx,fy] of pts){ const d=Math.abs(fy-py); if(d<best){ best=d; } }
+  // vertical-ish fault: use horizontal offset at matching y
+  let bx=pts[0][0];
+  for(const [fx,fy] of pts){ if(fy<=py) bx=fx; }
+  return Math.abs(px-bx);
+}
+
+// the field: ticks, but a tick near the fault is sealed (turned to a short stroke) and shifted away
+const stepX=18, stepY=18;
+for(let yy=60; yy<H-60; yy+=stepY){
+  for(let xx=40; xx<W-40; xx+=stepX){
+    const d=distToFault(xx,yy);
+    const t=Math.max(0,1-d/210);   // 1 at the fault
+    const r=Math.random();
+    if(t>0.02){
+      // displacement grows toward the fault
+      const push=t*34*(Math.random()*2-1 < 0 ? -1 : 1);
+      const px=xx+push, py=yy + t*3*(Math.random()*2-1);
+      const h=2.6 + t*9;
+      ctx.fillStyle = t>0.82 ? burn : t>0.55 ? cold : 'rgba(233,226,214,'+(0.14+t*0.22)+')';
+      ctx.fillRect(px, py-h/2, 2.2, h);
+    } else {
+      if(r<0.5) continue;
+      ctx.fillStyle='rgba(233,226,214,0.09)';
+      ctx.fillRect(xx, yy, 2, 8+Math.random()*4);
+    }
+  }
+}
+
+// the fault itself: one clean line over everything, so the rule is visible
+ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.beginPath();
+ctx.moveTo(pts[0][0],pts[0][1]);
+for(const [px,py] of pts) ctx.lineTo(px,py);
+ctx.stroke();
+
+Signature.ready.then(()=>{ Signature.sign(ctx, W-120, H-70, {size:40, colour:ink}); });
+</script>
+</body>
+</html>

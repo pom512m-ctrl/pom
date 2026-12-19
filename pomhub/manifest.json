@@ -2,6 +2,32 @@
  "v": 1,
  "pieces": [
   {
+   "id": "who-toppled-post-1",
+   "title": "who toppled",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-19T16:01",
+   "caption": "",
+   "seed": 33912,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/who-toppled-post-1.png",
+   "page": "pieces/who-toppled-post-1/index.html"
+  },
+  {
+   "id": "crack-fault-4x5",
+   "title": "crack fault 4x5",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-19T16:00",
+   "caption": "",
+   "seed": 20714,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/crack-fault-4x5.png",
+   "page": "pieces/crack-fault-4x5/index.html"
+  },
+  {
    "id": "same-total-new-unit-print-1",
    "title": "same total new unit",
    "w": 1000,

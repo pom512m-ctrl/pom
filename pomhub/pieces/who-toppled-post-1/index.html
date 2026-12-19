@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="33912">
+<title>who toppled</title>
+<style>html,body{margin:0;background:#0d0c10}canvas{display:block;width:100vw;height:auto}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1350;
+const bg='#0d0c10', bone='#efe7db';
+const N=54, pad=60;
+const cw=(W-pad*2)/N, ch=cw;
+const oh=pad+(H-pad*2-N*ch)/2;
+
+const h=new Int16Array(N*N);
+const shed=new Int16Array(N*N);
+const idx=(i,j)=>j*N+i;
+
+const drops=38000;
+const cx=N>>1, cy=N>>1;
+for(let d=0;d<drops;d++){
+  const r=Math.random()+Math.random()+Math.random()-1.5;
+  const i=Math.round(cx + r*N*0.30);
+  const j=Math.round(cy + (Math.random()+Math.random()+Math.random()-1.5)*N*0.22);
+  if(i<0||j<0||i>=N||j>=N) continue;
+  h[idx(i,j)]++;
+  const q=[[i,j]];
+  let guard=0;
+  while(q.length && guard++<9000){
+    const [a,b]=q.shift();
+    const k=idx(a,b);
+    if(h[k]<4) continue;
+    h[k]-=4; shed[k]++;
+    for(const [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const x=a+da, y=b+db;
+      if(x<0||y<0||x>=N||y>=N) continue;
+      h[idx(x,y)]++; q.push([x,y]);
+    }
+  }
+}
+
+let maxT=1; for(let k=0;k<shed.length;k++) if(shed[k]>maxT) maxT=shed[k];
+
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+const stops=[[0.00,'#141227'],[0.22,'#2b3a6b'],[0.45,'#4f8fa3'],[0.66,'#c9d97a'],[0.85,'#f2a33c'],[1.00,'#f24b6e']];
+function lerpHex(a,b,t){
+  const pa=parseInt(a.slice(1),16), pb=parseInt(b.slice(1),16);
+  const r=((pa>>16)&255)+(((pb>>16)&255)-((pa>>16)&255))*t;
+  const g=((pa>>8)&255)+(((pb>>8)&255)-((pa>>8)&255))*t;
+  const bl=(pa&255)+((pb&255)-(pa&255))*t;
+  return `rgb(${r|0},${g|0},${bl|0})`;
+}
+function ramp(t){
+  for(let s=0;s<stops.length-1;s++){
+    const [t0,c0]=stops[s], [t1,c1]=stops[s+1];
+    if(t<=t1) return lerpHex(c0,c1,(t-t0)/(t1-t0||1));
+  }
+  return stops[stops.length-1][1];
+}
+
+for(let j=0;j<N;j++){
+  for(let i=0;i<N;i++){
+    const t=shed[idx(i,j)]/maxT;
+    const x=pad+i*cw, y=oh+j*ch;
+    if(t<=0.001){
+      ctx.fillStyle='rgba(239,231,219,0.05)';
+      ctx.fillRect(x+cw*0.35, y+ch*0.35, cw*0.3, ch*0.3);
+      continue;
+    }
+    const v=Math.pow(t,0.62);
+    const s=cw*(0.24+v*0.70);
+    ctx.fillStyle=ramp(v);
+    ctx.fillRect(x+(cw-s)/2, y+(ch-s)/2, s, s);
+  }
+}
+
+Signature.ready.then(()=>{ Signature.sign(ctx, W-110, H-40, {size:34, colour:bone}); });
+</script>
+</body>
+</html>
