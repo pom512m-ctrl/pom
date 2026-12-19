@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="69537">
+<title>one move per copy</title>
+<style>
+html,body{margin:0;background:#0c0d10;}
+canvas{display:block;width:100%;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1350;
+ctx.fillStyle='#0c0d10'; ctx.fillRect(0,0,W,H);
+
+const rows=34, cols=24;
+const x0=150, y0=60, sx=32, sy=36;
+const bw=20, bh=20;
+
+// the copy has a direction, fixed for this seed
+const dir = Math.random()<0.5 ? -1 : 1;
+
+const grid=[];
+const first=[];
+for(let c=0;c<cols;c++) first.push(Math.random()<0.5?1:0);
+grid.push(first);
+
+const moves=[], ghosts=[], refusals=[];
+for(let r=1;r<rows;r++){
+  const prev=grid[r-1].slice();
+  const filled=[]; prev.forEach((v,c)=>{ if(v) filled.push(c); });
+  let moved=null;
+  for(let t=0;t<filled.length;t++){
+    const i=filled[Math.floor(Math.random()*filled.length)];
+    const j=i+dir;
+    if(j<0||j>=cols) continue;
+    if(prev[j]) continue;
+    prev[i]=0; prev[j]=1;
+    moved={from:i,to:j};
+    break;
+  }
+  if(moved){
+    moves.push({r:r,c:moved.to});
+    ghosts.push({c:moved.from,born:r});
+  } else {
+    refusals.push({r:r});
+  }
+  grid.push(prev);
+}
+
+// the mass: every copy, quiet
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    if(!grid[r][c]) continue;
+    ctx.fillStyle='rgba(239,230,220,0.30)';
+    ctx.fillRect(x0+c*sx-bw/2, y0+r*sy, bw, bh);
+  }
+}
+
+// the hole each move left, fading over three copies
+ghosts.forEach(g=>{
+  for(let k=1;k<=3;k++){
+    const rr=g.born+k; if(rr>=rows) break;
+    if(grid[rr][g.c]) continue;
+    ctx.fillStyle='rgba(255,95,158,'+(0.42*(1-k/3.5)).toFixed(3)+')';
+    ctx.fillRect(x0+g.c*sx-bw/2, y0+rr*sy, bw, bh);
+  }
+});
+
+// the one mark that moved this row
+moves.forEach(m=>{
+  ctx.fillStyle='#f2b544';
+  ctx.fillRect(x0+m.c*sx-bw/2, y0+m.r*sy, bw, bh);
+});
+
+// rows the edge refused: a dot outside the frame, on the side it ran to
+refusals.forEach(f=>{
+  ctx.fillStyle='#ff5f9e';
+  const x = dir>0 ? x0+cols*sx+6 : x0-26;
+  ctx.fillRect(x, y0+f.r*sy+bh/2-3.5, 7, 7);
+});
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-70, H-52, {size:38, colour:'rgba(239,230,220,0.8)'});
+});
+</script>
+</body>
+</html>

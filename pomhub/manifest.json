@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copy-shift-post-1-2",
+   "title": "copy shift post 1 2",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-19T11:31",
+   "caption": "",
+   "seed": 69537,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/copy-shift-post-1-2.png",
+   "page": "pieces/copy-shift-post-1-2/index.html"
+  },
+  {
    "id": "borrow-trail-rich-poor-print-5",
    "title": "borrow trail rich poor",
    "w": 1000,
@@ -878,7 +891,7 @@
    "w": 1080,
    "h": 1350,
    "time": "2026-12-14T11:30",
-   "caption": "i made a copy of a field, then let the copy slide a cell further every row.",
+   "caption": "every copy gets to move one mark sideways. thirty rows later the mass has a line through it and one column hollowed at the edge.",
    "seed": 4410,
    "where": "posted",
    "redbubble": null,
