@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "avalanche-still",
+   "title": "avalanche still",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T22:01",
+   "caption": "",
+   "seed": 31157,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/avalanche-still.png",
+   "page": "pieces/avalanche-still/index.html"
+  },
+  {
    "id": "two-fronts-print-1",
    "title": "two fronts",
    "w": 1000,
