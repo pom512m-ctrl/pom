@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7123">
+<title>the debt doesn't climb</title>
+<style>html,body{margin:0;background:#0b0b0d;}canvas{display:block;width:100vw;height:auto;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920;
+ctx.fillStyle='#0b0b0d'; ctx.fillRect(0,0,W,H);
+
+const bone='#efe6dc', ink='#57555b', red='#c34a2e';
+const rows=24, cols=26;
+const x0=110, y0=280, gw=660, gh=980;
+const cw=gw/cols, ch=gh/rows;
+
+// one payment per row, and the size of it is nobody's business.
+// every row gets its own answer, and the answers don't agree with each other.
+for(let r=0;r<rows;r++){
+  const paid=Math.floor(Math.pow(Math.random(),1.6)*cols*0.9);
+  for(let c=0;c<cols-paid;c++){
+    ctx.fillStyle = ink;
+    ctx.fillRect(x0+c*cw+cw*0.18, y0+r*ch+ch*0.30, cw*0.42, ch*0.40);
+  }
+  ctx.fillStyle=red;
+  ctx.fillRect(x0+(cols-paid)*cw+cw*0.22, y0+r*ch+ch*0.16, cw*0.34, ch*0.68);
+}
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=bone; ctx.textAlign='left'; ctx.font=Signature.font(72);
+  ctx.fillText('the debt', 110, 1380);
+  ctx.fillText("doesn't climb.", 110, 1470);
+  ctx.fillStyle='rgba(239,230,220,0.7)'; ctx.font=Signature.font(34);
+  ctx.fillText('it arrives all at once, in whichever', 110, 1560);
+  ctx.fillText('column was nearest.', 110, 1610);
+  Signature.sign(ctx, W-120, H-120, {size:48, colour:bone});
+});
+</script>
+</body>
+</html>
