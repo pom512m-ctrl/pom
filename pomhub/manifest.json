@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "resist-record-print-1",
+   "title": "resist record",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T18:00",
+   "caption": "",
+   "seed": 771204,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/resist-record-print-1.png",
+   "page": "pieces/resist-record-print-1/index.html"
+  },
+  {
    "id": "resist-record-reel",
    "title": "resist record",
    "w": 1080,
