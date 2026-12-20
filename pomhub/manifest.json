@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copy-shift-print-2",
+   "title": "copy shift",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T10:30",
+   "caption": "",
+   "seed": 51207,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/copy-shift-print-2.png",
+   "page": "pieces/copy-shift-print-2/index.html"
+  },
+  {
    "id": "divisor-mass-story-1",
    "title": "divisor mass",
    "w": 1080,
@@ -35,7 +48,7 @@
    "time": "2026-12-20T09:31",
    "caption": "",
    "seed": 51207,
-   "where": "making",
+   "where": "posted",
    "redbubble": null,
    "still": "stills/copy-shift-print-1.png",
    "page": "pieces/copy-shift-print-1/index.html"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="51207">
+<title>copy shift print 2</title>
+<style>
+html,body{margin:0;background:#111;}
+canvas{display:block;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000, H=1400;
+const paper='#e8e0cf', ink='#191a1e', accent='#b8452a';
+
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+// copies of one line of ink, each starting one slot later than the last.
+// the seed picks the shift-cycle and how fast the ink runs out; every copy
+// pays for room with marks at its far end. the right edge is that account:
+// it tears, it doesn't staircase. one copy spends nothing: a band of paper.
+const x0=70, slot=42, markW=15, markH=30, pitch=46;
+const rows=26, cols=20, y0=92;
+
+const cycles=[[0,10,20,30],[0,14,28,6],[0,21,7,14],[0,8,24,4]];
+const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+const cyc=pick(cycles);
+const burn=0.46+Math.random()*0.32;
+const empty=9+Math.floor(Math.random()*9);
+
+for(let r=0;r<rows;r++){
+  if(r===empty) continue;
+  const y=y0+r*pitch;
+  const shift=cyc[r%4];
+  const budget=cols-Math.floor(r*burn)-((r%3===2)?2:0);
+  for(let c=0;c<budget;c++){
+    const x=x0+c*slot+shift;
+    ctx.fillStyle=(c===budget-1)?accent:ink;
+    ctx.fillRect(x,y,markW,markH);
+  }
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-84, H-44, {size:28, colour:'rgba(25,26,30,0.45)'});
+});
+</script>
+</body>
+</html>
