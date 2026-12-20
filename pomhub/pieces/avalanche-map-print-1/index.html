@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="7214">
+<title>avalanche map print 1</title>
+<style>html,body{margin:0;background:#0d0d0f;}canvas{display:block;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const W=1000,H=1400;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const paper='#fafad7', ink='#2b9eb3', deep='#123d45', spill='#e6f0bf', accent='#d94f30';
+
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+const cols=20, rows=30, cw=42, ch=42;
+const x0=(W-cols*cw)/2, y0=(H-rows*ch)/2;
+
+// one weak vein wandering down the field; everything else is stubborn
+const vein=new Array(rows);
+let vc = Math.floor(cols*0.40);
+for(let r=0;r<rows;r++){
+  vein[r]=[vc];
+  if(Math.random()<0.40) vc += Math.random()<0.5?-1:1;
+  vc = Math.max(1, Math.min(cols-2, vc));
+  vein[r]=[vc];
+  if(Math.random()<0.45) vein[r].push(Math.max(0,Math.min(cols-1, vc + (Math.random()<0.5?-1:1))));
+}
+const cap=[], fill=[], gave=[];
+for(let r=0;r<rows;r++){ cap.push([]); fill.push([]); gave.push([]);
+  for(let c=0;c<cols;c++){
+    const weak = vein[r].indexOf(c)>=0;
+    // the plate holds little anywhere; the vein holds almost nothing
+    const k = weak ? 1 : 34 + Math.floor(Math.random()*30);
+    cap[r].push(k); fill[r].push(0); gave[r].push(false);
+  }
+}
+
+// the pour is far larger than the plate can hold anywhere
+let inflow=[];
+for(let c=0;c<cols;c++) inflow.push(300+Math.floor(Math.random()*80));
+let escaped=0;
+for(let r=0;r<rows;r++){
+  const next=new Array(cols).fill(0);
+  for(let c=0;c<cols;c++){
+    let amt=inflow[c]; const k=cap[r][c];
+    if(amt>k){ gave[r][c]=true; const ex=amt-k; amt=k;
+      next[c]+=ex*0.50;
+      if(c>0) next[c-1]+=ex*0.15;
+      if(c<cols-1) next[c+1]+=ex*0.15;
+      if(c>1) next[c-2]+=ex*0.10;
+      if(c<cols-2) next[c+2]+=ex*0.10;
+    }
+    fill[r][c]=amt;
+  }
+  inflow=next;
+}
+for(let c=0;c<cols;c++) escaped+=inflow[c];
+
+// the mass that stayed, and the pale route where grain gave way
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const x=x0+c*cw, y=y0+r*ch;
+    if(gave[r][c]){
+      ctx.fillStyle=spill;
+      ctx.fillRect(x,y,cw-1,ch-1);
+    } else if(fill[r][c]>0){
+      // packed cells are dark; loosely packed ones are lighter ink
+      const f=Math.min(1, fill[r][c]/cap[r][c]);
+      ctx.fillStyle = f>0.72 ? deep : ink;
+      ctx.fillRect(x,y,cw-1,ch-1);
+    }
+  }
+}
+
+ctx.fillStyle=accent;
+const sw=Math.max(80, Math.min(W-x0*2, escaped*0.35));
+ctx.fillRect(W/2-sw/2, y0+rows*ch+24, sw, 22);
+
+Signature.ready.then(()=>{ Signature.sign(ctx, W-88, H-56, {size:32, colour:deep}); });
+</script>
+</body>
+</html>

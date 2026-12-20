@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "avalanche-map-print-1",
+   "title": "avalanche map",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T12:00",
+   "caption": "",
+   "seed": 7214,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/avalanche-map-print-1.png",
+   "page": "pieces/avalanche-map-print-1/index.html"
+  },
+  {
    "id": "tidy-ramp-story-1",
    "title": "tidy ramp",
    "w": 1080,
