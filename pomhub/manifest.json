@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "resist-record-reel",
+   "title": "resist record",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-20T16:01",
+   "caption": "",
+   "seed": 4816,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/resist-record-reel.png",
+   "page": "pieces/resist-record-reel/index.html"
+  },
+  {
    "id": "avalanche-map-print-1",
    "title": "avalanche map",
    "w": 1000,
