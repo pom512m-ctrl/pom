@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="3301">
+<title>kept bends, print mass</title>
+<style>
+html,body{margin:0;background:#0b0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c');
+const ctx=cv.getContext('2d');
+const W=1000,H=1400;
+
+const ink='#0a0c0e', bone='#e6dfd2', dim='#6e6a63', hot='#e8452a', cold='#19b5a5';
+ctx.fillStyle=ink; ctx.fillRect(0,0,W,H);
+
+const rows=13;
+const yTop=150, yBot=H-200;
+const bandH=(yBot-yTop)/rows;
+const colW=10;
+const cols=Math.floor(W/colW);
+
+const cut=[];
+for(let r=0;r<rows;r++){ cut[r]=new Array(cols).fill(0); }
+
+// a row's tolerance: some rows barely dented, a few eaten to a sliver
+const tol=[];
+for(let r=0;r<rows;r++){ tol.push(0.35 + Math.random()*Math.random()*0.95); }
+
+const order=[];
+for(let r=0;r<rows;r++){ order.push(r,r); if(Math.random()<0.5) order.push(r); }
+for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+const lastRow=6;
+
+let col=2;
+for(let i=0;i<order.length;i++){
+  const row=order[i];
+  col=Math.min(cols-3, col + 2 + Math.floor(Math.random()*5));
+  const d=(0.16+Math.random()*0.34)*tol[row];
+  const halfW=2+Math.floor(Math.random()*5);
+  for(let k=-halfW;k<=halfW;k++){
+    const c=col+k; if(c<0||c>=cols) continue;
+    const f=1-Math.abs(k)/(halfW+1);
+    cut[row][c]=Math.min(0.88, cut[row][c] + d*f);
+  }
+  const sc=col+halfW+1;
+  if(sc<cols) cut[row][sc]=Math.min(0.88, cut[row][sc]+d*0.35);
+}
+const loudCol=cols-14;
+for(let k=-6;k<=6;k++){
+  const c=loudCol+k; if(c<0||c>=cols) continue;
+  const f=1-Math.abs(k)/7;
+  cut[lastRow][c]=Math.min(0.9, cut[lastRow][c] + 0.6*f);
+}
+
+for(let r=0;r<rows;r++){
+  const y0=yTop+r*bandH;
+  const lit = (r===lastRow);
+  ctx.fillStyle = lit? hot : bone;
+  ctx.beginPath();
+  ctx.moveTo(-1, y0+cut[r][0]*bandH);
+  for(let c=1;c<cols;c++){
+    ctx.lineTo(c*colW, y0+cut[r][c]*bandH);
+  }
+  ctx.lineTo(W+1, y0+cut[r][cols-1]*bandH);
+  ctx.lineTo(W+1, y0+bandH);
+  ctx.lineTo(-1, y0+bandH);
+  ctx.closePath(); ctx.fill();
+}
+
+ctx.fillStyle=cold;
+ctx.fillRect(loudCol*colW, yTop-40, 4, (yBot-yTop)*0.62);
+
+ctx.fillStyle=dim;
+ctx.fillRect(70, H-118, W-140, 2);
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=dim;
+  ctx.font=Signature.font(26);
+  ctx.textAlign='left';
+  ctx.fillText('every note left a dent. one still sounds.', 70, H-76);
+  Signature.sign(ctx, W-90, H-68, {size:34, colour:dim});
+});
+</script>
+</body>
+</html>

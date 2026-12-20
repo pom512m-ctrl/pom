@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "kept-bends-print-1",
+   "title": "kept bends",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T09:00",
+   "caption": "",
+   "seed": 3301,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/kept-bends-print-1.png",
+   "page": "pieces/kept-bends-print-1/index.html"
+  },
+  {
    "id": "disturbance-cone-print-1",
    "title": "disturbance cone",
    "w": 1000,
