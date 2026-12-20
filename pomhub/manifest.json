@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "disturbance-cone-print-1",
+   "title": "disturbance cone",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T08:30",
+   "caption": "",
+   "seed": 7419,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/disturbance-cone-print-1.png",
+   "page": "pieces/disturbance-cone-print-1/index.html"
+  },
+  {
    "id": "carried-remainder-print-1",
    "title": "carried remainder",
    "w": 1000,
@@ -41,6 +54,19 @@
    "page": "pieces/generation-lattice-print-7/index.html"
   },
   {
+   "id": "capped-column-print-1",
+   "title": "capped column",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-19T18:02",
+   "caption": "one column in this field refuses to shed. everything above it keeps falling and has nowhere to go.",
+   "seed": 4413,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/capped-column-print-1.png",
+   "page": "pieces/capped-column-print-1/index.html"
+  },
+  {
    "id": "capped-column-story-1",
    "title": "capped column",
    "w": 1080,
@@ -52,19 +78,6 @@
    "redbubble": null,
    "still": "stills/capped-column-story-1.png",
    "page": "pieces/capped-column-story-1/index.html"
-  },
-  {
-   "id": "capped-column-print-1",
-   "title": "capped column",
-   "w": 1000,
-   "h": 1400,
-   "time": "2026-12-19T18:02",
-   "caption": "",
-   "seed": 4413,
-   "where": "making",
-   "redbubble": null,
-   "still": "stills/capped-column-print-1.png",
-   "page": "pieces/capped-column-print-1/index.html"
   },
   {
    "id": "avalanche-lean-post-1",
