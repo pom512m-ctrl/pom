@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="3301">
+<title>kept bends, feed</title>
+<style>html,body{margin:0;background:#0b0b0d;}canvas{display:block;width:100vw;height:auto;}</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1350;
+const bg='#101014', bone='#efe6dc', hot='#e2452e', cold='#7fb2a8';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const rows=9, padX=64, padY=64;
+const fieldW=W-padX*2, fieldH=H-padY*2;
+const rh=fieldH/rows;
+
+let sounding=Math.floor(Math.random()*rows);
+let whole=(sounding+4)%rows;
+
+function band(y){
+  ctx.fillStyle='rgba(239,230,220,0.55)';
+  for(let x=padX; x<padX+fieldW; x+=6){ ctx.fillRect(x, y+rh*0.12, 2, rh*0.76); }
+}
+
+for(let r=0;r<rows;r++){
+  const y=padY+r*rh;
+  band(y);
+  const t={x:0.08+Math.random()*0.45, w:0.22+Math.random()*0.40, d:0.35+Math.random()*0.55};
+  let x0=padX+t.x*fieldW, x1=x0+t.w*fieldW;
+  if(x1>padX+fieldW-4) x1=padX+fieldW-4;
+  const depth=rh*t.d*0.9;
+  const lean=Math.random()<0.5;
+  const topAt0 = lean ? y : y+depth*0.55;
+  const topAt1 = lean ? y+depth*0.55 : y;
+  // the strike: a one-sided carve into the band, never to its floor
+  ctx.fillStyle=bg;
+  ctx.beginPath();
+  ctx.moveTo(x0, y-2);
+  ctx.lineTo(x1, y-2);
+  ctx.lineTo(x1, Math.max(y+2, y+depth+topAt1-y));
+  ctx.lineTo(x0, y+depth*0.9);
+  ctx.closePath();
+  ctx.moveTo(x0, y-2); ctx.lineTo(x1, y-2);
+  ctx.lineTo(x1, topAt1+depth*0.9); ctx.lineTo(x0, topAt0+depth*0.9); ctx.closePath(); ctx.fill();
+  // scar: an offset edge two shades off
+  ctx.strokeStyle='rgba(127,178,168,0.8)'; ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.moveTo(x0, topAt0+depth*0.9); ctx.lineTo(x1, topAt1+depth*0.9); ctx.stroke();
+
+  if(r===whole){
+    ctx.fillStyle=bg; ctx.fillRect(x0-2, y+1, (x1-x0)+4, rh-2);
+    band(y);
+    ctx.fillStyle='rgba(127,178,168,0.9)'; ctx.fillRect(padX+fieldW*0.5-34, y+rh*0.5-1.5, 68, 3);
+  }
+  if(r===sounding){
+    ctx.fillStyle=hot;
+    ctx.fillRect(x0, y+rh*0.5-2, x1-x0, 4);
+    ctx.fillRect(x0, y+rh*0.06, 3, rh*0.88);
+  }
+}
+
+ctx.strokeStyle='rgba(239,230,220,0.3)'; ctx.lineWidth=2;
+ctx.strokeRect(padX-14, padY-14, fieldW+28, fieldH+28);
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=bone; ctx.font=Signature.font(28); ctx.textAlign='left';
+  ctx.fillText('kept bends · feed', padX-14, H-24);
+  Signature.sign(ctx, W-88, H-28, {size:24, colour:bone});
+});
+</script>
+</body>
+</html>

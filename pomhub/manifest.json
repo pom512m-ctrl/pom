@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "kept-bends-post-2",
+   "title": "kept bends",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-20T11:00",
+   "caption": "the tune keeps what it damages. every strike cuts one side of a band and the scar stays. one band is left whole because the note never landed, and the one still sounding is the only hot thing in the frame.",
+   "seed": 3301,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/kept-bends-post-2.png",
+   "page": "pieces/kept-bends-post-2/index.html"
+  },
+  {
    "id": "copy-shift-print-2",
    "title": "copy shift",
    "w": 1000,
