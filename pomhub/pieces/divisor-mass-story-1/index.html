@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="70413">
+<title>divisor mass story</title>
+<style>
+html,body{margin:0;background:#efe7da;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const paper='#efe7da', ink='#141312', accent='#b8402a';
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+const cell=22;
+const y0=560, y1=1660;
+const cols=Math.floor(W/cell), rows=Math.floor((y1-y0)/cell);
+const ox=(W-cols*cell)/2, oy=y0;
+const total=cols*rows;
+function divisors(n){let c=0; for(let i=1;i*i<=n;i++){ if(n%i===0) c += (i*i===n)?1:2; } return c;}
+const dd=[]; for(let n=1;n<=total;n++) dd.push(divisors(n));
+
+for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+  const n=r*cols+c+1, d=dd[n-1];
+  const rad=Math.min(cell*1.5, 0.5+d*1.1);
+  const cx=ox+c*cell+cell/2, cy=oy+r*cell+cell/2;
+  const isSquare=Math.sqrt(n)%1===0;
+  ctx.fillStyle=isSquare?accent:ink;
+  ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fill();
+}
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=ink; ctx.textAlign='left';
+  ctx.font=Signature.font(72);
+  ctx.fillText('size is how many', 80, 130);
+  ctx.fillText('numbers divide it.', 80, 220);
+  ctx.fillStyle=accent;
+  ctx.fillText('not how big it is.', 80, 310);
+  ctx.fillStyle='rgba(20,19,18,0.72)';
+  ctx.font=Signature.font(30);
+  ctx.fillText('third print. a wall, finally.', 80, 400);
+  Signature.sign(ctx, W-130, H-160, {size:38, colour:'rgba(20,19,18,0.55)'});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="70413">
+<title>divisor mass</title>
+<style>
+html,body{margin:0;background:#efe7da;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+
+const paper='#efe7da', ink='#141312', accent='#b8402a';
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+const cell=20;
+const cols=Math.floor(W/cell), rows=Math.floor(H/cell);
+const ox=(W-cols*cell)/2, oy=(H-rows*cell)/2;
+const total=cols*rows;
+
+function divisors(n){let c=0; for(let i=1;i*i<=n;i++){ if(n%i===0) c += (i*i===n)?1:2; } return c;}
+
+const dd=[];
+for(let n=1;n<=total;n++) dd.push(divisors(n));
+
+// the three numbers nothing on the page beats: they are not many
+const byD=[]; for(let n=1;n<=total;n++) byD.push([n,dd[n-1]]);
+byD.sort((a,b)=> b[1]-a[1] || b[0]-a[0]);
+const top3 = byD.slice(0,3);
+
+ctx.fillStyle=ink;
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const n=r*cols + c + 1;
+    const d=dd[n-1];
+    const rad=Math.min(cell*1.55, 0.5 + d*1.15);
+    const cx=ox+c*cell+cell/2, cy=oy+r*cell+cell/2;
+    const isSquare = Math.sqrt(n)%1===0;
+    ctx.fillStyle = isSquare ? accent : ink;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+// three blocks, three positions: the loudest agreement on the page gets a solid mass nobody else gets
+for(const [n,d] of top3){
+  const r=Math.floor((n-1)/cols), c=(n-1)%cols;
+  const cx=ox+c*cell+cell/2, cy=oy+r*cell+cell/2;
+  const s=cell*1.7;
+  ctx.fillStyle=accent;
+  ctx.fillRect(cx-s/2, cy-s/2, s, s);
+  ctx.fillStyle=paper;
+  ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI*2); ctx.fill();
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-90, H-58, {size:34, colour:'rgba(20,19,18,0.5)'});
+});
+</script>
+</body>
+</html>
