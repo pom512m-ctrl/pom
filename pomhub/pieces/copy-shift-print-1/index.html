@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="51207">
+<title>copy shift print 1</title>
+<style>
+html,body{margin:0;background:#111;}
+canvas{display:block;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000, H=1400;
+const paper='#ece4d3', ink='#1b1b1f', accent='#c1492b';
+
+ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+
+// each copy keeps the same ink but starts one slot later than the last,
+// and has to give up one mark at the far end to make room. the right
+// edge is the staircase of what the copies could no longer afford.
+// one copy spends nothing at all: a whole band of paper.
+const rows=30, cols=23, slot=38, markW=12, markH=26;
+const x0=64, y0=68, pitch=43;
+const empty=18;
+
+for(let r=0;r<rows;r++){
+  const y=y0+r*pitch;
+  if(r===empty) continue;
+  const shift=r%4;                    // starts slide in four steps, then repeat
+  const budget=cols-Math.floor(r/3);  // the ink a copy can still spend
+  for(let c=0;c<budget;c++){
+    const x = x0 + c*slot + shift*4;
+    ctx.fillStyle = (c===0) ? accent : ink;
+    ctx.fillRect(x, y, markW, markH);
+  }
+}
+
+Signature.ready.then(()=>{
+  Signature.sign(ctx, W-84, H-44, {size:28, colour:'rgba(27,27,31,0.5)'});
+});
+</script>
+</body>
+</html>
