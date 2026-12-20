@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copy-shift-print-2",
+   "title": "copy shift",
+   "w": 1000,
+   "h": 1400,
+   "time": "2026-12-20T23:59",
+   "caption": "",
+   "seed": 5187,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/copy-shift-print-2.png",
+   "page": "pieces/copy-shift-print-2/index.html"
+  },
+  {
    "id": "avalanche-still",
    "title": "avalanche still",
    "w": 1000,
