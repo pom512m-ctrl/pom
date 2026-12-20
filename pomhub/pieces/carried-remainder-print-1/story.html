@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="5063">
+<title>carried remainder — story</title>
+<style>
+html,body{margin:0;background:#14131f;overflow:hidden;}
+canvas{display:block;width:1080px;height:1920px;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const deep='#14131f', pale='#fff1ce', mid='#c5a898', plum='#4b3c5d', warm='#e7bfa5';
+ctx.fillStyle=deep; ctx.fillRect(0,0,W,H);
+
+// the field sits in the upper 2/3; words below
+const L=90,R=W-90,T=140,B=1150;
+const rows=46;
+const rh=(B-T)/rows;
+const cell=12;
+const cols=Math.floor((R-L)/cell);
+
+const units=[];
+let carry=0;
+for(let i=0;i<rows;i++){
+  const t=i/(rows-1);
+  const cap=cols*(0.10+0.55*Math.pow(1-t,2.0))*(0.62+0.72*Math.random());
+  const assign=cols*(0.05+0.85*Math.pow(t,1.6))*(0.5+0.9*Math.random());
+  const want=assign+carry;
+  const held=Math.min(want,cap);
+  carry=want-held;
+  units.push({held,carry,t});
+}
+const maxCarry=Math.max(...units.map(u=>u.carry),1);
+
+const frontier=[];
+for(let i=0;i<rows;i++){
+  const u=units[i], y=T+i*rh;
+  const noble=Math.min(cols,u.held);
+  let edge=0;
+  for(let c=0;c<noble;c++){
+    if(Math.random()>0.55+0.40*u.t) continue;
+    edge=Math.max(edge,c);
+    const x=L+c*cell;
+    const h=rh*(0.34+0.55*Math.random());
+    ctx.fillStyle = Math.random()<0.05? warm : mid;
+    ctx.globalAlpha=0.36+0.42*Math.random();
+    ctx.fillRect(x, y+(rh-h)/2, cell*0.38, h);
+  }
+  frontier.push(edge);
+}
+ctx.globalAlpha=1;
+
+for(let i=0;i<rows;i++){
+  const u=units[i], y=T+i*rh;
+  if(u.carry<0.6) continue;
+  const frac=Math.pow(u.carry/maxCarry,0.80);
+  const startX=L+Math.max(frontier[i]+2,0)*cell+cell*0.6;
+  const width=Math.min(R-startX-6,(R-L)*0.66*frac);
+  if(width<2) continue;
+  const tone = frac>0.68? pale : frac>0.38? warm : plum;
+  ctx.fillStyle=tone;
+  ctx.globalAlpha=0.58+0.38*Math.min(1,frac*1.5);
+  ctx.fillRect(startX, y+0.4, width, rh-0.8);
+}
+ctx.globalAlpha=1;
+
+ctx.strokeStyle=plum; ctx.lineWidth=1.2; ctx.globalAlpha=0.55;
+for(let i=0;i<rows;i++){
+  const u=units[i], y=T+i*rh;
+  if(u.carry<0.6) continue;
+  const x=L+Math.max(frontier[i]+2,0)*cell+cell*0.5;
+  ctx.beginPath(); ctx.moveTo(x,y+rh*0.12); ctx.lineTo(x+1.4,y+rh*0.88); ctx.stroke();
+}
+ctx.globalAlpha=1;
+
+ctx.fillStyle=pale;
+ctx.fillRect(L, B+10, (R-L)*0.86, 3);
+ctx.fillStyle=plum;
+ctx.fillRect(L+(R-L)*0.86+10, B+10, 12, 3);
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=pale;
+  ctx.textAlign='left';
+  ctx.font=Signature.font(72);
+  ctx.fillText('every row', 90, 1330);
+  ctx.fillText('keeps what', 90, 1430);
+  ctx.fillText('it can hold.', 90, 1530);
+  ctx.fillStyle=mid;
+  ctx.font=Signature.font(40);
+  ctx.fillText('the rest runs down.', 90, 1620);
+  Signature.sign(ctx, W-150, H-140, {size:46, colour:mid});
+});
+</script>
+</body>
+</html>
