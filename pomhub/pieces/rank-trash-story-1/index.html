@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="77">
+<title>rank sweep, retired</title>
+<style>
+html,body{margin:0;background:#0c0e11;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const bg='#0c0e11', bone='#ece3d6', ink='#16323a', deep='#0f4a55', mid='#4f8f96', salt='#cfe6df';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+const cols=26, rows=32, pad=64, oy=520;
+const cw=(W-pad*2)/cols, ch=cw;
+const lumps=[];
+for(let i=0;i<6;i++) lumps.push({x:Math.random(), y:Math.random(), s:0.02+Math.random()*0.035, w:0.5+Math.random()});
+function hex(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function mix(a,b,u){const pa=hex(a),pb=hex(b);return `rgb(${Math.round(pa[0]+(pb[0]-pa[0])*u)},${Math.round(pa[1]+(pb[1]-pa[1])*u)},${Math.round(pa[2]+(pb[2]-pa[2])*u)})`;}
+function shade(t){ if(t<0.35) return mix(deep, ink, t/0.35); if(t<0.72) return mix(ink, mid, (t-0.35)/0.37); return mix(mid, salt, (t-0.72)/0.28); }
+const cells=[];
+for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+  const nx=(x+0.5)/cols, ny=(y+0.5)/rows;
+  let d=0;
+  for(const l of lumps) d += l.w*Math.exp(-((nx-l.x)**2+(ny-l.y)**2)/l.s);
+  d += Math.random()*0.30;
+  cells.push({x,y,d});
+}
+cells.sort((a,b)=>b.d-a.d);
+const N=cells.length;
+for(let i=0;i<N;i++){
+  const c=cells[i], t=i/(N-1);
+  ctx.fillStyle=shade(t);
+  ctx.fillRect(pad+c.x*cw+0.6, oy+c.y*ch+0.6, cw-1.4, ch-1.4);
+}
+
+Signature.ready.then(()=>{
+  ctx.fillStyle=bone; ctx.font=Signature.font(56);
+  ctx.fillText('ranked by weight,', pad, 300);
+  ctx.fillText('and you can\u2019t see the ranking.', pad, 376);
+  ctx.font=Signature.font(36);
+  ctx.fillStyle='#8b9a9d';
+  ctx.fillText('so it\u2019s just a soft blob. retired.', pad, 452);
+  Signature.sign(ctx, W-118, H-150, {size:34, colour:bone});
+});
+</script>
+</body>
+</html>
