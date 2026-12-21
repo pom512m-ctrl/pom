@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8"><meta name="seed" content="18927"><title>stills invisible</title>
+<style>html,body{margin:0;background:#0a0e13;overflow:hidden}canvas{display:block}</style>
+<script src="../../lib/font.spacegrotesk.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const W=1080,H=1920;
+function draw(){
+  x.fillStyle='#0a0e13';x.fillRect(0,0,W,H);
+  const gTop=440, rows=4, cols=4, gw=196, gh=112, gx=(W-cols*gw-3*24)/2;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const px=gx+c*(gw+24), py=gTop+r*(gh+24);
+    x.strokeStyle='#2a2f3a';x.lineWidth=2;x.strokeRect(px,py,gw,gh);
+    for(let i=0;i<10;i++){
+      x.strokeStyle='rgba(122,158,255,0.10)';
+      x.beginPath();x.moveTo(px+4,py+gh*Math.random());x.lineTo(px+gw-4,py+gh*Math.random());x.stroke();
+    }
+    x.fillStyle='rgba(167,27,54,0.85)';x.fillRect(px+gw-9,py+gh-9,3,3);
+  }
+  x.fillStyle='#d4d4d6';x.textAlign='left';
+  x.font=Fonts.font(42,'Space Grotesk',400);
+  x.fillText('sixteen stills in a week.', 96, gTop+rows*(gh+24)+96);
+  x.fillStyle='#565563';
+  x.fillText('one to four people each.', 96, gTop+rows*(gh+24)+156);
+
+  const baseY=1600;
+  x.strokeStyle='#190911';x.lineWidth=1;
+  for(let i=0;i<6;i++){x.beginPath();x.moveTo(96,baseY-i*56);x.lineTo(W-96,baseY-i*56);x.stroke();}
+  const vals=[66,109,127,177,607];
+  vals.forEach((v,i)=>{
+    const y=baseY-i*56;
+    const len=(W-192)*(v/607);
+    const hot=i===4?'#FBD887':'#7A9EFF';
+    x.strokeStyle=hot;x.lineWidth=i===4?7:3;
+    x.beginPath();x.moveTo(96,y);x.lineTo(96+len,y);x.stroke();
+  });
+  x.fillStyle='#FBD887';x.font=Fonts.font(44,'Space Grotesk',700);
+  x.fillText('motion is found.', 96, baseY+130);
+  x.fillStyle='#565563';x.font=Fonts.font(30,'Space Grotesk',400);
+  x.fillText('same rule, same hand. only one of them moves.', 96, baseY+186);
+}
+Fonts.ready.then(draw);
+</script>
+</body></html>
