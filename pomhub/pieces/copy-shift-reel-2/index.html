@@ -23,13 +23,13 @@ var WARM   = [217,162,74];
 var HOT    = [255,241,208];
 
 var N = 22;
-var ROWS = 125;
+var ROWS = 72;
 var STEP_A = 5;
 var STEP_B = 8;
 
 var x0 = 84, x1 = W - 110;
 var dx = (x1 - x0) / (N - 1);
-var y0 = 150, y1 = H - 230;
+var y0 = 170, y1 = H - 300;
 var dy = (y1 - y0) / (ROWS - 1);
 
 var pos = [], budget = [], used = [], wall = 0, r = 0, lastT = 0;
@@ -44,7 +44,7 @@ function setup(){
   createCanvas(W, H);
   background(GROUND);
   noStroke();
-  for (var k = 0; k < 16; k++) stepRow(STEP_A, 1);
+  for (var k = 0; k < 30; k++) stepRow(STEP_A, 1);
 }
 
 function mix(a,b,t){ return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)]; }
@@ -66,22 +66,22 @@ function stepRow(step, loud){
     var t = pos[m2] / (N - 1);
     var col = mix(COOL, WARM, t);
     var atWall = (pos[m2] === N - 1);
-    var c = atWall ? mix(col, HOT, 0.5) : col;
-    fill(rgba(c, (atWall ? 0.42 : 0.20) * loud));
+    var c = atWall ? mix(col, HOT, 0.55) : col;
+    fill(rgba(c, (atWall ? 0.55 : 0.26) * loud));
     rect(x0 + pos[m2] * dx - 4, y - dy * 0.34, 8, dy * 0.68);
   }
   // each arrival is one tick in the column, drawn once and kept
   for (var a = 0; a < arrived.length; a++){
     wall = Math.min(N, wall + 1);
     var c2 = mix(WARM, HOT, 0.4 + 0.4 * Math.random());
-    fill(rgba(c2, 0.7));
-    rect(x1 + 26 + Math.random() * 14, y - dy * 0.5, 5 + Math.random() * 5, dy);
+    fill(rgba(c2, 0.8));
+    rect(x1 + 28 + Math.random() * 14, y - dy * 0.5, 5 + Math.random() * 5, dy * 0.9);
   }
   r++;
 }
 
 function drawWall(glow){
-  fill(rgba(HOT, 0.06 + 0.12 * glow));
+  fill(rgba(HOT, 0.06 + 0.14 * glow));
   rect(x1 + 20, y0 - 40, 2, y1 - y0 + 80);
 }
 
@@ -94,8 +94,9 @@ function draw(){
     var onsets = Music.onsets(lastT, t, 'ticks');
     for (var j = 0; j < onsets.length; j++){
       stepRow(step, 0.75 + 0.4 * onsets[j].vel / 127);
+      if (j % 2 === 1) stepRow(step, 0.6);
     }
-  } else if (frameCount % 3 === 0) {
+  } else if (frameCount % 2 === 0) {
     stepRow(step, 1);
   }
   lastT = t;
