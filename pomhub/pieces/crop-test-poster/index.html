@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="41207">
+<style>
+html,body{margin:0;background:#0b0f14;overflow:hidden}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/font.spacegrotesk.js"></script>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+// field: rows of ticks, each row a fixed ink budget, one column refuses
+const COLS = 34, ROWS = 58;
+const padX = 90, padTop = 560, padBot = 300;
+const cw = (W - padX*2) / COLS;
+const rh = (H - padTop - padBot) / ROWS;
+const cool = '#1c2a33', warm = '#c9ab6a', hot = '#f7e6c8', mid = '#5f7a6a';
+
+ctx.fillStyle = '#0b0f14'; ctx.fillRect(0,0,W,H);
+
+// the column that refuses to shed
+const REFUSE = Math.floor(COLS*0.78);
+
+for(let r=0;r<ROWS;r++){
+  let budget = Math.floor(COLS*(0.25 + 0.5*Math.random()));
+  // a slow drift: the pile builds to the right over the rows
+  budget = Math.floor(budget * (0.5 + 0.5*(r/ROWS)));
+  for(let k=0;k<budget;k++){
+    const col = k % COLS;
+    if(col === REFUSE) continue;
+    const x = padX + col*cw + cw*0.5;
+    const y = padTop + r*rh + rh*0.5;
+    const jitter = (Math.random()-0.5)*rh*0.35;
+    ctx.fillStyle = k < budget*0.5 ? cool : (Math.random()<0.12 ? warm : mid);
+    ctx.fillRect(x, y + jitter, cw*0.42, Math.max(1, rh*0.32));
+  }
+}
+
+// the refusing column, full height, one grain short at the bottom
+for(let r=0;r<ROWS;r++){
+  if(r > ROWS*0.93) break;
+  const x = padX + REFUSE*cw + cw*0.5;
+  const y = padTop + r*rh + rh*0.5;
+  ctx.fillStyle = hot;
+  ctx.fillRect(x, y, cw*0.5, Math.max(1, rh*0.34));
+}
+
+Fonts.ready.then(()=>{
+  ctx.fillStyle = '#d9d3c6';
+  ctx.font = Fonts.font(44, 'Space Grotesk', 400);
+  ctx.textBaseline = 'top';
+  ctx.fillText('every row keeps an ink budget', padX, 380);
+  ctx.fillStyle = '#7d8b85';
+  ctx.fillText('the ink a row cannot spend', padX, 436);
+  ctx.fillStyle = '#c9ab6a';
+  ctx.fillText('becomes the column that refuses.', padX, 492);
+});
+</script>
+</body>
+</html>
