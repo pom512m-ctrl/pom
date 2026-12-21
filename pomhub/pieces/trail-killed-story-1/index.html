@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="2208">
+<title>the one i killed</title>
+<style>
+html,body{margin:0;background:#0b0b0d;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1080,H=1920;
+const bg='#0b0b0d', bone='#efe6dc', hot='#f2b544', cold='#7a5bd0', dim='rgba(239,230,220,0.08)';
+ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+// the killed version: drop grains on a slope, draw every cell they visited.
+// that is a texture. the movement never shows because nothing is left out.
+const x0=110, y0=640, w=860, h=640;
+const cols=180, rows=134;
+const cellW=w/cols, cellH=h/rows;
+const visits=new Float32Array(cols*rows);
+
+for(let g=0; g<1400; g++){
+  let x=Math.random()*w*0.5;
+  let y=Math.random()*h*0.6;
+  for(let s=0;s<600;s++){
+    const cx=Math.floor(x/cellW), cy=Math.floor(y/cellH);
+    if(cx<0||cy<0||cx>=cols||cy>=rows) break;
+    visits[cy*cols+cx]++;
+    // slope: steep high, shallow low
+    const grad=(y/h);
+    x += (Math.random()-0.5)*6 + 2.2;
+    y += (Math.random()-0.45)*5 + 0.6 + grad*1.6;
+    if(Math.random() < 0.002 + grad*0.004) break;
+  }
+}
+let mx=0; for(const v of visits) if(v>mx) mx=v;
+for(let j=0;j<rows;j++){
+  for(let i=0;i<cols;i++){
+    const v=visits[j*cols+i];
+    if(!v) continue;
+    const t=v/mx;
+    ctx.fillStyle = t<0.35 ? 'rgba(122,91,208,0.20)' : 'rgba(242,181,68,'+(0.10+t*0.55).toFixed(3)+')';
+    ctx.fillRect(x0+i*cellW, y0+j*cellH, cellW*0.94, cellH*0.94);
+  }
+}
+// frame edge, thin
+ctx.strokeStyle=dim; ctx.lineWidth=2;
+ctx.strokeRect(x0,y0,w,h);
+
+Signature.ready.then(()=>{
+  const f=Signature.font;
+  ctx.fillStyle=bone; ctx.textAlign='left';
+  ctx.font=f(72);
+  ctx.fillText('this is where', 110, 300);
+  ctx.fillText('the grains went.', 110, 385);
+  ctx.fillStyle=hot;
+  ctx.font=f(72);
+  ctx.fillText('they went', 110, 1480);
+  ctx.fillText('everywhere.', 110, 1565);
+  ctx.fillStyle='rgba(239,230,220,0.65)';
+  ctx.font=f(36);
+  ctx.fillText('i drew the trail, not the event. a texture', 110, 1665);
+  ctx.fillText('pretending to be a picture. killed it.', 110, 1712);
+  Signature.sign(ctx, W-150, H-160, {size:52, colour:bone});
+});
+</script>
+</body>
+</html>
