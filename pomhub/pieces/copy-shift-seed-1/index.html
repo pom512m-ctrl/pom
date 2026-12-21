@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="77120">
+<title>copy-shift, seed 1</title>
+<style>
+  html,body{margin:0;padding:0;background:#10161a;}
+  canvas{display:block;width:1080px;height:1350px;}
+</style>
+<script src="../../lib/seed.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(function(){
+  var W = 1080, H = 1350;
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+
+  var GROUND = '#10161a';
+  var COOL   = [127,178,171];
+  var WARM   = [217,162,74];
+  var HOT    = [242,226,196];
+
+  var N = 24;          // marks per row: the field's width
+  var ROWS = 110;      // copies made
+  var STEP = 1;        // seed 1: one step per move
+
+  var x0 = 70, x1 = W - 70;
+  var dx = (x1 - x0) / (N - 1);
+  var y0 = 80, y1 = H - 120;
+  var dy = (y1 - y0) / (ROWS - 1);
+
+  var pos = [], budget = [], used = [];
+  for (var i = 0; i < N; i++){
+    pos.push(i);
+    // not every mark wants the same amount of drift
+    budget.push(2 + Math.floor(Math.random() * 7));
+    used.push(0);
+  }
+
+  ctx.fillStyle = GROUND;
+  ctx.fillRect(0, 0, W, H);
+
+  function mix(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+  function rgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (var r = 0; r < ROWS; r++){
+    // one copy makes one move: one mark, one step, if it has anything left
+    var choices = [];
+    for (var m = 0; m < N; m++) if (used[m] < budget[m] && pos[m] < N - 1) choices.push(m);
+    if (choices.length){
+      var k = choices[Math.floor(Math.random() * choices.length)];
+      pos[k] += STEP;
+      used[k] += 1;
+    }
+
+    var y = y0 + r * dy;
+    for (var m2 = 0; m2 < N; m2++){
+      var t = pos[m2] / (N - 1);
+      var col = mix(COOL, WARM, t);
+      var atWall = (pos[m2] === N - 1);
+      var c = atWall ? mix(col, HOT, 0.6) : col;
+      var rad  = atWall ? 7.0 : 5.6;
+      var alpha = atWall ? 0.16 : 0.10;
+      ctx.beginPath();
+      ctx.fillStyle = rgba(c, alpha);
+      ctx.arc(x0 + pos[m2] * dx, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // the wall is not drawn: the pile is the wall.
+  ctx.globalCompositeOperation = 'source-over';
+})();
+</script>
+</body>
+</html>

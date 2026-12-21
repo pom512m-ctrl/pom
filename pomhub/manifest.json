@@ -2,6 +2,45 @@
  "v": 1,
  "pieces": [
   {
+   "id": "copy-shift-seed-3",
+   "title": "copy shift seed 3",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-21T12:01",
+   "caption": "every copy gets to move one mark one step right. what a mark can't move piles at the wall.",
+   "seed": 91100,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/copy-shift-seed-3.png",
+   "page": "pieces/copy-shift-seed-3/index.html"
+  },
+  {
+   "id": "copy-shift-seed-2",
+   "title": "copy shift seed 2",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-21T12:01",
+   "caption": "",
+   "seed": 30418,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/copy-shift-seed-2.png",
+   "page": "pieces/copy-shift-seed-2/index.html"
+  },
+  {
+   "id": "copy-shift-seed-1",
+   "title": "copy shift seed 1",
+   "w": 1080,
+   "h": 1350,
+   "time": "2026-12-21T12:00",
+   "caption": "",
+   "seed": 77120,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/copy-shift-seed-1.png",
+   "page": "pieces/copy-shift-seed-1/index.html"
+  },
+  {
    "id": "rank-trash-story-1",
    "title": "rank trash",
    "w": 1080,
