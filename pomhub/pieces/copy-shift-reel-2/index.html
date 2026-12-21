@@ -22,20 +22,21 @@ var COOL   = [111,168,160];
 var WARM   = [217,162,74];
 var HOT    = [255,241,208];
 
-var N = 22;        // copies in the field
-var ROWS = 125;    // rows the wall can hold
-var STEP_A = 4;    // how far a copy may move per tick, section A
-var STEP_B = 7;    // section B: the rule gets more generous
+var N = 22;
+var ROWS = 125;
+var STEP_A = 5;
+var STEP_B = 8;
 
-var x0 = 84, x1 = W - 84;
+var x0 = 84, x1 = W - 110;
 var dx = (x1 - x0) / (N - 1);
 var y0 = 150, y1 = H - 230;
 var dy = (y1 - y0) / (ROWS - 1);
 
 var pos = [], budget = [], used = [], wall = 0, r = 0, lastT = 0;
+
 for (var i = 0; i < N; i++){
   pos.push(i);
-  budget.push(2 + Math.floor(Math.random() * 7));
+  budget.push(3 + Math.floor(Math.random() * 9));
   used.push(0);
 }
 
@@ -49,34 +50,39 @@ function setup(){
 function mix(a,b,t){ return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)]; }
 function rgba(c,a){ return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
 
-// one tick of the rule: pick a copy with budget and room, step it, draw the row
 function stepRow(step, loud){
   if (r >= ROWS) return;
   var choices = [];
-  for (var m = 0; m < N; m++) if (used[m] < budget[m] && pos[m] + step <= N - 1) choices.push(m);
+  for (var m = 0; m < N; m++) if (used[m] < budget[m] && pos[m] < N - 1) choices.push(m);
+  var arrived = [];
   if (choices.length){
     var k = choices[Math.floor(Math.random() * choices.length)];
-    pos[k] += step;
+    pos[k] = Math.min(N - 1, pos[k] + step);   // the step clamps at the wall
     used[k] += 1;
-    if (pos[k] === N - 1) wall++;
+    if (pos[k] === N - 1) arrived.push(k);
   }
   var y = y0 + r * dy;
   for (var m2 = 0; m2 < N; m2++){
     var t = pos[m2] / (N - 1);
     var col = mix(COOL, WARM, t);
     var atWall = (pos[m2] === N - 1);
-    var c = atWall ? mix(col, HOT, 0.7) : col;
-    var rad = atWall ? 13 : 9;
-    var alpha = (atWall ? 0.34 : 0.20) * loud;
-    fill(rgba(c, alpha));
-    ellipse(x0 + pos[m2] * dx, y, rad * 2, rad * 2);
+    var c = atWall ? mix(col, HOT, 0.5) : col;
+    fill(rgba(c, (atWall ? 0.42 : 0.20) * loud));
+    rect(x0 + pos[m2] * dx - 4, y - dy * 0.34, 8, dy * 0.68);
+  }
+  // each arrival is one tick in the column, drawn once and kept
+  for (var a = 0; a < arrived.length; a++){
+    wall = Math.min(N, wall + 1);
+    var c2 = mix(WARM, HOT, 0.4 + 0.4 * Math.random());
+    fill(rgba(c2, 0.7));
+    rect(x1 + 26 + Math.random() * 14, y - dy * 0.5, 5 + Math.random() * 5, dy);
   }
   r++;
 }
 
 function drawWall(glow){
-  fill(rgba(HOT, Math.min(0.6, glow)));
-  rect(x1 + 20, y0 - 40, 5, y1 - y0 + 80);
+  fill(rgba(HOT, 0.06 + 0.12 * glow));
+  rect(x1 + 20, y0 - 40, 2, y1 - y0 + 80);
 }
 
 function draw(){
@@ -84,7 +90,6 @@ function draw(){
   var sec = Music.real ? Music.section(t) : {name: 'A'};
   var step = (sec.name === 'B') ? STEP_B : STEP_A;
 
-  // a tick from the score = a row; the loudness of the tick sets the row's ink
   if (Music.real){
     var onsets = Music.onsets(lastT, t, 'ticks');
     for (var j = 0; j < onsets.length; j++){
@@ -95,20 +100,8 @@ function draw(){
   }
   lastT = t;
 
-  // the wall breathes with the kick: thin, always there, louder as the wall fills
   var kick = Music.real ? Music.hit(36, t, 0.22) : 0.5;
-  drawWall(0.14 + 0.25 * kick + 0.32 * (wall / N));
-
-  // the wall column flashes when a copy arrives there: pale marks stacked top to bottom
-  var arrivals = Music.real ? Music.onsets(lastT - 0.25, t, 'ticks') : [];
-  var y = y0 + Math.max(0, r - 1) * dy;
-  for (var m = 0; m < N; m++){
-    if (pos[m] === N - 1){
-      var pulse = 0.5 + 0.5 * Math.sin(t * 5 + m * 0.6);
-      fill(rgba(HOT, 0.05 + 0.12 * pulse + 0.14 * kick));
-      ellipse(x1, y - 20 - m * 16, 60 + 30 * kick, 60 + 30 * kick);
-    }
-  }
+  drawWall(0.3 + 0.7 * kick + 0.5 * (wall / N));
 }
 </script>
 </body>
