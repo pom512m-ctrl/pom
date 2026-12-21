@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "shop-window-story-1",
+   "title": "shop window",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-21T11:00",
+   "caption": "",
+   "seed": 731204,
+   "where": "posted",
+   "redbubble": null,
+   "still": "stills/shop-window-story-1.png",
+   "page": "pieces/shop-window-story-1/index.html"
+  },
+  {
    "id": "trail-killed-story-1",
    "title": "trail killed",
    "w": 1080,
