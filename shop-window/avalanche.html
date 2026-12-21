@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="31157">
+<title>avalanche record</title>
+<style>
+html,body{margin:0;background:#0e0b10;}
+canvas{display:block;width:100vw;height:auto;}
+</style>
+<script src="../lib/seed.js"></script>
+<script src="../lib/signature.js"></script>
+</head>
+<body>
+<canvas id="c" width="1000" height="1400"></canvas>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=1000,H=1400;
+const ink='#0e0b10';
+ctx.fillStyle=ink; ctx.fillRect(0,0,W,H);
+
+const MX=70, MY=80, MW=W-2*MX, MH=H-2*MY-40;
+const COLS=64, ROWS=88;
+const cw=MW/COLS, ch=MH/ROWS;
+const N=COLS*ROWS;
+const h=new Int32Array(N);
+const ix=(x,y)=>y*COLS+x;
+
+// base terrain: full everywhere (h=3, so one grain topples anywhere),
+// but thinner toward the bottom right — the slope the avalanche will take.
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const slope=(x/COLS*0.55 + y/ROWS*0.55);
+  let v = 3 - Math.floor(slope*2 + (Math.random()*1.6-0.8));
+  if(v<0) v=0; if(v>3) v=3;
+  h[ix(x,y)]=v;
+}
+
+// draw the terrain first: one flat tint, density from height
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const v=h[ix(x,y)];
+  ctx.globalAlpha = 0.05 + 0.09*v;
+  ctx.fillStyle='#a46583';
+  ctx.fillRect(MX+x*cw, MY+y*ch, cw-0.3, ch-0.3);
+}
+ctx.globalAlpha=1;
+
+// the trigger: a stream of grains dropped on the high left, the field empties itself downslope
+const record=[];
+const sx=Math.round(COLS*0.22), sy=Math.round(ROWS*0.18);
+function relax(cap){
+  const q=[];
+  for(let i=0;i<N;i++) if(h[i]>=4) q.push(i);
+  let head=0, guard=0;
+  while(head<q.length && guard++<cap){
+    const i=q[head++];
+    if(h[i]<4) continue;
+    const x=i%COLS, y=(i-x)/COLS;
+    if(x===0||y===0||x===COLS-1||y===ROWS-1){ h[i]-=4; continue; }
+    h[i]-=4;
+    const nb=[i-1,i+1,i-COLS,i+COLS];
+    for(let k=0;k<4;k++){ const j=nb[k]; h[j]++; if(h[j]>=4) q.push(j); }
+    if(record.length<20000) record.push([x,y,i]);
+  }
+}
+for(let g=0;g<900;g++){
+  h[ix(sx,sy)]++;
+  relax(300000);
+}
+
+// measure distance from the trigger along the record
+let maxd=0;
+for(const r of record){ r.push(Math.hypot(r[0]-sx, (r[1]-sy)*0.8)); if(r[3]>maxd) maxd=r[3]; }
+
+const hot='#d1aa34', mid='#c2412d', cold='#a46583', deep='#5a1e4a';
+ctx.lineCap='round';
+for(const [x,y,i,d] of record){
+  const t=Math.min(1,d/Math.max(1,maxd));
+  let bestX=x, bestY=y, bh=-1;
+  const nb=[[i-1,x-1,y],[i+1,x+1,y],[i-COLS,x,y-1],[i+COLS,x,y+1]];
+  for(const [j,jx,jy] of nb){ if(jx<0||jy<0||jx>=COLS||jy>=ROWS) continue; if(h[j]>bh){ bh=h[j]; bestX=jx; bestY=jy; } }
+  const px=MX+(x+0.5)*cw, py=MY+(y+0.5)*ch;
+  let dx=(bestX-x), dy=(bestY-y);
+  const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
+  const len=(0.6+0.4*(1-t))*Math.min(cw,ch);
+  ctx.strokeStyle = t<0.22 ? hot : t<0.5 ? mid : t<0.8 ? cold : deep;
+  ctx.globalAlpha = 0.95 - 0.6*t;
+  ctx.lineWidth = 4.6*(1-t)+0.9;
+  ctx.beginPath(); ctx.moveTo(px-dx*len*0.5, py-dy*len*0.5); ctx.lineTo(px+dx*len*0.5, py+dy*len*0.5); ctx.stroke();
+}
+ctx.globalAlpha=1;
+
+// the trigger itself, a small solid marker
+ctx.fillStyle='#d1aa34';
+ctx.fillRect(MX+sx*cw-2, MY+sy*ch-2, cw+4, ch+4);
+
+Signature.ready.then(()=>{ Signature.sign(ctx, W-MX, H-40, {size:38, colour:'#d1aa34'}); });
+</script>
+</body>
+</html>

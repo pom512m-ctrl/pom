@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="seed" content="731204">
+<script src="../lib/seed.js"></script>
+<script src="../lib/p5.min.js"></script>
+<style>html,body{margin:0;background:#07080a}canvas{display:block}</style>
+</head><body>
+<script>
+const W = 1080, H = 1920, CELL = 40;
+const COL = 27, ROW = 48;
+const BANDS = ['#9fe8d8', '#18565b', '#07080a', '#3b2a63', '#f2b544'];
+const SEED = 731204;
+const SCALE = 0.34;                       // lattice steps per cell: blobs about 3 cells wide
+const LW = Math.ceil(COL * SCALE) + 4, LH = Math.ceil(ROW * SCALE) + 6;
+const lat = [];
+
+function hash(a, b) {
+  let h = (a * 374761393 + b * 668265263 + SEED * 2246822519) | 0;
+  h = (h ^ (h >> 13)) * 1274126177 | 0;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+for (let j = 0; j < LH; j++)
+  for (let i = 0; i < LW; i++) lat.push(hash(i, j));
+const at = (a, b) => lat[b * LW + a];
+
+function rawNoise(u, v) {
+  const x0 = Math.floor(u), y0 = Math.floor(v);
+  const fu = u - x0, fv = v - y0;
+  const su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+  const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * su;
+  const b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * su;
+  return a + (b - a) * sv;
+}
+
+// stretch the raw field to the full range once, so all five bands get used
+let LO = 1, HI = 0;
+for (let i = 0; i < 400; i++) {
+  const v = rawNoise(Math.random() * LW, Math.random() * LH);
+  if (v < LO) LO = v;
+  if (v > HI) HI = v;
+}
+function noiseAt(u, v) {
+  let t = (rawNoise(u, v) - LO) / (HI - LO);
+  t = (t - 0.12) / 0.76;                  // a bit more contrast, bands 0 and 4 earn their place
+  return Math.min(1, Math.max(0, t));
+}
+const band = v => Math.min(4, Math.floor(v * 5));
+
+// the field slides upward all the time: liquid, never a still
+function drift() { return frameCount * 0.008; }
+
+// the seam starts off the right edge, walks to the middle over nine seconds, then argues there
+function axis() {
+  const t = Math.min(frameCount / 560, 1);
+  const after = Math.max(0, frameCount - 560);
+  return W + 220 - t * (W / 2 + 220) + Math.sin(after * 0.04) * 70;
+}
+// everything right of the seam is the mirror of what the seam passed on its left
+function valueAt(x, y) {
+  const ax = axis(), px = x * CELL + CELL / 2;
+  return noiseAt((ax - Math.abs(px - ax)) / CELL * SCALE, y * SCALE + drift());
+}
+
+let shown = [];
+
+function setup() {
+  createCanvas(W, H);
+  noStroke();
+  background(BANDS[2]);
+  shown = new Array(COL * ROW).fill(-1);
+  for (let x = 0; x < COL; x++) for (let y = 0; y < ROW; y++) paint(x, y);
+}
+
+function paint(x, y) {
+  const b = band(valueAt(x, y));
+  if (b === shown[y * COL + x]) return;
+  shown[y * COL + x] = b;
+  fill(BANDS[b]);
+  rect(x * CELL, y * CELL, CELL, CELL);
+}
+
+function draw() {
+  window.pomLine = 78;
+  const ax = Math.round(axis() / CELL);
+  window.pomLive = { fold: Math.round(axis()), drift: (drift() * 100) | 0, step: frameCount };
+  for (let x = 0; x < COL; x++) for (let y = 0; y < ROW; y++) paint(x, y);
+}
+</script></body></html>
