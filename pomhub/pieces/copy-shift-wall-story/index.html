@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="70221">
+<script src="../../lib/seed.js"></script>
+<style>html,body{margin:0;background:#0c1012;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=1080,H=1920;
+ctx.fillStyle='#0c1012';ctx.fillRect(0,0,W,H);
+
+const rows=64;
+const yTop=110, yBot=1740;
+const rh=(yBot-yTop)/rows;
+const tick=Math.min(rh*0.52,13);
+const wallX=1012;
+const padL=76;
+
+// ragged reach: each row stops where its ink ran out, no sine, no herding
+let acc=0.35;
+const reaches=[];
+for(let i=0;i<rows;i++){
+  acc+= (Math.random()-0.5)*0.26;
+  if(Math.random()<0.12) acc+=(Math.random()-0.35)*0.4; // an occasional spill or stall
+  acc=Math.max(0.12,Math.min(1,acc));
+  reaches.push(acc);
+}
+
+for(let i=0;i<rows;i++){
+  const y=yTop+i*rh+rh/2;
+  const reach=reaches[i];
+  const lastX=padL+(wallX-padL-tick)*reach;
+  const colW=tick*2.6;
+  for(let x=padL;x<=lastX;x+=colW){
+    const t=(x-padL)/(wallX-padL);
+    const near=t>0.82;
+    const r=Math.round(24+t*t*205), g=Math.round(56+t*36-t*t*66), b=Math.round(50-t*36);
+    ctx.fillStyle='rgb('+r+','+g+','+b+')';
+    const hh=tick*(near?1.2:1);
+    ctx.fillRect(x,y-hh/2,tick,hh);
+  }
+}
+
+for(let i=0;i<rows;i++){
+  const y=yTop+i*rh+rh/2;
+  const t=i/(rows-1);
+  const r=Math.round(230+t*18), g=Math.round(190+t*50), b=Math.round(104+t*96);
+  ctx.fillStyle='rgb('+r+','+g+','+b+')';
+  const hh=rh*0.62;
+  ctx.fillRect(wallX,y-hh/2,tick+3,hh);
+}
+ctx.fillStyle='rgba(232,210,170,0.20)';
+ctx.fillRect(wallX-18,yTop,1.5,yBot-yTop);
+</script>
+</body></html>

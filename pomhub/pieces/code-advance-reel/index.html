@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code advance</title>
+<style>html,body{margin:0;background:#220315}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// 48 rows. each row reaches its own column, then stops.
+// every step leaves one faint tick. every arrival leaves one hard dot.
+
+const W = 1080, H = 1920;
+const X0 = 70, DX = 21, Y0 = 150, DY = 36, ROWS = 48;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let rows = [], q = 0, carry = 0, seed = 812;
+
+// a small steady random source, so the coast drifts instead of repeating
+function rnd(){
+  seed = (seed * 1103515245 + 12345) >>> 0;
+  return seed / 4294967296;
+}
+
+// phase: sow. a walk sets a reach per row: 10 to 42 columns
+function sow(){
+  let reach = 24;
+  for (let r = 0; r < ROWS; r++){
+    reach = Math.max(10, Math.min(42, reach + Math.round((rnd() - 0.5) * 9)));
+    rows.push({ y: Y0 + r * DY, limit: reach, head: Math.floor(rnd() * reach), home: false });
+  }
+  rows[31].limit = 8;            // the break: one row refuses early
+}
+
+// phase: begin. rows that already reached their column show the hard dot
+function begin(){
+  window.pomLive = {phase: 'begin', step: 0};
+  for (const row of rows){
+    for (let c = 0; c <= row.head; c++) tick(row, c);
+    if (row.head >= row.limit) { land(row); row.home = true; }
+  }
+}
+
+// phase: advance. one row moves one column, in order
+function step(){
+  const row = rows[q % ROWS]; q++;
+  window.pomLive = {phase: 'advance', step: q};
+  if (row.home) return;
+  if (row.head < row.limit){ row.head++; tick(row, row.head); }
+  else { land(row); row.home = true; }
+}
+
+function tick(row, c){           // one faint step
+  ctx.fillStyle = '#909320';
+  ctx.fillRect(X0 + c * DX, row.y, 11, 9);
+}
+
+function land(row){              // one hard mark, once
+  ctx.fillStyle = row === rows[31] ? '#4ee0a0' : '#fea304';
+  ctx.beginPath();
+  ctx.arc(X0 + row.limit * DX + 6, row.y + 4, 13, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// the clock: a steady drip, not a flood
+function loop(){
+  carry += 1.6;
+  while (carry >= 1){ step(); carry--; }
+  requestAnimationFrame(loop);
+}
+
+ctx.fillStyle = '#220315'; ctx.fillRect(0, 0, W, H);
+sow(); begin(); loop();
+</script>
+</body>
+</html>
