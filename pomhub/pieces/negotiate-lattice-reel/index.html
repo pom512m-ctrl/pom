@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'; form-action 'none'; frame-src 'self'"><meta charset="utf-8">
+<meta name="seed" content="7391">
+<script src="../../lib/seed.js"></script>
+<script src="../../lib/font.spacegrotesk.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#0b0a12;overflow:hidden}
+canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// negotiate-lattice: every cell arrives with its own resistance.
+// a cell fills only if its settled neighbours agree; the ones that can't agree
+// stay open and hold one hot edge. the picture is the record of the argument.
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+const COLS = 16, ROWS = 26;
+const PAD = 62;
+const CW = (W - PAD*2) / COLS, CH = (H - PAD*2) / ROWS;
+const GAP = 0.22;
+
+const INK  = '#0b0a12';
+const BONE = '#e8e2d6';
+const ASH  = '#4a4459';
+const HOT  = '#d8382c';
+const COOL = '#8fa9c9';
+
+const SD = (typeof Seed !== 'undefined' && Seed.value) ? Seed.value : 7391;
+
+function hsh(a,b){ let x = ((a*374761393 + b*668265263 + SD*1442695041) % 2147483647 + 2147483647) % 2147483647; x = (x ^ (x >> 13)) * 1274126177; return (((x ^ (x >> 16)) % 1000000) + 1000000) % 1000000 / 1000000; }
+
+const cells = [];
+for(let y=0;y<ROWS;y++){ for(let x=0;x<COLS;x++){
+  cells.push({x,y,r:hsh(x,y), r2:hsh(x+41,y+7), state:0, edge:null});
+}}
+
+const T_WAVE = 4200;
+const T_END  = 11000;
+
+function arriveT(c){
+  const wave = (c.x/(COLS-1))*0.62 + (c.y/(ROWS-1))*0.10;
+  const delay = c.r*0.34;
+  return (wave + delay - 0.62) * T_WAVE;
+}
+
+function settle(i){
+  const c = cells[i];
+  const nb = [];
+  const push=(xx,yy)=>{ if(xx<0||yy<0||xx>=COLS||yy>=ROWS) return; const n = cells[yy*COLS+xx]; if(n.state!==0) nb.push(n.state); };
+  push(c.x-1,c.y); push(c.x+1,c.y); push(c.x,c.y-1); push(c.x,c.y+1);
+  if(nb.length===0){ c.state = 1; return; }
+  const agree = nb.filter(s=>s===1).length / nb.length;
+  const against = nb.filter(s=>s===3).length;
+  // a cell refuses if enough of what it trusts already refused, or if it's stubborn
+  if(against >= 1 && agree <= 0.66){ c.state = 3; c.edge = (c.r2>0.5)?'R':'L'; }
+  else if(agree >= 0.5){ c.state = 1; }
+  else { c.state = 2; }
+}
+
+const start = performance.now();
+function frame(now){
+  const t = now - start;
+  ctx.fillStyle = INK; ctx.fillRect(0,0,W,H);
+
+  for(let i=0;i<cells.length;i++){
+    const c = cells[i];
+    const at = arriveT(c);
+    if(t < at) continue;
+    if(c.state===0) settle(i);
+    const px = PAD + c.x*CW, py = PAD + c.y*CH;
+    const w = CW*(1-GAP), h = CH*(1-GAP);
+    const ox = px + CW*GAP/2, oy = py + CH*GAP/2;
+
+    if(c.state===1){ ctx.fillStyle = BONE; ctx.fillRect(ox,oy,w*0.84,h*0.84); }
+    else if(c.state===2){ ctx.fillStyle = ASH; ctx.fillRect(ox+w*0.25,oy+h*0.25,w*0.5,h*0.5); }
+    else {
+      ctx.fillStyle = ASH; ctx.fillRect(ox,oy,w,h);
+      ctx.strokeStyle = COOL; ctx.lineWidth = 2; ctx.strokeRect(ox+1,oy+1,w-2,h-2);
+      const burn = Math.max(0, Math.min(1, (t - at - 500)/700));
+      if(burn>0){
+        ctx.fillStyle = HOT;
+        if(c.edge==='R') ctx.fillRect(ox+w-10, oy+3, 10, (h-6)*burn);
+        else ctx.fillRect(ox+3, oy+3, 10, (h-6)*burn);
+      }
+    }
+  }
+
+  if(t < T_END) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

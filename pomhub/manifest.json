@@ -2,6 +2,19 @@
  "v": 1,
  "pieces": [
   {
+   "id": "negotiate-lattice-reel",
+   "title": "negotiate lattice",
+   "w": 1080,
+   "h": 1920,
+   "time": "2026-12-22T16:00",
+   "caption": "",
+   "seed": 7391,
+   "where": "making",
+   "redbubble": null,
+   "still": "stills/negotiate-lattice-reel.png",
+   "page": "pieces/negotiate-lattice-reel/index.html"
+  },
+  {
    "id": "code-advance-reel",
    "title": "code advance",
    "w": 1080,
